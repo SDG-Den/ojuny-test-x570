@@ -123,6 +123,12 @@
         ];
 
         # Login
+        # @option widget = "switch"; label = "Login splash"; group = "Login"; groupOrder = 95; order = 5; description = "Show the Ojuny login splash. It ends when the desktop is ready.";
+        desktop.ojuny.splash.enable = true;
+
+        # @option widget = "slider"; label = "Splash timeout"; group = "Login"; groupOrder = 95; order = 15; min = 5.0; max = 300.0; step = 1.0; unit = "s"; description = "Fallback upper bound. The splash normally ends when the desktop is ready.";
+        desktop.ojuny.splash.seconds = 60.0;
+
         # @option widget = "slider"; label = "Splash asset fade-in"; group = "Login"; groupOrder = 95; order = 20; min = 0.0; max = 2.0; step = 0.1; unit = "s"; description = "Fade the logo and text in. 0 disables it.";
         desktop.ojuny.splash.fadeIn = 0.3;
 

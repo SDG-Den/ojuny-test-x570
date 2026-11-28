@@ -29,57 +29,46 @@ client_json() {
     head -n 1 || true
 }
 
+wait_client() {
+  timeout 2 mmsg watch all-clients 2>/dev/null |
+    jq -c --unbuffered --arg appid "$appid" '.clients[]? | select(.appid == $appid and .is_visible == true)' |
+    head -n 1 || true
+}
+
 if [ "$(visible_count)" -gt 0 ]; then
   mmsg dispatch "toggle_named_scratchpad,$appid,$title,$command" >/dev/null
   exit 0
 fi
 
 mmsg dispatch "toggle_named_scratchpad,$appid,$title,$command" >/dev/null
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-  [ "$(visible_count)" -gt 0 ] && break
-  sleep 0.1
-done
-
-sleep 0.05
-
-client="$(client_json)"
+client="$(wait_client)"
 [ -n "$client" ] || exit 0
 monitor="$(printf '%s' "$client" | jq -r '.monitor // empty')"
-[ -n "$monitor" ] || exit 0
 id="$(printf '%s' "$client" | jq -r '.id // empty')"
-[ -n "$id" ] || exit 0
+width="$(printf '%s' "$client" | jq -r '.width // 0')"
+[ -n "$monitor" ] && [ -n "$id" ] && [ "$width" -gt 0 ] || exit 0
 logline "target=$focused client_monitor=$monitor"
 
 if [ "$monitor" != "$focused" ]; then
-  mmsg dispatch "tagmon,$focused" "client,$id" >/dev/null 2>&1 || true
-  sleep 0.2
-  client="$(client_json)"
-  monitor="$(printf '%s' "$client" | jq -r '.monitor // empty')"
-  id="$(printf '%s' "$client" | jq -r '.id // empty')"
-  logline "after tagmon monitor=$monitor"
+  logline "scratchpad on $monitor, expected $focused; not moving"
+  exit 0
 fi
 
-[ -n "$id" ] || exit 0
-
-geometry="$(mmsg get monitor "$monitor" 2>/dev/null || true)"
+geometry="$(mmsg get monitor "$focused" 2>/dev/null || true)"
 if [ -z "$geometry" ]; then
-  geometry="$(mmsg get all-monitors 2>/dev/null | jq -c --arg name "$monitor" '.monitors[] | select(.name == $name)' 2>/dev/null || true)"
+  geometry="$(mmsg get all-monitors 2>/dev/null | jq -c --arg name "$focused" '.monitors[] | select(.name == $name)' 2>/dev/null || true)"
 fi
 
-width="$(printf '%s' "$client" | jq -r '.width // 0')"
-height="$(printf '%s' "$client" | jq -r '.height // 0')"
 mx="$(printf '%s' "$geometry" | jq -r '.x // 0')"
 my="$(printf '%s' "$geometry" | jq -r '.y // 0')"
 mw="$(printf '%s' "$geometry" | jq -r '.width // 0')"
-mh="$(printf '%s' "$geometry" | jq -r '.height // 0')"
 
-[ "$mw" -gt 0 ] && [ "$mh" -gt 0 ] && [ "$width" -gt 0 ] && [ "$height" -gt 0 ] || exit 0
+[ "$mw" -gt 0 ] || exit 0
 
 x=$((mx + (mw - width) / 2))
 y=$((my + 10))
-for _ in 1 2 3 4 5; do
+for _ in 1 2 3; do
   mmsg dispatch "movewin,$x,$y" "client,$id" >/dev/null 2>&1 || true
-  sleep 0.1
   client="$(client_json)"
   id="$(printf '%s' "$client" | jq -r '.id // empty')"
   current_x="$(printf '%s' "$client" | jq -r '.x // -1')"
@@ -89,4 +78,5 @@ for _ in 1 2 3 4 5; do
     break
   fi
   [ -n "$id" ] || exit 0
+  sleep 0.005
 done
