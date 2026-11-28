@@ -20,7 +20,7 @@
 
       config = {
         # @option widget = "switch"; label = "Corsair RGB"; group = "Corsair RGB"; groupOrder = 10; order = 10; description = "Enable ckb-next and the dynamic RGB daemon.";
-        ojuny.patch.corsair-rgb.enable = true;
+        ojuny.patch.corsair-rgb.enable = false;
 
         # @option widget = "dropdown"; label = "Ambient"; group = "Palette"; groupOrder = 20; order = 10; choices = [ "defaultBackground" "lighterBackground" "selectionBackground" "comments" "darkForeground" "defaultForeground" "lightForeground" "lightBackground" "variables" "integers" "classes" "strings" "support" "functions" "keywords" "deprecated" ]; visibleWhen.path = "ojuny.patch.corsair-rgb.enable"; visibleWhen.equals = true; description = "Color every key starts at. Pick a foreground or accent color. It is dimmed by Ambient level so the highlights stay brighter.";
         ojuny.patch.corsair-rgb.palette.ambient = "functions";

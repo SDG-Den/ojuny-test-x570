@@ -36,7 +36,7 @@
         description = "GTK backend used only for virt-manager. The rest of the session keeps its normal backend.";
       };
       # @option widget = "switch"; label = "Virtualization patch"; group = "Patches"; description = "Enable the virtualization patch.";
-      config.ojuny.patch.virt.enable = true;
+      config.ojuny.patch.virt.enable = false;
 
       imports = [ self.modules.nixos.virt-backend ];
     };
