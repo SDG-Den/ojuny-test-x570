@@ -156,6 +156,12 @@
               exit 1
             fi
             grep -q 'newtabWallpapers.enabled' ${source}/modules/02-core/06-browser.nix
+            for patch in ${source}/modules/patches/patch-*.nix; do
+              if grep -qE '^[[:space:]]*(config\.)?ojuny\.patch\.[A-Za-z0-9_-]+\.enable[[:space:]]*=[[:space:]]*(lib\.mk(Default|Force)[[:space:]]+)?true[[:space:]]*;' "$patch"; then
+                echo "patch defaults must be false: $patch" >&2
+                exit 1
+              fi
+            done
             touch $out
           '';
     };
