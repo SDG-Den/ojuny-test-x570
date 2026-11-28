@@ -79,42 +79,62 @@ Fixes, in order:
 The greeter's `mv: cannot stat 'dms-colors.json'` is present in **both** the
 working and failing boots, so it is not the Plymouth regression.
 
-## 4. Login splash during rebuild and reload after Enter
+## 4. Login splash: what remains
 
-Two separate mechanisms are running:
+The splash itself is done. The deployed `ojuny-splash-quit` is the simple
+readiness method: sleep 3, require a `dms:` layer from
+`mmsg get all-layers`, then `ojuny-login-splash --quit`. It is wired as
+`desktop.ojuny.mango.exec`, so it runs on every mango reload. Login was
+confirmed working, and `ojuny-login-splash-ready` is gone
+(`LoadState=not-found`).
 
-- **Login unit starts during rebuild.** `ojuny-login-splash.service` has no
-  condition/`ExecStartPre` (`systemctl --user show` is empty) and is
-  `PartOf`/`WantedBy=mango-session.target`. During the rebuild the target is
-  reactivated, so the unit starts: journal shows "Started Ojuny login splash"
-  at 18:19:17 and 18:24:57. The CLI's `ojuny_rebuild_splash_stop_login` only
-  runs after the build, so it cannot prevent the start.
-- **Reload waits for Enter.** NSG's `run_rebuild`
-  (`src/app/save.rs:391-408`) wraps the rebuild as
-  `{command}; printf "%s" "$?" > status` and arms `arm_reload_watcher` on that
-  file. The command is `sudo ojuny rebuild`, and the CLI calls
-  `ojuny_rebuild_hold` ("Press Enter to close...") before it exits, so the
-  status file is written only after Enter. The reload therefore runs after
-  Enter. The CLI also runs its own reload before the hold
-  (`rebuild.sh:144-145`), so the reload happens twice.
+What remains is the unit guard and the reload/rebuild ownership.
 
-Also, the CLI's rebuild splash uses `OJUNY_SPLASH_SECONDS:-60`
-(`rebuild.sh:70-79`); the owner wants 10 s for rebuilds, 60 s only for login.
+### 1. Login unit must not start on a rebuild
 
-Fixes:
+`ojuny-login-splash.service` (unit `1an3lap...`) has no
+`ConditionPathExists`/`ExecStartPre` and is
+`PartOf`/`WantedBy=mango-session.target`. The rebuild reactivates the target and
+starts it (journal 18:19:17 and 18:24:57). Restore the login-only marker in
+`ojuny-desktop/modules/nixos/default.nix`:
 
-- Give the login unit a guard that a rebuild sets, e.g.
-  `ConditionPathExists=!%t/ojuny-rebuilding`, touched by the CLI/NSG before the
-  build and removed after, or stop it before `ojuny_rebuild_exec`.
-- Set the rebuild splash to 10 s (`OJUNY_SPLASH_SECONDS=10` from NSG, or a
-  10 s default for the rebuild path).
-- Pick one reload owner. If NSG owns it, watch the nix/nixos-rebuild process
-  (as originally designed) or launch the CLI with `OJUNY_REBUILD_HOLD=0` /
-  `--no-hold`, so the status file is written when the build ends. Remove the
-  CLI reload if NSG runs it; otherwise remove the NSG watcher.
-- The CLI now resolves the invoking user's home and runs the reload as that
-  user (`ojuny_invoking_home` / `ojuny_as_invoking_user`), so the earlier
-  "DMS not found" sudo problem is addressed.
+```nix
+unitConfig.ConditionPathExists = "!%t/ojuny-login-splash.started";
+serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/touch %t/ojuny-login-splash.started";
+```
+
+The marker is in `%t`, so it resets at reboot; login creates it and rebuilds
+skip. `--seconds 60` stays as the safety timeout. This is the "fixed then
+unfixed" bit.
+
+### 2. One reload owner
+
+The CLI still runs the reload (`rebuild.sh:16-30`), starts a private 60 s
+splash around it, and waits for `$XDG_RUNTIME_DIR/ojuny-shell-reloaded` to
+change. That stamp is **no longer written** (the mango `exec` is
+`ojuny-splash-quit`, not the stamp writer), so the wait always times out and
+the CLI splash is redundant. NSG also has `arm_reload_watcher`, which waits for
+the CLI status file written after `ojuny_rebuild_hold` (Enter).
+
+Desired shape:
+
+- **CLI**: build only. Remove `ojuny_run_environment_reload` and its
+  splash/stamp from `rebuild_run`/`rebuild_rollback`. The hold stays for manual
+  terminal rebuilds, but NSG must not depend on it.
+- **NSG**: after spawning the rebuild, watch the nix/nixos-rebuild process, or
+  launch the CLI with `OJUNY_REBUILD_HOLD=0`/`--no-hold`, so the status is
+  written when the build ends; then run `environment_reload_command` in the
+  user session.
+- **Rebuild splash**: NSG starts `ojuny-login-splash --seconds 10` before the
+  reload. `ojuny-splash-quit` quits it ~3 s after the mango reload; an explicit
+  `--quit` after the reload is the backstop. 10 s is the max; the login unit's
+  60 s is only for login.
+- **Readiness**: use the `mmsg get all-layers` `dms:` check (as
+  `ojuny-splash-quit` does) or the DMS socket; do not reintroduce the stamp.
+
+Full shape: marker guard on the login unit; the CLI stops touching the
+reload/splash; NSG owns the reload, starts a 10 s splash, and relies on
+`ojuny-splash-quit` for the end.
 
 ## 5. NSG freeze on "Validating package changes"
 
@@ -146,34 +166,52 @@ direct `nix eval` that has a timeout. The `figlet` addition is what triggers
 
 ## 6. VSCodium to Ghostty paste
 
-Correction: VSCodium is native Wayland (`mmsg get all-clients`:
-`codium is_xwayland=false`), and the wrapper passes
-`--profile=nix --ozone-platform=wayland`.
+Cause (confirmed by the owner): a global `GDK_BACKEND=x11`, not the clipboard
+and not codium.
 
-**[verified]** `ojuny-clipboard-doctor` while codium owned the clipboard showed
-these types:
+**[verified]** VSCodium is native Wayland (`codium is_xwayland=false`, wrapper
+`--profile=nix --ozone-platform=wayland`). The copied text is present in both
+codium's terminal and Ghostty: `wl-paste -t text/plain` prints it, the offered
+types include `text/plain;charset=utf-8`, and it survives closing codium.
 
-```
-chromium/x-internal-source-rfh-token
-text/plain;charset=utf-8
-text/plain
-UTF8_STRING
-TEXT
-STRING
-chromium/x-source-url
-```
+**[verified]** The failing targets are XWayland:
+- every `com.mitchellh.ghostty` client reports `is_xwayland=true`, and the
+  process has `GDK_BACKEND=x11`, `DISPLAY=:0`;
+- `nix-settings-gui` is also `is_xwayland=true`;
+- opencode has `GDK_BACKEND=x11`.
 
-and the preview contained the copied text. The clipboard content is therefore
-available to a terminal; the failure is on the Ghostty/paste side or in the
-ownership handover, not in the source.
+The source is `modules/patches/patch-virtualization.nix:85`:
+`environment.variables.GDK_BACKEND = "x11";` (comment: virt-manager needs the
+x11 GTK backend on Wayland to avoid crashes). `environment.variables` is
+**global**, so it forces every GTK application to XWayland, including Ghostty.
 
-Next tests (owner): with codium focused, copy, then in Ghostty run
-`wl-paste -t text/plain` and `wl-paste -t 'text/plain;charset=utf-8'`; repeat
-after clicking Ghostty. If `wl-paste` prints the text but Ctrl+Shift+V does
-not, it is Ghostty's paste. The current persist is
-`wl-clip-persist --clipboard both` (changed from `regular`); check whether the
-`both` mode or Chromium's source-token ownership is interfering. The doctor
-also still labels native codium as `x11`; fix that separately.
+The observed split matches that: native `wl-paste` and micro (which reads the
+clipboard itself) work; Firefox, Vesktop and the XWayland NSG work; Ghostty's
+own paste (`ctrl+shift+v`, `shift+insert`, middle-click) fails. Ghostty's
+clipboard path with an X11 window and the Wayland data device does not receive
+the selection.
+
+Fix: scope the variable to virt-manager. Remove the global
+`environment.variables.GDK_BACKEND`; if virt-manager still needs X11, wrap only
+it (`GDK_BACKEND=x11 virt-manager`, or a `.desktop` Exec wrapper). The patch is
+installed from the ojuny-patches registry, so the change belongs there and
+needs a reinstall.
+
+Scoping in Nix: the cleanest is to wrap the package the module already uses,
+e.g. `programs.virt-manager.package` set to a `symlinkJoin`/`wrapProgram` copy
+with `--set GDK_BACKEND x11`, or to override that package's `.desktop` `Exec`
+to `env GDK_BACKEND=x11 virt-manager %f`. Do not use
+`environment.variables`/`sessionVariables`; both are global.
+
+Side effects to retest after removing the global: every other GTK app becomes
+native Wayland (nix-settings-gui, Ghostty, file dialogs, portal dialogs).
+Expect improvements in paste, IME, fractional scaling and screenshot paths,
+but retest them; some app may have been relying on XWayland.
+
+Validation: start a second Ghostty with `GDK_BACKEND=wayland ghostty`; `mmsg
+get all-clients` should report `is_xwayland=false`; then copy in codium and
+paste. Retest opencode in that Ghostty too. The doctor's `x11` label for native
+codium is a separate reporting bug.
 
 ## 7. NOM fallback cache URL
 

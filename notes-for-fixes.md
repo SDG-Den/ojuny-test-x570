@@ -12,8 +12,9 @@ round 10:
 - nsg now freezes on "validating package changes" when adding a package to installed applications (eg figlet). must use super+q to quit, click save on that, then re-start the application to get it to register.
 
 
-- copy from vscodium (wayland via ozone) to ghostty (wayland native) still does not work.
+- copy from vscodium (wayland via ozone) to ghostty (wayland native) still does not work. > found: GDK_BACKEND=x11 in virt-manager patch.
  
 - NOM cache discovery + nix-cache-discovery - 127.0.0.1:5055 is shown when downloading from fallback cache, should show fallback cache URL (just like it shows local device when pulling from the local device) > note: pending verification, must wait until another rebuild after this fix is applied to the test device > verification failed, still shows 127.0.0.1
+
 
 
