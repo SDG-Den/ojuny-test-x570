@@ -123,9 +123,6 @@
         ];
 
         # Login
-        # @option widget = "switch"; label = "Show login splash on rebuild"; group = "Login"; groupOrder = 95; order = 10; description = "Start the login splash after a rebuild. Off shows it only at boot/login.";
-        desktop.ojuny.splash.showOnRebuild = false;
-
         # @option widget = "slider"; label = "Splash asset fade-in"; group = "Login"; groupOrder = 95; order = 20; min = 0.0; max = 2.0; step = 0.1; unit = "s"; description = "Fade the logo and text in. 0 disables it.";
         desktop.ojuny.splash.fadeIn = 0.3;
 
