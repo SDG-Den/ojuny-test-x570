@@ -2,7 +2,7 @@
    displayname = "Updates";
    icon = "software-update-available-symbolic";
    order = 100;
-   description = "Update tooling, the repo-sync checker and a disabled updater. Ojuny never updates on its own: update the flake repository, then rebuild. Roll back from the systemd-boot generation menu or with sudo nixos-rebuild switch --rollback --flake <repo>#<host>. The nix-monitor GC button opens nix-cleaner and its Rebuild button opens nix-settings-gui; nix-monitor reports completed when that launcher exits, not when the work finishes, and Cancel closes the launcher. Cleaning runs through the dev.den.nix-cleaner.clean polkit action and pkexec, never sudo. nix-settings-gui rebuilds only when ~/.config/nix-settings-gui/config.json contains rebuild_command, which setup.sh and the installer write; without that file the rebuild stays unavailable until Configure writes one.";
+   description = "Update tooling, the repo-sync checker and a disabled updater. Ojuny never updates on its own: update the flake repository, then rebuild. Roll back from the systemd-boot generation menu or with sudo nixos-rebuild switch --rollback --flake <repo>#<host>. The nix-monitor GC button opens nix-cleaner and its Rebuild button opens nix-settings-gui; nix-monitor reports completed when that launcher exits, not when the work finishes, and Cancel closes the launcher. Cleaning runs through the dev.den.nix-cleaner.clean polkit action and pkexec, never sudo. nix-settings-gui reads its defaults from /etc/nix-settings-gui/integration.json and its user overrides from ~/.config/nix-settings-gui/config.json; the app writes that user file only when its Configure panel is saved.";
    category = "02-Core";
    hidden = true;
 */
@@ -26,6 +26,24 @@
       ];
 
       services.nix-settings-gui.enable = true;
+
+      # @option widget = "switch"; label = "Show splash on rebuild"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default for starting the login splash around the NSG rebuild reload. The user config overrides it.";
+      services.nix-settings-gui.integration.showSplashOnReload = true;
+
+      # @option widget = "text"; label = "Splash start command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command that starts the login splash before the reload. The user config overrides it.";
+      services.nix-settings-gui.integration.splashStartCmd = "ojuny-login-splash-start";
+
+      # @option widget = "text"; label = "Splash stop command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command that stops the login splash after the reload. The user config overrides it.";
+      services.nix-settings-gui.integration.splashEndCmd = "ojuny-login-splash-stop";
+
+      # @option widget = "text"; label = "Rebuild command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command the GUI runs in the rebuild terminal. The user config overrides it.";
+      services.nix-settings-gui.integration.rebuildCommand = "ojuny rebuild";
+
+      # @option widget = "text"; label = "Reload command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command the rebuild wrapper runs after a successful build. The user config overrides it.";
+      services.nix-settings-gui.integration.reloadCommand = "/run/current-system/sw/bin/ojuny-config --links-only && dms kill && mmsg dispatch spawn_shell,dms run --session";
+
+      # @option widget = "text"; label = "Terminal command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default terminal for the rebuild window. The user config overrides it.";
+      services.nix-settings-gui.integration.terminalCommand = "ghostty -e zsh -c";
 
       /* @option widget = "switch"; label = "Simple Nix Update GUI"; group = "Tools"; groupOrder = 10; order = 10; description = "Repo-sync checker for a flake repository, not a package updater. It keeps an installed system in step with its remote flake. Kept off, so its daemon and tray do not run."; */
       services.simple-nix-update-gui.enable = false;
