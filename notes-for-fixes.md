@@ -7,7 +7,7 @@
 
 new observations:
 
-- splash screen now doesnt work on startup at all. rebuild has not been checked due to later issue.
+- splash screen now doesnt work on startup at all. rebuild has not been checked due to later mentioned NSG issue.
 
 - quake terminal: now gets centered correctly, but timing is either a bit early or a bit late, so it stutters.
 
