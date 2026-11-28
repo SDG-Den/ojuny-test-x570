@@ -235,11 +235,21 @@
           # @option widget = "text"; label = "Search engine"; group = "Firefox"; order = 12; description = "Engine the profile starts with."; visibleWhen.path = "ojuny.browser.selected"; visibleWhen.equals = "firefox";
           programs.firefox.profiles.default.search.default = "google";
 
-          programs.firefox.profiles.default.settings =
-            lib.mkIf (osConfig.ojuny.browser.firefox.autoEnableExtensions or false)
-              {
-                "extensions.autoDisableScopes" = 0;
-              };
+          programs.firefox.profiles.default.settings = lib.mkMerge [
+            (lib.mkIf (osConfig.ojuny.browser.firefox.autoEnableExtensions or false) {
+              "extensions.autoDisableScopes" = 0;
+            })
+            {
+              # Firefox keeps the new tab wallpaper chosen when the profile was
+              # created, and that image covers the Firefox Color theme's
+              # ntp_background. Clear it so about:newtab follows the theme.
+              "browser.newtabpage.activity-stream.newtabWallpapers.enabled" = false;
+              "browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.enabled" = false;
+              "browser.newtabpage.activity-stream.newtabWallpapers.wallpaper" = "";
+              "browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.uuid" = "";
+              "browser.newtabpage.activity-stream.newtabWallpapers.customWallpaper.fileSize" = 0;
+            }
+          ];
 
           programs.firefox.profiles.default.search.engines = firefoxEngines;
 

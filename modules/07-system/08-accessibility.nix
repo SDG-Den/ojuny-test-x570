@@ -78,6 +78,15 @@
         # @option widget = "switch"; label = "Show on text fields"; group = "Keyboard"; groupOrder = 25; order = 20; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.enable"; visibleWhen.equals = true; description = "Use wvkbd --auto so the keyboard appears when a text field takes focus and hides when focus leaves. It requires a client that enables text-input-v3: terminals never trigger it, and GTK applications depend on their input-method path, so use Super+Alt+O or the tray there.";
         ojuny.accessibility.onScreenKeyboard.auto = false;
 
+        # @option widget = "list"; label = "Auto-show applications"; group = "Keyboard"; groupOrder = 25; order = 22; itemLabel = "Application"; addLabel = "Add application"; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.auto"; visibleWhen.equals = true; description = "Application ids, for example com.mitchellh.ghostty, that show the keyboard when focused. Use this for terminals and other clients without text-input-v3.";
+        ojuny.accessibility.onScreenKeyboard.triggerApps = [ ];
+
+        # @option widget = "list"; label = "Auto-show titles"; group = "Keyboard"; groupOrder = 25; order = 24; itemLabel = "Title"; addLabel = "Add title"; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.auto"; visibleWhen.equals = true; description = "Title substrings that show the keyboard when focused, for clients without a stable application id.";
+        ojuny.accessibility.onScreenKeyboard.triggerTitles = [ ];
+
+        # @option widget = "spin"; label = "Maximum width"; group = "Keyboard"; groupOrder = 25; order = 45; min = 0; max = 4000; unit = "px"; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.enable"; visibleWhen.equals = true; description = "Cap the keyboard width on wide displays and centre it; 0 uses the full output width.";
+        ojuny.accessibility.onScreenKeyboard.maxWidth = 0;
+
         # @option widget = "switch"; label = "Tray toggle"; group = "Keyboard"; groupOrder = 25; order = 30; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.enable"; visibleWhen.equals = true; description = "Show a tray icon. Left click toggles the keyboard; right click opens the menu.";
         ojuny.accessibility.onScreenKeyboard.tray = true;
 
@@ -266,6 +275,9 @@
         services.ojuny-wvkbd = {
           enable = osk.enable;
           auto = osk.auto;
+          triggerApps = osk.triggerApps;
+          triggerTitles = osk.triggerTitles;
+          maxWidth = osk.maxWidth;
           portraitHeight = osk.portraitHeight;
           landscapeHeight = osk.landscapeHeight;
           rounding = osk.rounding;

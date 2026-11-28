@@ -49,6 +49,21 @@
             default = true;
             description = "Show the keyboard when a text field takes focus and hide it when focus leaves. Requires zwp_input_method_v2 and a client that implements text-input-v3; other clients use the toggle keybind.";
           };
+          triggerApps = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "Application ids that show the keyboard when focused, for clients without text-input-v3.";
+          };
+          triggerTitles = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ ];
+            description = "Title substrings that show the keyboard when focused.";
+          };
+          maxWidth = lib.mkOption {
+            type = lib.types.ints.unsigned;
+            default = 0;
+            description = "Maximum keyboard width in pixels; 0 uses the full output width.";
+          };
           tray = lib.mkOption {
             type = lib.types.bool;
             default = true;

@@ -145,6 +145,17 @@
               echo "the display toggle must not reload the layout" >&2
               exit 1
             fi
+            if grep -q 'environment.variables.GDK_BACKEND' ${source}/modules/patches/patch-virtualization.nix; then
+              echo "the GDK backend must be scoped to virt-manager" >&2
+              exit 1
+            fi
+            grep -q 'wrapProgram $out/bin/virt-manager --set GDK_BACKEND' ${source}/modules/patches/patch-virtualization.nix
+            grep -q 'wl-clip-persist --clipboard regular' ${source}/modules/02-core/09-autostart.nix
+            if grep -q 'wl-clip-persist --clipboard both' ${source}/modules/02-core/09-autostart.nix; then
+              echo "wl-clip-persist must not take the primary selection" >&2
+              exit 1
+            fi
+            grep -q 'newtabWallpapers.enabled' ${source}/modules/02-core/06-browser.nix
             touch $out
           '';
     };

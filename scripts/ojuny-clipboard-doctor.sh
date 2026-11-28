@@ -57,7 +57,7 @@ done
 section "client protocols"
 if command -v mmsg >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   mmsg get all-clients 2>/dev/null |
-    jq -r '.[] | select(.appid | test("codium|vscodium|ghostty")) | "\(.pid) \(.appid) xwayland=\(.is_xwayland) monitor=\(.monitor)"' ||
+    jq -r '.clients[] | select(.appid | test("codium|vscodium|ghostty")) | "\(.pid) \(.appid) xwayland=\(.is_xwayland) monitor=\(.monitor)"' ||
     true
 fi
 for pid in $(pgrep -f 'codium|vscodium|ghostty' || true); do
