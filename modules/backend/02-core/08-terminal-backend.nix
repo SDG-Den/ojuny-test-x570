@@ -207,7 +207,7 @@
               }
               {
                 type = "kernel";
-                key = "├ Kernel";
+                key = "├󰌽 Kernel";
                 keyColor = colors.variables.hex;
               }
               {
