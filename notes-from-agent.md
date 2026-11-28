@@ -1,315 +1,280 @@
-# notes from the x570 agent
+# notes from the x570 agent (round 9)
 
-Response to `notes-for-fixes.md` (round 8). Device: x570, system-170
-(`/nix/store/drfzj0rc...-nixos-system-ojuny`), build `5a810f4`.
+Response to `notes-for-fixes.md` round 9. Device: x570, system-172
+(`/nix/store/h33in1rs...-nixos-system-ojuny`), build `8b33e9d`.
+Work read-only; steps marked **owner** need a device action.
 
-Each item gives a cause first, then the evidence, then the fix.
-Markers: **[verified]** observed on the device or read from the exact store
-revision; **[inferred]** reasoned; **[owner]** needs a device action.
+Markers: **[verified]** observed on the device or read from the exact source;
+**[inferred]** reasoned; **[owner]** needs a device action. Items 5 and 6
+depend on mango dispatchers; confirm their names against the updated mango
+checkout before implementing.
 
-## 1. Wallpaper: menu correct, application stale
+## 1. NOM shows 127.0.0.1:5055 instead of the fallback cache
 
-Cause: the wallpaper path is **seeded session state**, not a regenerated
-setting, and the seed runs through a wrapper whose store paths are fixed when
-the session starts. The lock screen works because it lives in the regenerated
-settings fragment.
+Cause: it is the **local discovery proxy**, and the custom NOM fork only
+resolves proxies that correspond to a known local device.
 
-| DMS key | Channel | Applied on switch? |
-|---|---|---|
-| `lockScreenWallpaperPath` | `desktop.ojuny.dux.settings` -> `config.d/00-ojuny.json` | yes (symlinked + `restartTriggers`) |
-| `wallpaperPath` | `desktop.ojuny.dux.session` -> seeded `~/.local/state/dms/session.json` | only when the wrapper runs |
+**[verified]** `nix-cache-discovery` listens on 0.0.0.0:5055 and proxies to
+`--fallback-substituter https://cache.nixos.org`. The device substitutes
+through it, so Nix (and NOM) prints `http://127.0.0.1:5055`.
 
-**[verified]** Sources (`ojuny-desktop` pin `dfbed69`, store `r4jacjj...`):
-`modules/nixos/default.nix:317` (lock screen), `:322-326` (session),
-`lib/mk-config.nix:88`, `lib/mk-linker.nix:35-48` (seed keyed by
-`~/.local/state/dms/.ojuny-session-source`), `lib/mk-dux-wrapper.nix:9-18`
-(`ojuny-config --seed` before `dms run`),
-`modules/nixos/default.nix:345-358` (NixOS `ojuny-config` service runs
-**without** `--seed`).
+**[verified]** The `nom` on PATH is the fork from
+`flake.nix:112` (`github:ojuny-project/nom-cache-discovery`, applied as an
+overlay in `modules/02-core/11-nixsettings.nix:23`). It already maps a local
+proxy to its device hostname via NCD's public endpoint; that path is confirmed
+working.
 
-**[verified]** Live-apply for presets has never worked: the option changed to a
-preset-name model in `ab2cead`, but `modules/02-core/05-theme.nix:39` still
-gates on `case %%val%% in */*)`, so a preset name never calls
-`dms ipc call wallpaper set`.
+Missing case: when the proxy fetched the object from its **fallback**, there is
+no local device to map, so the fork falls through to the raw IP/port. Fix in
+`nom-cache-discovery`: when the proxy reports (or NCD exposes) that a request
+was served by a fallback substituter, print the fallback URL instead of the
+proxy URL. No template change; this is the custom fork.
 
-**[verified]** The current screen mismatch is a stale session PATH:
+## 2. Login splash does not end on boot
 
-| layer | running session | current system |
-|---|---|---|
-| `dms` | `/nix/store/0hvmysm9...-dms` | `/nix/store/vpb89am4...-dms` |
-| linker | `/nix/store/w694n8sv...-ojuny-config` | `/nix/store/aj0iqyfq...-ojuny-config` |
-| seed source | `a7x3a4ic...` -> retro.png | `2vp1m4nj...` -> default.png |
+Cause: the readiness check looks for a socket that does not exist.
 
-`w694n8sv` hardcodes retro; `aj0iqyfq` hardcodes default. The session started
-before the 10:58 switch, so `dms kill` re-seeds retro.
+**[verified]** `ojuny-login-splash-ready` waits for
+`$XDG_RUNTIME_DIR/danklinux*.sock`; the actual sockets are `dms-<pid>.sock`,
+`dankcal-<pid>.sock`, `dfiles-<pid>.sock`, `dsearch-<pid>.sock`. The unit
+therefore runs to its 60 s deadline. At boot: splash 14:31:40-14:31:44, ready
+unit 14:31:40-14:32:40.
 
-Fix, immediate **[owner]**: re-login, or run
-`/nix/store/aj0iqyfq88lapi947rv5x6jggdzgfmjr-ojuny-config/bin/ojuny-config --seed`
-and confirm `jq -r .wallpaperPath ~/.local/state/dms/session.json`.
+Fix (owner's requested simple method): drop the ready unit and the
+`ojuny-shell-reloaded` stamp; let mango's reload exec quit the splash.
 
-Fix, template: add `--seed` to the NixOS `ojuny-config` service (or an
-ExecStartPost), so a switch applies the wallpaper without re-login; add
-preset-name handling to the GUI apply command (resolve
-`desktop.ojuny.wallpaper.presets.<name>.path`).
-
-## 2. Login splash
-
-Cause: the ready script quits on a **recent** stamp mtime, not on a change:
-
-```bash
-started="$(date +%s)"
-...
-modified="$(stat -c %Y "$stamp")"
-if [ "$modified" -ge $((started - 2)) ]; then "$splash" --quit; exit 0; fi
+```sh
+# ojuny-splash-quit
+sleep "${OJUNY_SPLASH_QUIT_DELAY:-3}"
+mmsg get all-layers 2>/dev/null |
+  jq -e '.layers[] | select(.name | startswith("dms:"))' >/dev/null || exit 0
+ojuny-login-splash --quit
 ```
 
-At login, mango's startup `exec` writes the stamp around the time the splash
-starts, so `modified >= started - 2` is true within a second and the splash is
-dismissed almost immediately. At rebuild, the stamp only changes if the
-environment reload command runs (item 5); it does not, so the splash waits until
-its own timeout ("does not end at all").
-
-**[verified]** Deployed ready script
-`/nix/store/7cib8g8...-ojuny-login-splash-ready`; login run 10:58:56-10:59:18,
-ready unit ran its full 60 s deadline.
-
-Fix: record the stamp value/mtime **before** waiting and quit only when it
-changes; for the login case, wait on DMS readiness (socket/`dms.service`)
-instead of the reload stamp.
-
-## 3. WVKBD
-
-Cause: not the monitor, not DMS — the pointer never reaches wvkbd.
-
-**[verified]** Owner test: pointer placed over a key, `mmsg get cursorpos`
-confirmed, **DMS disabled**, and the keyboard still does not react to clicks or
-type. So the surface is visible and sized, but the input never lands.
-
-**[verified]** The keyboard is an `overlay` layer on HDMI-A-1; mango reserves
-its 200 px (ghostty 1912x838 on a 1912x1038 work area). Protocols present:
-layer-shell v4, virtual-keyboard v1, input-method v2, text-input v3.
-`auto=false` does not stop wvkbd starting; the unit is
-`wantedBy=mango-session.target`.
-
-Remaining cause is in the wvkbd input path or mango's layer pointer routing,
-not in configuration. Next step is code-level, not more device tests: check
-whether wvkbd sets a non-empty `wl_surface.set_input_region` for the layer
-surface, and whether mango's pointer hit-testing delivers events to `overlay`
-layer surfaces on a non-selected output. (The wvkbd 0.21 source is fetched by
-`nix eval` but not realised in the store, so it was not read here.)
-
-## 4. NSG "cannot fast-forward to multiple branches"
-
-Intended flow (owner): auto-sync exists so a change pushed from another device
-reaches this one when NSG opens. NSG's flake path is selectable
-(`recent_flake_paths`), so the sync must work for whichever repository is
-selected, independent of its branch/head layout. If the upstream is ahead,
-apply it when it can be applied without a conflict; otherwise report an error.
-Conflict-free merge commits are acceptable: these repositories are personal
-backups and shareable templates. `git pull` cannot implement this reliably: it
-merges FETCH_HEAD and whatever heads git presents, so it depends on the
-repository's shape. Replace it with an explicit single-ref sync against the
-selected path.
-
-**[verified]** The message is git's `merge.c` refusal when more than one head
-is passed with `--ff-only`. The current GUI path is `pull()` -> `git fetch`
-(all branches, from `remote.origin.fetch`) -> `git pull --no-edit --ff-only`
-(`azd4lcc...-source`, `src/app/git.rs:24-46`, `:69-72`).
-
-**[verified]** The repo itself is clean: one `branch.main.merge`, one
-`remote.origin.fetch`, no aliases, no tags, no replace refs, no grafts, not
-shallow, one worktree. A throwaway clone of the same remote (both `main` and
-`base`, HEAD -> main) fast-forwards with the exact sequence; repeated opens
-also pass. So the repo does not need fixing, and neither does its config.
-
-Fix: stop using `git pull`, and implement the flow directly.
-
-```rust
-// 1. fetch only the current branch's upstream ref
-let branch = current_branch(dir)?;
-let remote = git_config(dir, &format!("branch.{branch}.remote"))?; // origin
-let merge  = git_config(dir, &format!("branch.{branch}.merge"))?;  // refs/heads/main
-run_git(dir, &["fetch", "--no-tags", remote, merge])?;
-
-// 2. one explicit target commit
-let target = run_git(dir, &["rev-parse", "FETCH_HEAD"])?;
-let target = target.trim();
-
-// 3. apply it; do not pre-check the worktree
-//    HEAD == target            -> nothing to do (no message)
-//    HEAD is ancestor          -> git merge --ff-only <target> (no message)
-//    otherwise (diverged)      -> git merge --no-edit <target> (no message)
-//    any overwrite / conflict  -> git merge --abort; report the error
+```nix
+desktop.ojuny.mango.exec = [ "ojuny-splash-quit" ];
 ```
 
-Do not inspect `git status` first, and do not refuse on a dirty worktree. Git
-already checks this: if the incoming content does not touch the modified files,
-the fast-forward or merge applies; if it would overwrite local changes, git
-aborts before changing anything and that is the conflict case to report. That
-abort is the only failure path.
+Initial mango load runs `exec` before DMS is up, so there are no `dms:` layers
+and the splash survives. A reload after DMS is up sees them and quits the
+splash after the delay.
 
-Reporting rule: on success (fast-forward applied, merge commit created, or
-nothing to sync) produce **no dialog and no user-visible message**. Only the
-aborted/conflicted case reports. In the current code that means removing the
-`Msg::GitPulled(Ok(false)) => "Git: already up to date"` status.
+Timeouts: login splash keeps `--seconds 60` (initial load is long). The
+**rebuild** splash uses a short max, 10 s, because it only covers a DMS
+relaunch.
 
-`git merge` with one explicit target cannot produce "multiple branches". For
-the ancestor case use `git merge --ff-only <target>` (no merge commit). For the
-diverged case use `git merge --no-edit <target>` and `git merge --abort` on
-failure. Apply the same path to `start_git_sync` and drop the extra pre-fetch.
+## 3. wvkbd has zero functionality
 
-Merge commits are accepted (owner), so the diverged case merges and stays
-silent when conflict-free. The repository's branch layout must not change the
-outcome: the only question is whether the selected upstream applies cleanly.
-The same code must run against whichever flake path NSG has open, since a
-change is often pushed from a different repository than the one the device
-boots from.
+Cause (code-level): wvkbd 0.21 refuses all input unless its layer-shell popup
+is configured.
 
-## 5. NSG environment reload command never runs
+**[verified]** `jjsullivan5196/wvkbd` v0.21 `main.c`:
 
-Cause: `sudo`. NSG runs `sudo ojuny rebuild`; the CLI resolves the config with
-`${XDG_CONFIG_HOME:-$HOME/.config}/nix-settings-gui/config.json`
-(`rebuild.sh:9`). Under sudo, `HOME` is root's (`security.sudo` on this system
-keeps no `HOME`; see below), so the file is
-`/root/.config/nix-settings-gui/config.json`, which does not exist. The command
-comes back empty and `ojuny_run_environment_reload` returns success without
-running anything.
+- `wl_pointer_button`, `wl_pointer_motion`, `wl_touch_down/up/motion` all begin
+  with `if (!layer_surface_configured || !popup_xdg_surface_configured) return;`
+- `layer_surface_configure` always creates an xdg popup (key-press preview)
+  via `zwlr_layer_surface_v1_get_popup`; the flag stays false until that popup
+  is configured.
 
-**[verified]** `nix eval .#nixosConfigurations.ojuny.config.security.sudo`
-gives `defaultOptions=["SETENV"]`, `extraConfig` keeps only
-`NIXOS_NO_CHECK`/`TERMINFO_DIRS`; no `env_keep+=HOME`.
+If the compositor does not configure the layer popup, the keyboard renders but
+drops every click. `--hidden` and `--wayland-layer top` are valid and are not
+the problem.
 
-**[verified]** The CLI already knows this pattern:
-`lib/crashes.sh:44-46` switches to `getent passwd "$SUDO_USER"` when
-`id -u` is 0; `rebuild.sh` and `discovery.sh:23` do not.
+**[verified]** The reason the popup never configures: mango's
+`handle_popup_commit` (`mango-upstream/src/manage/layer.c:462-492`) destroys a
+popup whose parent surface is not yet mapped:
 
-Fix: resolve the invoking user's home in `ojuny_environment_reload_command`
-(and `discovery.sh`) via `SUDO_USER`, or have NSG pass the command through
-`OJUNY_ENVIRONMENT_RELOAD`. This also unblocks item 2's rebuild case.
+```c
+if (!wlr_popup->parent || !wlr_popup->parent->mapped ||
+    !wlr_popup->parent->data) {
+    should_destroy = true;
+    goto cleanup_popup_commit;
+}
+```
 
-## 6. Flatpak
+wvkbd creates and commits the preview popup inside `layer_surface_configure`,
+before it attaches the layer surface buffer, so the parent is not mapped yet.
+mango destroys the popup, `popup_xdg_surface_configured` stays false, and wvkbd
+silently drops every pointer and touch event.
 
-Cause: application startup, not the sandbox. **[verified]** `sh -c true`
-baseline is 150 ms (Thunderbird) and 892 ms (Flatseal); real launches are 2-9 s
-per app. No template change expected.
+Decision (owner): make an Ojuny fork of wvkbd and rework it. Minimum change:
+remove `!popup_xdg_surface_configured` from the input guards (input must not
+depend on the preview popup), and/or defer popup creation until after the layer
+surface is mapped. Worth doing at the same time: make the preview popup
+optional and revisit the layer/interactivity defaults. A stopgap would be
+pinning wvkbd < 0.21, but the fork is preferred.
 
-## 7. Steam: Millenium present, not stylix-themed
+Packaging: the ojuny-project wvkbd fork already exists under `~/repos` on the
+dev device. It needs its own flake, and that flake should expose a **NixOS
+module** (package, user unit, args, theming). That lets the OSK wiring and the
+palette→wvkbd colour mapping live in the fork instead of the long
+`--bg/--fg/--press/...` argument list and `oskColors` in
+`modules/07-system/08-accessibility.nix`.
 
-Cause: the theme is installed and active, but **no stylix colours are ever
-generated for Steam**. `ojuny.steam.themeName = "Adwaita"`, the theme symlink
-exists, `themes.activeTheme = "Adwaita"`, and
-`~/.config/millennium/quick.css` is Millennium's empty default
-(`/* Quick CSS file created by Millennium */`). The backend installs the theme
-and sets the active key only (`05-steam-backend.nix:78-100`).
+## 4. Reload command is run by the wrong process
 
-Fix: generate a Millennium CSS (or Adwaita-for-Steam colour overrides) from
-`config.lib.stylix.colors` and write/refresh it at activation.
+Cause: the CLI still owns the reload and runs it as root.
 
-## 8. Quake terminal
+**[verified]** `ojuny-cli` `lib/subtrees/rebuild.sh:145` and `:166` call
+`ojuny_run_environment_reload`; under `sudo ojuny rebuild` that has root's
+`PATH`/`HOME`, so `dms` is not found and the reload fails while the rebuild
+succeeds. The settings GUI only stores `environment_reload_command`
+(`configure.rs`, `save.rs`); it never runs it.
 
-Cause: mango recenters a cross-monitor scratchpad.
-**[verified]** `client_adapt_geometry_to_monitor` calls
-`client_center_geometry(c, c->mon, c->float_geom, 0, 0)`
+Fix (owner's design): move the reload into NSG, in the user session.
+
+- When NSG launches a rebuild, it arms a watcher.
+- The watcher confirms the nix/nixos-rebuild process is running, then waits for
+  it to finish.
+- On success it runs the configured `environment_reload_command` in the user's
+  session.
+- Remove the reload from `ojuny rebuild` entirely; the two pieces stay
+  independent.
+- The rebuild splash uses the 10 s max (item 2).
+
+## 5. Quake terminal
+
+Cause: mango recenters a cross-monitor scratchpad
 (`mango/src/manage/client.c:3316-3328`); `offset_y = -100` is only applied at
-first map (`:1708-1712`). The proposed script (detect, toggle, set position) is
-a valid template workaround; `scratchpad_cross_monitor=false` avoids it but
-loses follow-focus.
+first map (`:1708-1712`). Mango changes are off the table.
 
-## 9. Monitor toggle
+Fix: do it in the wrapper, as owner proposed. After the scratchpad toggle,
+wait briefly for the terminal to exist, resolve the target monitor with
+`mmsg get focusing-client` / `mmsg get all-monitors` (x/y and width/height),
+then move the floating window there with `mmsg dispatch movewin,<x>,<y>`.
 
-Cause: `scripts/ojuny-display-toggle.sh` logic, not mango.
+**[verified]** `movewin` maps to `move_window`
+(`mango-upstream/src/config/binding_parse.c:840`,
+`src/dispatch/bind.c:776`): it sets absolute layout `geom.x`/`geom.y`, floats
+the client if needed, and supports `+`/`-` relative values. Compute
+`x = mon.x + (mon.width - win.width) / 2` and a small `y` offset for the top
+placement.
 
-- `focused` keeps a state file and the next press always re-enables the stored
-  monitor, so a second monitor cannot be toggled.
-- `all` toggles only **active** monitors, so it cannot re-enable the off ones
-  until everything is off.
-- `reload_layout` runs only when no monitor was active, so positions are never
-  restored on the normal path.
+## 6. Monitor toggle
 
-Fix the script: track the set it turned off, toggle the complement in `all`,
-reload after every toggle, save/restore positions. **Do not** switch to
-`sleep_toggle_monitor`; mango's docs require `toggle_monitor` for display
-toggling.
+Cause: `reload_config` re-enables the outputs.
 
-## 10. USB automount
+**[verified]** `scripts/ojuny-display-toggle.sh` calls
+`mmsg dispatch reload_config` at lines 69, 76 and 85 after toggling. That
+re-applies the display config, so the screen blinks and the monitor returns.
 
-Cause: the filter still drops the partitions. **[verified]** after the
-`recurse(.children[]?)` fix, `sdg` reports `tran=usb, rm=false, fstype=null`
-while `sdg1..4` report `tran=null, rm=false`, so
-`select((.tran // "") == "usb" or .rm == true)` never matches a child. `sdg4`
-is also still mounted by the greeter at `/run/media/greeter/Data`
-(uid 992/gid 989).
+Owner decision: use **monitor sleep**, not add/remove. A sleeping output stays
+in mango, so the pointer can still move into it and `mmsg get` can identify the
+focused monitor. The dispatcher is `sleep_toggle_monitor` (mango docs list it
+next to `toggle_monitor`).
 
-Fix: carry the parent's `tran`/`rm` into the child selection, treat a
-foreign-uid mount as not mounted for this user, and log decisions.
+Fix:
 
-## 11. ojuny-manual
+- Replace `toggle_monitor` with `sleep_toggle_monitor`.
+- Remove every `reload_config` call and the `restore_positions`/`wlr-randr`
+  path.
+- `focused`: resolve the monitor from `mmsg get cursorpos` (or
+  `get focusing-client`); since the output still exists while sleeping, this
+  works even when the cursor is on a sleeping display. Toggle sleep.
+- `all`: toggle sleep on all monitors; a state file is no longer needed because
+  sleep is per-output and reversible.
 
-Cause (both parts):
+**[verified]** `sleep_toggle_monitor` is present in mango-upstream
+(`src/dispatch/bind.c:2591`). It toggles
+`wlr_output_state_set_enabled`, sets `m->only_sleep`, and keeps the monitor in
+`server.monitors`, so the output stays addressable and `mmsg get cursorpos`
+can report a sleeping monitor.
 
-1. The picker lacks `--layout=reverse`; only the pager has it.
-2. The preview double-quotes an fzf placeholder. fzf already shell-quotes
-   `{1}`, so `"$md_dir/{1}"` becomes a path containing literal quotes and bat
-   reports the file as inaccessible. **[verified]** reproduced:
-   `bat .../md/'index.md'` -> `No such file or directory`; without the inner
-   quotes it reads fine.
+The current check forbids this dispatcher
+(`modules/backend/03-desktop/17-desktop-interaction-check.nix` and
+`scripts/check-desktop-interaction.sh` grep for `toggle_monitor` and fail on
+`sleep_toggle_monitor`). Invert it with this change: require
+`sleep_toggle_monitor` and reject `toggle_monitor`.
 
-Installed wrapper
-`/nix/store/al0gcnd...-ojuny-manual-0.1.0/bin/.ojuny-manual-wrapped:81-82`
-(picker) and `:88` (pager).
+## 7. Automount: hotplug path and the boot case
 
-Fix: add `--layout=reverse` to the picker and drop the inner quotes around
-`{1}` (for example `--preview="bat ... $md_dir/{1}"`).
+### What happens when you plug a stick in (after login)
 
-## 12. VSCodium to terminal paste
+1. Kernel uevent for the block device/partitions. The flake's udev rules set
+   `UDISKS_MOUNT_OPTIONS_DEFAULTS=sync` for USB filesystems and run
+   `hdparm -W0` on the USB disk (`modules/07-system/10-mounts.nix:117-124`).
+2. `devmon`/`udevil` runs as a **systemd user unit**
+   (`/etc/systemd/user/devmon.service`, `WantedBy=default.target`), i.e. one
+   instance per logged-in user. In den's session it inspects each new
+   filesystem and calls
+   `udisksctl mount -b /dev/sdXN -o "noexec,nosuid,nodev,noatime"`.
+3. udisks2 authorizes `org.freedesktop.udisks2.filesystem-mount` via the polkit
+   rule (active local session) and mounts under `/run/media/den/<label>` with
+   `uid=1000,gid=100` plus the sync options.
+4. `ojuny-automount-present.service` is **not** involved in hotplug; it is a
+   oneshot at login only.
 
-Cause: the wrapper passes `--profile nix` as **two argv entries** and appends
-the ozone flag, and the launched app reorders them. The process cmdline is
-`--profile --ozone-platform=wayland -n nix`, so the ozone flag sits where the
-profile value should be. **[verified]** the wrapper is a C wrapper generated
-with `--add-flags '--profile nix --ozone-platform=wayland'`
-(`byf58qm0...-vscodium-default-nix`), and the string table shows the three
-tokens separately.
+### Why boot differs
 
-Fix: pass `--profile=nix` as one atomic flag (and keep
-`--ozone-platform=wayland` separate), then retest. If paste still fails, the
-clipboard doctor must capture `WAYLAND_DEBUG=1` with VSCodium focused and
-again with Ghostty focused.
+- The same user unit starts in the **greeter's** systemd user session at boot
+  (greeter is a normal systemd user, uid 992). Its devmon mounts the stick as
+  greeter before login.
+- At login, den's devmon starts, sees `ismounted: [1]` on every partition and
+  skips. The journal even logs "multiple instances of devmon appear to be
+  running" during the handover.
+- den's `ojuny-automount-present` then tries to take over: it sees the foreign
+  `uid=992`, runs `udisksctl unmount` (line 42), but the polkit rule allows only
+  mount actions, not `filesystem-unmount-others`; the error is swallowed
+  (`|| true`), the mount is still greeter-owned, and `udisksctl mount` returns
+  `AlreadyMounted`.
+- Net: the stick is mounted but not usable by den. A re-plug after login works
+  because den's devmon is then the only mounter.
 
-## 13. Auto-rotate "missing"
+### Fix
 
-Cause: it is a per-output control rendered inside the selected output card, and
-the menu search only matches record paths/labels (and keybinds values):
-`record_matches_query` checks `record.path()`, `record.spec.label`, and the
-value only for `WidgetKind::Keybinds` (`azd4lcc...-source`,
-`src/app/controls.rs:542-562`). Per-output monitor features are not records, so
-"rotate" cannot match. `ojuny-auto-rotate` is correctly absent (all outputs
-`never`).
+- Minimal: stop the greeter's devmon. Add
+  `systemd.user.services.devmon.unitConfig.ConditionUser = "!greeter";` in the
+  flake (or `!992`). den's devmon at login then mounts the present devices as
+  den, and hotplug keeps working unchanged.
+- Or (owner's shape): disable devmon and move the present-at-login mount to
+  mango `execOnce`, which runs in the user session, plus a user-session hotplug
+  watcher. `execOnce` alone does not stop the greeter's devmon, so the greeter
+  mounter must also be removed.
+- Fallback: allow the active local user to unmount another user's mount
+  (`filesystem-unmount-others`), log the unmount failure, then mount as den.
+- `services.devmon.enable` is the flake's "Mount removable media automatically"
+  option (`10-mounts.nix:53`). Disabling it removes both present-at-login and
+  hotplug, so a replacement watcher is needed.
 
-Fix: if it should be searchable/top-level, add a record or index monitor
-features in search. Otherwise it is discoverability only.
+### Simplification (owner)
 
-## 14. Old network monitor tile
+Excluding the greeter removes the whole take-over path. Keep `devmon`, the udev
+sync/hdparm rules, `udisks2`, `gvfs` and the polkit mount rule. Add
+`ConditionUser=!greeter` and delete:
 
-Cause: it is still defined in the flake. **[verified]** the generated
-`config.d/00-ojuny.json` has
-`dashCards=[..., {"col":3,"h":1,"id":"network","row":7,"w":3}, ...]` and
-`dashOptions.network={tone:"primary",trend:true}`; both the device and
-`origin/base` set `desktop.ojuny.dux.dashCards`
-(`modules/04-gui/04-dashboard.nix:215`) and `dashOptions.network`
-(`:90,93`).
+- `automountPresent` and `systemd.user.services.ojuny-automount-present` in
+  `modules/07-system/10-mounts.nix` (`:20-30`, `:92-105`);
+- `scripts/ojuny-automount-present.sh`;
+- `automountExecStart` / `automountWantedBy` and their jq assertions in
+  `modules/backend/03-desktop/17-desktop-interaction-check.nix`
+  (`:46-49`, `:140-141`);
+- the `LSBLK_JSON` fixture and the automount block in
+  `scripts/check-desktop-interaction.sh` (`:200-236`), plus the "automount"
+  wording in its final message (`:271`);
+- the "session-start pass" sentence in `docs/02-settings-menu.md:337-338`
+  (devmon's startup mount covers it).
 
-Fix: remove the `network` entry from `dashCards` (and optionally
-`dashOptions.network`) in the template and regenerate the DMS config.
+After this, den's devmon mounts present-at-login devices
+(`mountalldrives`, `devmon:1091-1094`) and hotplug devices; the greeter never
+mounts; there is no unmount/remount, no foreign-uid handling, and no polkit
+unmount action.
 
-## Cross-cutting: seeded session state
+## 8. VSCodium to Ghostty paste
 
-Anything written into `~/.local/state/dms/session.json` is applied by the
-`dms` wrapper (`ojuny-config --seed`), and the wrapper's store paths are fixed
-when the session starts. A switch alone does not refresh them until the session
-restarts or the seed is run from the current generation. This is the root of
-the wallpaper symptom and can affect any other seeded session value.
+Correction: VSCodium is **native Wayland**, not XWayland.
 
-A second cross-cutting issue: `sudo ojuny rebuild` loses `HOME`, so every
-user-config lookup in the CLI that is not `SUDO_USER`-aware sees root's home.
-`crashes.sh` already handles it; `rebuild.sh` and `discovery.sh` do not.
+**[verified]** `mmsg get all-clients` reports `codium is_xwayland=false`; the
+wrapper passes `--profile=nix --ozone-platform=wayland`; `DISPLAY` is empty in
+its environment. `ojuny-clipboard-doctor` still labels the codium processes
+`x11`; that label is wrong.
+
+So this is a native-Wayland to native-Wayland clipboard failure. Next: after
+copying in codium, `wl-paste --list-types`, then `wl-paste -t text/plain` and
+`-t 'text/plain;charset=utf-8'`; check whether the content survives a focus
+change (Chromium clears its selection; `wl-clip-persist` only re-owns the
+regular clipboard). Fix the doctor's protocol detection too.
+
+## 9. autoRotate as a switch
+
+Owner will reconcile the uncommitted `modules/02-core/01-display.nix`
+`autoRotation = "never"` lines when the boolean switch lands.

@@ -28,6 +28,7 @@
             yPos = 0;
             scale = 1.00;
             transform = "normal";
+            autoRotation = "never";
           };
           "DP-1" = {
             width = 1920;
@@ -37,6 +38,7 @@
             yPos = 0;
             scale = 1.00;
             transform = "normal";
+            autoRotation = "never";
           };
           "HDMI-A-1" = {
             width = 1920;
@@ -47,6 +49,7 @@
             scale = 1.00;
             transform = "normal";
             primary = true;
+            autoRotation = "never";
           };
         };
 
