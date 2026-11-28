@@ -100,6 +100,8 @@ def check(root):
     tray = (root / "scripts/ojuny-osk-tray.py").read_text()
     require(accessibility, "services.ojuny-wvkbd", "08-accessibility.nix", errors)
     require(accessibility, "colors = self.colors config.lib.stylix.colors", "08-accessibility.nix", errors)
+    require(accessibility, "maxWidth = osk.maxWidth", "08-accessibility.nix", errors)
+    require(accessibility, "triggerApps = osk.triggerApps", "08-accessibility.nix", errors)
     development = (root / "modules/patches/patch-development.nix").read_text()
     require(development, '"directory":"${flakeRoot}"', "patch-development.nix", errors)
     require(accessibility, "ojuny-osk-toggle", "08-accessibility.nix", errors)

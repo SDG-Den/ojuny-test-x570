@@ -26,9 +26,9 @@ case "\$*" in
     ;;
   "get all-clients")
     if [ "\$(cat "\$STATE/visible")" = "1" ]; then
-      printf '[{"appid":"org.ojuny.quake","monitor":"%s","is_visible":true,"is_focused":true,"width":1344,"height":572,"x":0,"y":0}]\n' "\$(cat "\$STATE/monitor")"
+      printf '{"clients":[{"id":42,"appid":"org.ojuny.quake","monitor":"%s","is_visible":true,"is_focused":true,"width":1344,"height":572,"x":0,"y":0}]}\n' "\$(cat "\$STATE/monitor")"
     else
-      printf '[]\n'
+      printf '{"clients":[]}\n'
     fi
     ;;
   "get monitor eDP-1")
@@ -40,7 +40,7 @@ case "\$*" in
   "dispatch toggle_named_scratchpad,org.ojuny.quake,none,ghostty --class=org.ojuny.quake")
     printf '1\n' >"\$STATE/visible"
     ;;
-  "dispatch tagmon,eDP-1")
+  "dispatch tagmon,eDP-1 client,42")
     printf 'eDP-1\n' >"\$STATE/monitor"
     ;;
   "dispatch movewin,"*)
@@ -59,9 +59,9 @@ bash "$toggle" org.ojuny.quake none "ghostty --class=org.ojuny.quake" ||
   fail "the quake toggle failed"
 grep -qx 'dispatch toggle_named_scratchpad,org.ojuny.quake,none,ghostty --class=org.ojuny.quake' "$MMSG_LOG" ||
   fail "the quake scratchpad was not toggled"
-grep -qx 'dispatch tagmon,eDP-1' "$MMSG_LOG" ||
+grep -qx 'dispatch tagmon,eDP-1 client,42' "$MMSG_LOG" ||
   fail "the quake window was not moved to the focused monitor"
-grep -qx 'dispatch movewin,288,0' "$MMSG_LOG" ||
+grep -qx 'dispatch movewin,288,10 client,42' "$MMSG_LOG" ||
   fail "the quake window was not positioned at the top of the focused monitor"
 
 printf 'ok: the quake terminal moves to the focused monitor and is positioned\n'
