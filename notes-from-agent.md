@@ -79,90 +79,246 @@ Fixes, in order:
 The greeter's `mv: cannot stat 'dms-colors.json'` is present in **both** the
 working and failing boots, so it is not the Plymouth regression.
 
-## 4. Login splash: what remains
+## 4. Login splash: guard and rebuild sequence
 
-The splash itself is done. The deployed `ojuny-splash-quit` is the simple
-readiness method: sleep 3, require a `dms:` layer from
-`mmsg get all-layers`, then `ojuny-login-splash --quit`. It is wired as
-`desktop.ojuny.mango.exec`, so it runs on every mango reload. Login was
-confirmed working, and `ojuny-login-splash-ready` is gone
-(`LoadState=not-found`).
+The splash itself is done. `ojuny-splash-quit` is the login readiness method:
+sleep 3, require a `dms:` layer from `mmsg get all-layers`, then
+`ojuny-login-splash --quit`. It is wired as `desktop.ojuny.mango.exec`, so it
+runs on every mango reload. Login was confirmed working, and
+`ojuny-login-splash-ready` is gone (`LoadState=not-found`).
 
-What remains is the unit guard and the reload/rebuild ownership.
+### Ownership
 
-### 1. Login unit must not start on a rebuild
+- **NSG** owns the entire rebuild flow: the rebuild command, the reload
+  command, the splash start/end commands, the step order, and the
+  unconditional pause at the end.
+- **ojuny-template** exposes those settings through its NixOS modules and
+  writes NSG's config. It does not set
+  `services.ojuny-login-splash.showOnRebuild`.
+- **ojuny-login-splash** provides the binary, the unit, the login guard and
+  start/stop helpers. `showOnRebuild` stays in its module for standalone use
+  with a custom rebuild script.
+- **ojuny CLI** builds only. No reload, no splash, no hold, no flags.
 
-`ojuny-login-splash.service` (unit `1an3lap...`) has no
-`ConditionPathExists`/`ExecStartPre` and is
-`PartOf`/`WantedBy=mango-session.target`. The rebuild reactivates the target and
-starts it (journal 18:19:17 and 18:24:57). Restore the login-only marker in
-`ojuny-desktop/modules/nixos/default.nix`:
+### Splash side: guard and `showOnRebuild`
+
+The guard lives in `ojuny-login-splash/nix/module.nix:69-77` and is currently
+emitted only when `showOnRebuild` is false
+(`lib.mkIf (!cfg.showOnRebuild)`):
 
 ```nix
-unitConfig.ConditionPathExists = "!%t/ojuny-login-splash.started";
-serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/touch %t/ojuny-login-splash.started";
+ConditionPathExists = [ "!%t/ojuny-login-splash.started" ];
+ExecStartPre = "${pkgs.coreutils}/bin/touch %t/ojuny-login-splash.started";
 ```
 
-The marker is in `%t`, so it resets at reboot; login creates it and rebuilds
-skip. `--seconds 60` stays as the safety timeout. This is the "fixed then
-unfixed" bit.
+On the NSG path `showOnRebuild` stays false, so there is **no path from a
+rebuild activation to the splash**. That is required: with the condition
+dropped, `switch-to-configuration` starts the unit on every rebuild (journal
+18:19:17 and 18:24:57) and a plain `ojuny rebuild` shows a splash with nothing
+to stop it. The device setting
+`desktop.ojuny.splash.showOnRebuild = true`
+(`modules/03-desktop/02-mangosettings.nix:126-127`, via
+`ojuny-desktop/modules/home-manager/default.nix:218-225`) must go; the template
+must not set it.
 
-### 2. One reload owner
+`showOnRebuild = true` remains for standalone deployments (custom rebuild
+script, no NSG). In that mode the condition is dropped so the script can start
+the unit on every rebuild, and successive starts after the first login start
+use a short timeout:
 
-The CLI still runs the reload (`rebuild.sh:16-30`), starts a private 60 s
-splash around it, and waits for `$XDG_RUNTIME_DIR/ojuny-shell-reloaded` to
-change. That stamp is **no longer written** (the mango `exec` is
-`ojuny-splash-quit`, not the stamp writer), so the wait always times out and
-the CLI splash is redundant. NSG also has `arm_reload_watcher`, which waits for
-the CLI status file written after `ojuny_rebuild_hold` (Enter).
+- first start of the session: `--seconds ${cfg.seconds}` (60 by default);
+- later starts: `--seconds 10`.
 
-Desired shape:
+That means the marker must be written on every start and the timeout chosen
+before it is written, e.g. replace the static `ExecStart`/`ExecStartPre` with:
 
-- **CLI**: build only. Remove `ojuny_run_environment_reload` and its
-  splash/stamp from `rebuild_run`/`rebuild_rollback`. The hold stays for manual
-  terminal rebuilds, but NSG must not depend on it.
-- **NSG**: after spawning the rebuild, watch the nix/nixos-rebuild process, or
-  launch the CLI with `OJUNY_REBUILD_HOLD=0`/`--no-hold`, so the status is
-  written when the build ends; then run `environment_reload_command` in the
-  user session.
-- **Rebuild splash**: NSG starts `ojuny-login-splash --seconds 10` before the
-  reload. `ojuny-splash-quit` quits it ~3 s after the mango reload; an explicit
-  `--quit` after the reload is the backstop. 10 s is the max; the login unit's
-  60 s is only for login.
-- **Readiness**: use the `mmsg get all-layers` `dms:` check (as
-  `ojuny-splash-quit` does) or the DMS socket; do not reintroduce the stamp.
+```sh
+marker=%t/ojuny-login-splash.started
+seconds=<cfg.seconds>
+if [ -e "$marker" ] && <showOnRebuild>; then seconds=10; fi
+: > "$marker"
+exec <splash> --seconds "$seconds" --fade-in <fadeIn> --fade-out <fadeOut>
+```
 
-Full shape: marker guard on the login unit; the CLI stops touching the
-reload/splash; NSG owns the reload, starts a 10 s splash, and relies on
-`ojuny-splash-quit` for the end.
+The `ConditionPathExists` stays as-is for `showOnRebuild = false`.
+
+For NSG, the module exports two helpers (so NSG never pokes `%t`):
+
+```sh
+# ojuny-login-splash-start
+rm -f "$XDG_RUNTIME_DIR/ojuny-login-splash.started"
+systemctl --user start ojuny-login-splash.service
+
+# ojuny-login-splash-stop
+systemctl --user stop ojuny-login-splash.service   # ExecStop runs --quit
+```
+
+Removing the marker is what allows a second start in a session while the guard
+stays on. `--quit` is global (the README: it scans every socket under
+`$XDG_RUNTIME_DIR/ojuny-login-splash/`), which is correct while NSG is the only
+splash owner.
+
+### NSG integration
+
+New integration settings, exposed by ojuny-template and written to
+`config.json` in the existing snake_case style:
+
+- `showSplashOnReload` (bool) — run the splash commands around the reload.
+- `splashStartCmd` — e.g. `ojuny-login-splash-start`.
+- `splashEndCmd` — e.g. `ojuny-login-splash-stop`.
+- the existing `rebuildCommand` and `reloadCommand`
+  (`environment_reload_command` today).
+
+Sequence, all inside NSG's terminal wrapper:
+
+1. rebuild command — no pause.
+2. if `showSplashOnReload`: `splashStartCmd`.
+3. reload command (`dms kill && mmsg dispatch spawn_shell,dms run` today) — no
+   pause.
+4. if `showSplashOnReload`: `splashEndCmd`.
+5. unconditional pause (`read`), then exit with the build status. This is the
+   terminal-close guard and must run on every path, including failure.
+
+The status file is written between 4 and 5 so the UI refreshes while the
+terminal waits.
+
+### What breaks each step today
+
+1. **Pauses.** `rebuild_run` (`rebuild.sh:135-147`) ends with
+   `ojuny_rebuild_hold`; the spawn is in a TTY (`terminalCommand =
+   "ghostty -e zsh -c"`), so the hold is enabled. NSG's status file is written
+   only after Enter, so steps 2-4 wait on the user. `sudo` also strips the
+   environment, so `OJUNY_REBUILD_HOLD=0` cannot be passed — the default must
+   change instead.
+2. **Starts twice, one untracked.** The activation starts the unit (guard off),
+   and NSG spawns a raw `ojuny-login-splash --seconds 10 &` (`save.rs:428`)
+   that systemd does not track. Replace with `splashStartCmd`; with the guard
+   on, `ojuny-login-splash-start` re-arms the marker.
+3. **Runs twice.** The CLI runs `ojuny_run_environment_reload`
+   (`rebuild.sh:16-30`) and NSG's `arm_reload_watcher` (`save.rs:419-440`) runs
+   the same command again after Enter. The CLI also starts a third splash
+   (`ojuny_rebuild_splash_start`, `rebuild.sh:70-80`,
+   `OJUNY_SPLASH_SECONDS:-60`) and waits for
+   `$XDG_RUNTIME_DIR/ojuny-shell-reloaded`, which is no longer written (the
+   mango `exec` is `ojuny-splash-quit`), so the wait always times out.
+   Keep NSG's; remove the CLI's.
+4. **Missing.** Nothing stops the splash. Add `splashEndCmd`.
+5. **Missing.** NSG wraps the command as
+   `{command}; printf "%s" "$?" > status` (`save.rs:400-410`) and the terminal
+   closes when it returns. The `read` has to come after step 4, so the whole
+   sequence belongs in the wrapper and `arm_reload_watcher` goes away.
+
+### CLI default behaviour
+
+`ojuny rebuild` becomes build-only: `nixos-rebuild ... |& nom`, return the
+status. Remove from `rebuild.sh`:
+
+- `ojuny_run_environment_reload` / `ojuny_environment_reload_command` /
+  `ojuny_wait_for_dms` and the `ojuny-shell-reloaded` stamp;
+- `ojuny_rebuild_splash_start` / `stop` / `stop_login`;
+- `ojuny_rebuild_hold` and the `OJUNY_REBUILD_HOLD`/`OJUNY_ENVIRONMENT_RELOAD`/
+  `OJUNY_SPLASH_SECONDS`/`OJUNY_SPLASH_QUIT_TIMEOUT` knobs;
+- the `--hold`/`--no-hold` parser in `rebuild subtree` (`rebuild.sh:173-182`),
+  so there is one behaviour.
+
+No replacement flags. A manual `ojuny rebuild` no longer reloads the session;
+that is an NSG action now. If a manual reload is still wanted, it is the
+`reloadCommand` value run by hand.
+
+### ojuny-template
+
+Expose the integration through NixOS options, e.g.:
+
+```nix
+services.nix-settings-gui.integration = {
+  showSplashOnReload = true;
+  splashStartCmd = "ojuny-login-splash-start";
+  splashEndCmd = "ojuny-login-splash-stop";
+  rebuildCommand = "sudo ojuny rebuild";
+  reloadCommand = "dms kill && mmsg dispatch spawn_shell,dms run";
+};
+```
+
+and keep `services.ojuny-login-splash.showOnRebuild` unset (default false) on
+the device. The splash guard then stays on for the NSG path, and the helpers
+are the only way in.
+
+Validation: after a save the terminal shows the build with no prompt; when the
+build ends the splash appears, DMS restarts under it, the splash disappears,
+then the prompt appears. `journalctl --user` shows one `ojuny-login-splash`
+start per rebuild, `systemctl --user show -p ConditionPathExists` is non-empty,
+`mmsg get all-layers` lists `ojuny-login-splash` only between steps 2 and 4, and
+a failed build still leaves the prompt open. Standalone check: with
+`showOnRebuild = true`, the first start reads `--seconds 60` and later starts
+read `--seconds 10`.
 
 ## 5. NSG freeze on "Validating package changes"
 
-Cause: the `nixd` client serialises every job on one owner thread, and the
-package validation is queued behind an expensive options query.
+Cause: the `nixd` session used for package validation can stop replying, and
+every read on that path blocks without a timeout. Any changed package
+assignment triggers it, addition or removal.
 
-**[verified]** `src/nixd.rs:241-264` `with_session` sends a job to
-`client().tx` and blocks on `result_rx.recv()` with **no timeout**. The owner
-thread runs jobs one at a time. At the time of the freeze an `nixd` is running
-with:
+**[verified] reproduction:** removing `figlet` from the app list and saving
+froze the dialog, exactly like adding it. `collect_package_checks`
+(`save.rs:58-80`) returns a non-empty list for any changed package, so
+`query_errors` (`save.rs:104-130`) runs the nixd path either way. The earlier
+"adding figlet triggers it" was not addition-specific.
 
-```
-nixd --config {"nixpkgs":{"expr":"import <nixpkgs> { }"},
- "options":{"main":{"expr":"(builtins.getFlake \"/home/den/repos/nix-flake\").debug.options"}}}
-```
+**[verified] live capture while frozen** (21:09, system-177):
 
-plus `nixd-attrset-eval` children, i.e. the **whole flake options evaluation**
-from the scan/hover path. `save.rs:104-130` queues
-`crate::nixd::query_errors(...)` behind it. If that options evaluation is slow
-or hangs (large flake, dirty tree, IFD), the validation job never starts and
-the dialog stays on "Validating package changes...". Restarting the GUI kills
-the wedged nixd, which is why quit → save → restart works.
+- NSG pid 15899 (launched 19:03). Its save worker is blocked on
+  `result_rx.recv()` (futex); its owner thread is blocked in `anon_pipe_read`,
+  i.e. reading nixd's stdout.
+- NSG's validation nixd is pid 1030633, `PPID 15899`, started 21:09:51, with
+  args
+  `nixd --config {"nixpkgs":{"expr":"(builtins.getFlake \"/home/den/repos/nix-flake\").inputs.nixpkgs { }"},"options":{}}`.
+- That nixd has 0 CPU time, no sockets and `read_bytes: 0`; its two
+  `nixd-attrset-eval` children sit in `rt_sigtimedwait`. Nothing is evaluating:
+  both ends are waiting.
+- A second nixd (pid 704170) is VSCodium's LSP (`PPID 701763`, no `--config`),
+  unrelated. The round-10 `.debug.options` nixd was that editor session, not
+  NSG.
 
-Fix: give validation its own nixd session/owner (or a separate process), add a
-timeout/restart to `with_session`/`diagnostics`, and pause or cancel the
-options scan while a save is in flight. Alternatively run package checks with a
-direct `nix eval` that has a timeout. The `figlet` addition is what triggers
-`collect_package_checks` (`save.rs:58-80`) and therefore the nixd path.
+Code path (`nix-settings-gui` source `viz65x9f...`):
+
+- `Session::start_with_timeout(config, _timeout)` ignores the timeout:
+  `_timeout` is unused (`src/nixd.rs:339-357`), and `handshake` then loops on
+  blocking `read_message` (`123-168`). `read_message` uses `read_line` /
+  `read_exact` with no deadline (`81-107`).
+- `diagnostics` loops on `read_message` until a `publishDiagnostics` for the
+  exact document URI arrives (`423-441`); no timeout, and diagnostics for any
+  other URI are discarded.
+- nixd's stderr is discarded (`stderr(Stdio::null())`, `350`), so the reason
+  for the silence is invisible. The evaluator did produce output before going
+  idle (2.4 MB read, 13 KB written), so this is not a missing binary or a
+  failed spawn.
+- `ensure` passes `Duration::from_secs(300)` (`181`), which is never honored.
+- On error, `save_all` ignores it: `if let Ok(errors) = query_errors(...)`
+  (`save.rs:123`) and then writes anyway. A timeout would silently skip
+  validation.
+
+Fix:
+
+- Honor the timeout: poll or `read_timeout` on nixd's stdout in `handshake`
+  and `diagnostics`; kill the child and return `Err` on expiry.
+- Stop discarding stderr; capture it to the journal or a log so the next hang
+  is diagnosable. That is also the missing evidence for why nixd goes silent
+  (dirty-tree `getFlake`, IFD, or a protocol reply it does not accept).
+- Reply to `workspace/configuration` correctly in `diagnostics` (the handshake
+  answers it with the config array; `diagnostics` sends `null`).
+- Surface `query_errors` errors instead of swallowing them.
+- Prefer a dedicated nixd per validation (or `nix eval`/`nix-instantiate` with
+  a timeout), so a wedged session cannot poison later saves.
+- Add cancel/timeout to the busy overlay so the dialog cannot hang
+  indefinitely.
+
+Immediate recovery (owner): kill the validation nixd
+(`pkill -f 'nixd --config.*inputs\.nixpkgs'`). NSG sees EOF, `query_errors`
+returns `Err`, the `if let Ok` falls through, and the save completes. That is a
+workaround only; it also shows the save path does not actually need the nixd
+result.
+
+## 6. VSCodium to Ghostty paste
 
 ## 6. VSCodium to Ghostty paste
 
@@ -253,3 +409,120 @@ should contain `<32-char hash> https://cache.nixos.org`) and compare the hash
 with the path in the NOM line. If `/sources` has it and NOM still prints
 `127.0.0.1`, the bug is in NOM's rewrite/key/timing; if `/sources` is empty,
 fix the NCD cached-narinfo path to record the source as well.
+
+## 8. DMS keeps the old theme after restart/reload
+
+Symptom: the palette changed from rebecca to rose-pine-moon and was rebuilt,
+but `dms kill && dms run` still shows rebecca. Some consumers (corsair RGB) did
+update, which points at DMS's own config, not at Stylix.
+
+**[verified]** The new generation has the right colors; DMS is reading a stale
+link:
+
+- Palette commit `dc08f03` (20:38), system-177 built 20:39 and current.
+- Current theme file `/nix/store/xrgwjd28bfhd3f6jq5b9584vn3gg0w0c-ojuny-dux-stylix-theme.json`
+  has `dark.background=#232136`, `dark.primary=#c4a7e7` (rose-pine-moon).
+- Current dux config `/nix/store/sz4dxy79i7rrva5a4l47p68f1569445v-ojuny-dux-config`
+  has `customThemeFile = /nix/store/xrgwjd28...`.
+- But `~/.config/dms/config.d/00-ojuny.json` still points to
+  `/nix/store/fzlax2bwj39lws1rmbh882nbvz2z8r47-ojuny-dux-config` (mtime 19:01,
+  system-176), whose `customThemeFile` is
+  `/nix/store/dhwihskkkrdfplb1mh4macay6ji8fvf0-ojuny-dux-stylix-theme.json`
+  with `#292a44` / `#2de0a7` (rebecca). The running DMS (started 20:39:43) read
+  that link.
+
+Cause: the DMS config is a set of symlinks created by `ojuny-config`
+(`lib/mk-linker.nix`), not files. They are refreshed only by the bare or
+`--links-only` path (session start via `ojuny-mango`, and the NixOS user
+service `ojuny-config`). The `dms` wrapper's `run` branch calls only
+`ojuny-config --seed` (`lib/mk-dux-wrapper.nix:17-22`), and `--seed` exits
+before the `link_config` calls (`lib/mk-linker.nix:51-54` vs the links after
+it). So the reload command in `modules/02-core/08-terminal.nix:117,122`
+(`dms kill && mmsg dispatch spawn_shell,dms run --session`) never re-links the
+config and always reads the generation captured at the last login.
+
+The NixOS user service does list `restartTriggers = lib.attrValues
+ojuny.configLinks`, but `switch-to-configuration` does not restart **user**
+units, so it does not fire on a rebuild either.
+
+Fix (two independent layers):
+
+1. **Linker (ojuny-desktop).** Move the `--seed` early-exit after the
+   `link_config` calls in `lib/mk-linker.nix`, so `--seed` links as well as
+   seeds the session. The wrapper already prefers
+   `/run/current-system/sw/bin/ojuny-config` when it exists
+   (`lib/mk-dux-wrapper.nix:18`), so the already-running session's wrapper
+   calls the new linker on the next `dms run` and links the new generation.
+   This covers a bare `dms run` as well as the reload command.
+
+2. **Reload command (device and ojuny-template).** Prefix the reload with the
+   current-system linker so it does not depend on the wrapper change:
+
+   ```
+   /run/current-system/sw/bin/ojuny-config --links-only && dms kill && mmsg dispatch spawn_shell,dms run --session
+   ```
+
+   in `modules/02-core/08-terminal.nix:117,122` (`reloaddux`, `reloaddms`) and
+   in ojuny-template's `reloadCommand`. The absolute path matters: the session
+   PATH still has the previous generation's `ojuny-config`, whose link list
+   points at the old dux config. This layer fixes the NSG/reload flow on its
+   own; layer 1 additionally fixes a manual `dms run`.
+
+The NixOS user service `ojuny-config` already sets
+`restartTriggers = lib.attrValues ojuny.configLinks`, but
+`switch-to-configuration` does not restart **user** units, so it never fires on
+a rebuild. Moving that unit to the home-manager module (whose activation does
+restart user units) is an alternative to layer 2, not a substitute for layer 1.
+
+These are ojuny-desktop files (source `/nix/store/65vpahbm...-source`) plus the
+device reload values and the template; not the device checkout.
+
+Workaround for the current session (owner): run
+`/run/current-system/sw/bin/ojuny-config --links-only` and restart DMS
+(`dms kill && mmsg dispatch spawn_shell,dms run --session`). DMS should then
+show rose-pine-moon without a re-login; a logout/login also fixes it because
+`ojuny-mango` runs `--links-only`.
+
+Validation: after the fix, a rebuild+switch followed by a DMS reload should
+leave `readlink ~/.config/dms/config.d/00-ojuny.json` at the current
+generation's `ojuny-dux-config`, `jq .customThemeFile` at the current theme
+file, and the bar at the new palette. The same applies to the other links
+(`plugins/*`, `clsettings.json`, `mango/ojuny.toml`), which are equally stale
+today.
+
+## 9. Expose the agent step limits as settings
+
+The budget behind "Maximum steps for this agent have been reached" is set in
+the ojuny-agent patch, not by OpenCode's defaults:
+`modules/patches/patch-ojuny-agent.nix:1660-1676` hardcodes
+
+- `programs.opencode.settings.agents."ojuny-agent".steps = 24;`
+- `programs.opencode.settings.agents."ojuny-assist".steps = 12;`
+
+which land in `~/.config/opencode/opencode.json`. `AGENTS.md` does not mention
+the limit; it is purely the agent setting.
+
+24 steps is easy to hit on a read-heavy round (each tool call counts), and
+today it cannot be changed without editing the installed patch. Expose both
+values through the patch's settings page, e.g.:
+
+```nix
+# @option widget = "spin"; label = "Agent step limit"; group = "Agent"; min = 8; max = 256; step = 1; description = "Maximum tool-call steps for ojuny-agent before it stops. Long analysis rounds hit 24 quickly.";
+ojuny.agent.steps = 24;
+
+# @option widget = "spin"; label = "Assist step limit"; group = "Agent"; min = 8; max = 256; step = 1; description = "Maximum tool-call steps for ojuny-assist.";
+ojuny.agent.assistSteps = 12;
+```
+
+and feed them into the two `steps = ...` assignments. Keep 24/12 as the
+defaults so existing installs do not change. The `@option` blocks must sit in a
+plain attribute set (or directly inside `lib.mkIf`) per the settings scanner
+rules.
+
+The patch comes from the ojuny-patches registry, so the change belongs there
+and needs a reinstall (then a rebuild); it cannot be fixed from the device
+checkout.
+
+Validation: the page appears in `ojuny-agent-cli settings list`, `settings
+show <page>` lists both options, changing one and rebuilding updates
+`~/.config/opencode/opencode.json`, and a long turn no longer stops at 24.
