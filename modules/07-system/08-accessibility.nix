@@ -85,7 +85,7 @@
         ojuny.accessibility.onScreenKeyboard.triggerTitles = [ ];
 
         # @option widget = "spin"; label = "Maximum width"; group = "Keyboard"; groupOrder = 25; order = 45; min = 0; max = 4000; unit = "px"; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.enable"; visibleWhen.equals = true; description = "Cap the keyboard width on wide displays and centre it; 0 uses the full output width.";
-        ojuny.accessibility.onScreenKeyboard.maxWidth = 0;
+        ojuny.accessibility.onScreenKeyboard.maxWidth = 1200;
 
         # @option widget = "switch"; label = "Tray toggle"; group = "Keyboard"; groupOrder = 25; order = 30; visibleWhen.path = "ojuny.accessibility.onScreenKeyboard.enable"; visibleWhen.equals = true; description = "Show a tray icon. Left click toggles the keyboard; right click opens the menu.";
         ojuny.accessibility.onScreenKeyboard.tray = true;
