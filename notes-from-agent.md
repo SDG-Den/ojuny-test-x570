@@ -68,6 +68,147 @@ The client sat at `x=4128 y=10` on DP-2, and a second run toggled it off
 appears promptly. The keybind failure is the 2 s `wait_client` deadline with a
 cold Ghostty, or the script seeing a stale visible/hidden scratchpad.
 
+### 22:55 keybind log
+
+```
+22:55:29 target=HDMI-A-1 client_monitor=HDMI-A-1
+22:55:30 target=HDMI-A-1 client_monitor=HDMI-A-1
+22:55:31 target=HDMI-A-1 client_monitor=HDMI-A-1
+22:55:32 target=HDMI-A-1 client_monitor=HDMI-A-1
+22:55:32 settled monitor=HDMI-A-1 width=1344
+22:55:32 movewin x=2208 y=10 current_x=2208 current_y=10
+22:55:33 target=HDMI-A-1 client_monitor=HDMI-A-1
+22:55:33 settled monitor=HDMI-A-1 width=1344
+22:55:33 movewin x=2208 y=10 current_x=2208 current_y=10
+```
+
+The four `target=` lines are four separate invocations in four seconds: each
+cold press waited up to 2 s for a client that was still starting, exited, and
+the next press raced the previous one. The one that caught the map moved the
+window to `y=10`; the earlier positions were mango's map-time placement
+(centered: `y=260` on a 1080-high output). So the visible "spawns in center,
+then jumps" is real: the window is mapped centered and moved ~50 ms later.
+
+The scratchpad landed on **HDMI-A-1** (the selected/cursor monitor), while the
+focused client was on DP-2; the script's `monitor != focused` guard did not
+fire here (both were HDMI-A-1), but the monitor mismatch is still a latent
+issue when the cursor and focus differ.
+
+### Working reference: `~/tempscript.sh`
+
+```bash
+mmsg dispatch toggle_named_scratchpad,org.ojuny.quake
+FOCUS_MON=$(mmsg get focusing-client | jq -r '.monitor')
+MON_Y=$(mmsg get monitor $FOCUS_MON | jq -r ".y")
+while [ "$FOCUS" != "org.ojuny.quake" ]; do
+    FOCUS=$(mmsg get focusing-client | jq -r '.appid')
+done
+FOCUS_ID=$(mmsg get focusing-client | jq -r '.id')
+FOCUS_X=$(mmsg get focusing-client | jq -r '.x')
+mmsg dispatch movewin,$FOCUS_X,$((MON_Y + 10)) client,$FOCUS_ID
+```
+
+It works because it synchronises on **focus**, not on the map event or
+`is_visible`. By the time the quake is the focusing client, the tagin
+animation has finished and the arrange has been applied, so `movewin` takes
+effect immediately. It also reuses the client's current x (already centred)
+and only changes y.
+
+Caveats before porting it into the flake script:
+
+- the busy-wait has no timeout and spins forever if the client never focuses;
+- **it has no visible-count branch, so un-summoning (toggle off) drops focus
+  and the `while` loop then waits forever**; the flake script must keep the
+  visible-count branch and return before the watch;
+- it passes no command to `toggle_named_scratchpad`, so it only works when the
+  quake client already exists (cold start needs the appid/title/command form);
+- it takes y from the monitor focused **before** the toggle; use the quake's
+  own monitor instead, in case it opens on the cursor monitor.
+
+Proposed spawn path for `scripts/ojuny-quake-toggle.sh`. The hide/summon
+decision is **monitor-scoped**: a scratchpad visible on another monitor does
+not count as "shown", because the toggle will spawn it on the current monitor.
+
+```bash
+current="$(mmsg get cursorpos 2>/dev/null | jq -r '.monitor // empty')"
+[ -n "$current" ] || exit 0
+
+shown="$(mmsg get all-clients 2>/dev/null |
+    jq -r --arg appid "$appid" --arg mon "$current" \
+        '[.clients[] | select(.appid == $appid and .is_visible == true and .monitor == $mon)] | length')"
+
+# Hide path: visible on the current monitor. Nothing happens after the toggle.
+if [ "$shown" -gt 0 ]; then
+    mmsg dispatch "toggle_named_scratchpad,$appid,$title,$command" >/dev/null
+    exit 0
+fi
+
+# Spawn/summon path: the toggle spawns on the current monitor and it is
+# always focused, so the watch below is guaranteed to fire.
+mmsg dispatch "toggle_named_scratchpad,$appid,$title,$command" >/dev/null
+
+client="$(timeout 10 mmsg watch focusing-client 2>/dev/null |
+    jq -c --unbuffered --arg appid "$appid" 'select(.appid == $appid)' |
+    head -n 1 || true)"
+[ -n "$client" ] || exit 0
+
+id="$(printf '%s' "$client" | jq -r '.id')"
+monitor="$(printf '%s' "$client" | jq -r '.monitor')"
+x="$(printf '%s' "$client" | jq -r '.x')"
+my="$(mmsg get monitor "$monitor" 2>/dev/null | jq -r '.y // empty')"
+[ -n "$my" ] || exit 0
+
+mmsg dispatch "movewin,$x,$((my + 10))" "client,$id"
+```
+
+`mmsg get cursorpos` returns `{x,y,monitor}` and matches mango's
+`server.selected_monitor`, the same monitor the scratchpad spawns on.
+`all-monitors` exposes the same as `active` (`ipc.c:657`) if preferred.
+
+`mmsg watch focusing-client` pushes the initial focusing client and then every
+focus change, so the `while` loop and its repeated `mmsg get` calls disappear,
+and the client JSON already carries `id`, `monitor` and `x`. A scratchpad is
+always focused when it spawns, so the watch is guaranteed to fire on the
+spawn/summon path; the timeout only guards a failed spawn/command. Because the
+quake only becomes the focusing client after the tagin animation/arrange,
+`movewin` applies immediately. The `is_visible` watch, the 2 s timeout, the
+`monitor != focused` guard, the 3 × 5 ms retry and `OJUNY_QUAKE_DELAY_MS` all
+go away.
+
+The **hide path must not** start the watch: `toggle_named_scratchpad` drops
+focus there, so a focus watch would wait forever — the exact failure of
+`~/tempscript.sh`, which has no hide/summon split.
+
+### Fix
+
+- Raise the `wait_client` timeout from 2 s to ~10 s so one press is enough for
+  a cold Ghostty; the current 2 s causes the repeated presses and the race.
+- Remove the 50 ms sleep or keep it, but make the move deterministic: after
+  the map, wait for stable geometry (two identical `x/y/width/height`
+  samples) and then move once.
+- To remove the visible centre-then-jump entirely, place the window at its
+  final position at map time (window rule or a scratchpad placement option)
+  instead of moving it after it is shown. The rule's `offset_y` is parsed but
+  the observed map position is still centred, so the rule cannot currently do
+  this.
+- Decide the monitor policy: use the client's actual monitor (`client.monitor`)
+  for the centring math, or `tagmon,$focused client,$id` before moving if the
+  quake must open on the focused monitor.
+- **The move is applied only on the next arrange.** `show_scratchpad`
+  (`mango-upstream/src/manage/client.c:3861-3876`) recomputes the centred
+  geometry when `!c->iscustomsize`, and `set_arrange_visible`
+  (`src/animation/tag.c:81-100`) runs the scratchpad slide-in animation from
+  above the monitor to that centred geometry. A `movewin` sent during the
+  animation or before the next `arrange` updates `c->geom` but the visible
+  position stays centred until the animation finishes and something arranges
+  the client (re-focus does this). That matches "the move doesn't trigger
+  until I re-focus it" and the inconsistent delay.
+  Fixes: (a) wait for stable geometry (two identical samples, animation
+  duration + margin) before the move and extend the retry loop; or (b) mango
+  should honour the rule geometry/`offset_y` at map time, or set
+  `iscustomsize` before `show_scratchpad` re-centres, so there is nothing to
+  correct after the map.
+
 ## 2. NOM cache discovery
 
 ### Evidence (inkscape test, 14:41)
