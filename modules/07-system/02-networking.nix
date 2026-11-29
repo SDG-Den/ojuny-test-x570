@@ -26,7 +26,7 @@
         ojuny.vpn.wireguard.enable = true;
 
         # @option widget = "text"; label = "Profile directory"; group = "VPN"; groupOrder = 5; order = 20; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Absolute path. Empty uses ~/.config/ojuny/wireguard for the primary user.";
-        ojuny.vpn.wireguard.directory = "~/vpns";
+        ojuny.vpn.wireguard.directory = "/home/den/vpns";
 
         # @option widget = "switch"; label = "Connect VPN at boot"; group = "VPN"; groupOrder = 5; order = 30; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Enable autoconnect for one managed WireGuard profile and disable it for the others.";
         ojuny.vpn.wireguard.autoconnect = true;
