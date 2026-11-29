@@ -53,7 +53,7 @@ chmod +x "$work/bin/mmsg"
 export PATH="$work/bin:$PATH"
 export MMSG_LOG="$work/mmsg.log"
 
-bash "$toggle" org.ojuny.quake none "ghostty --class=org.ojuny.quake" ||
+bash "$toggle" org.ojuny.quake none 0 "ghostty --class=org.ojuny.quake" ||
   fail "the quake toggle failed"
 grep -qx 'dispatch toggle_named_scratchpad,org.ojuny.quake,none,ghostty --class=org.ojuny.quake' "$MMSG_LOG" ||
   fail "the quake scratchpad was not toggled"

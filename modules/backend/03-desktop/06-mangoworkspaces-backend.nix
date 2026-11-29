@@ -177,7 +177,7 @@
           dispatcher = if row.name == "quake" then "spawn" else "toggle_named_scratchpad";
           args =
             if row.name == "quake" then
-              "OJUNY_QUAKE_DELAY_MS=${toString config.ojuny.quake.delayMs} ${quakeToggle}/bin/ojuny-quake-toggle ${row.appId} ${if row.title != "" then row.title else "none"} ${row.command}"
+              "${quakeToggle}/bin/ojuny-quake-toggle ${row.appId} ${if row.title != "" then row.title else "none"} ${toString config.ojuny.quake.delayMs} ${row.command}"
             else
               "${if row.appId != "" then row.appId else "none"},${if row.title != "" then row.title else "none"},${row.command}";
           description = "Toggle ${row.name} scratchpad";
