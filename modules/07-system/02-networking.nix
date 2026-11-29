@@ -12,7 +12,10 @@
   flake.modules.nixos.system-networking =
     { ... }:
     {
-      imports = [ self.modules.nixos.system-deploy-rs self.modules.nixos.system-networking-backend ];
+      imports = [
+        self.modules.nixos.system-deploy-rs
+        self.modules.nixos.system-networking-backend
+      ];
 
       config = {
 
@@ -23,13 +26,13 @@
         ojuny.vpn.wireguard.enable = true;
 
         # @option widget = "text"; label = "Profile directory"; group = "VPN"; groupOrder = 5; order = 20; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Absolute path. Empty uses ~/.config/ojuny/wireguard for the primary user.";
-        ojuny.vpn.wireguard.directory = "";
+        ojuny.vpn.wireguard.directory = "~/vpns";
 
         # @option widget = "switch"; label = "Connect VPN at boot"; group = "VPN"; groupOrder = 5; order = 30; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Enable autoconnect for one managed WireGuard profile and disable it for the others.";
-        ojuny.vpn.wireguard.autoconnect = false;
+        ojuny.vpn.wireguard.autoconnect = true;
 
         # @option widget = "text"; label = "Profile at boot"; group = "VPN"; groupOrder = 5; order = 40; visibleWhen.path = "ojuny.vpn.wireguard.autoconnect"; visibleWhen.equals = true; description = "File basename of the profile to connect at boot. Empty uses the first profile in the folder.";
-        ojuny.vpn.wireguard.autoconnectProfile = "";
+        ojuny.vpn.wireguard.autoconnectProfile = "phone";
 
         # @option widget = "switch"; label = "Wi-Fi power saving"; group = "Wi-Fi"; visibleWhen.path = "networking.networkmanager.enable"; visibleWhen.equals = true; description = "Disable to fix stuttering on some Wi-Fi cards.";
         networking.networkmanager.wifi.powersave = true;
