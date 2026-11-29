@@ -92,10 +92,10 @@
     services.nix-connect.openFirewall = true;
 
     # @option widget = "switch"; label = "Detect LAN automatically"; group = "Device management"; groupOrder = 37; order = 50; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Use the current subnet for discovery.";
-    services.nix-connect.discovery.auto = true;
+    services.nix-connect.discovery.auto = false;
 
     # @option widget = "list"; label = "Discovery ranges"; group = "Device management"; groupOrder = 37; order = 60; itemLabel = "range"; addLabel = "Add range"; visibleWhen.path = "services.nix-connect.discovery.auto"; visibleWhen.equals = false; description = "Fixed ranges used when automatic detection is off.";
-    services.nix-connect.discovery.ranges = [ "192.168.0.0/16" ];
+    services.nix-connect.discovery.ranges = [ "192.168.2.0/24" ];
 
     # @option widget = "spin"; label = "Discovery interval"; group = "Device management"; groupOrder = 37; order = 70; min = 10; max = 3600; unit = "s"; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Seconds between discovery scans.";
     services.nix-connect.discovery.interval = 600;
