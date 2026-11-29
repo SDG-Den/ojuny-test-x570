@@ -79,6 +79,12 @@
     # @option widget = "switch"; label = "Device management"; group = "Device management"; groupOrder = 37; order = 10; description = "Discover and manage NixOS devices on the LAN. Disabled by default.";
     services.nix-connect.enable = true;
 
+    services.nix-connect.registration = {
+      repository = "path:${config.environment.variables.OJUNY_REPO_PATH}";
+      branch = "main";
+      host = config.networking.hostName;
+    };
+
     # @option widget = "switch"; label = "Device management GUI"; group = "Device management"; groupOrder = 37; order = 15; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Install the nix-connect GUI for pairing and managing devices.";
     services.nix-connect.gui.enable = true;
 
