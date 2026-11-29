@@ -177,7 +177,7 @@
           dispatcher = if row.name == "quake" then "spawn" else "toggle_named_scratchpad";
           args =
             if row.name == "quake" then
-              "${quakeToggle}/bin/ojuny-quake-toggle ${row.appId} ${if row.title != "" then row.title else "none"} ${row.command}"
+              "OJUNY_QUAKE_DELAY_MS=${toString config.ojuny.quake.delayMs} ${quakeToggle}/bin/ojuny-quake-toggle ${row.appId} ${if row.title != "" then row.title else "none"} ${row.command}"
             else
               "${if row.appId != "" then row.appId else "none"},${if row.title != "" then row.title else "none"},${row.command}";
           description = "Toggle ${row.name} scratchpad";
@@ -223,6 +223,11 @@
           type = lib.types.float;
           default = 0.55;
           description = "Height of the quake scratchpad as a fraction of the screen. This is global, so it also affects other named scratchpads.";
+        };
+        delayMs = lib.mkOption {
+          type = lib.types.int;
+          default = 50;
+          description = "Milliseconds to wait after the quake window appears before positioning it.";
         };
         modifier = lib.mkOption {
           type = lib.types.listOf lib.types.str;

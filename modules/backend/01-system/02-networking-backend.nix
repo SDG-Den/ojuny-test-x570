@@ -16,7 +16,17 @@
           lib.findFirst (user: user.isNormalUser or false) null (lib.attrValues config.users.users);
       primaryUserName = primaryUser.name or "user";
       primaryHome = primaryUser.home or "/home/${primaryUserName}";
-      watchDir = if cfg.directory != "" then cfg.directory else "${primaryHome}/.config/ojuny/wireguard";
+      rawWatchDir =
+        if cfg.directory != "" then cfg.directory else "${primaryHome}/.config/ojuny/wireguard";
+      # systemd path units require absolute paths; expand a leading ~ from the
+      # settings GUI to the primary user's home.
+      watchDir =
+        if rawWatchDir == "~" then
+          primaryHome
+        else if lib.hasPrefix "~/" rawWatchDir then
+          "${primaryHome}/${lib.removePrefix "~/" rawWatchDir}"
+        else
+          rawWatchDir;
       importScript = pkgs.writeShellApplication {
         name = "ojuny-wireguard-import";
         runtimeInputs = with pkgs; [
@@ -58,7 +68,7 @@
         directory = lib.mkOption {
           type = lib.types.str;
           default = "";
-          description = "Directory watched for WireGuard .conf files. Empty uses ~/.config/ojuny/wireguard for the primary user.";
+          description = "Directory watched for WireGuard .conf files. Empty uses ~/.config/ojuny/wireguard for the primary user. A leading ~ is expanded to the primary user's home.";
         };
         autoconnect = lib.mkOption {
           type = lib.types.bool;
