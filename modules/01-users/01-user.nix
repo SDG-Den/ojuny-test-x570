@@ -23,16 +23,16 @@
       users.users = {
         den = {
           isNormalUser = true;
-          uid = 1000;
           description = "Primary account";
+          hashedPassword = "$y$j9T$LHb7EpvEry4N9JRa62oV31$dgMmZlyG4kF/d7AxZlGJLoV.bBhIlPuOyr0HfiW2/5D";
           extraGroups = [
             "networkmanager"
-            "wheel"
             "video"
             "input"
+            "docker"
+            "wheel"
           ];
-          hashedPassword = "$y$j9T$LHb7EpvEry4N9JRa62oV31$dgMmZlyG4kF/d7AxZlGJLoV.bBhIlPuOyr0HfiW2/5D";
-          openssh.authorizedKeys.keys = [ ];
+          uid = 1000;
           shell = pkgs.zsh;
         };
       };
