@@ -10,9 +10,9 @@ fail() {
   exit 1
 }
 
-cat >"$work/toggle" <<'SH'
-#!/usr/bin/env bash
-: >"$OJUNY_OSK_MARKER"
+cat >"$work/toggle" <<SH
+#!${BASH:-/usr/bin/env bash}
+: >"\$OJUNY_OSK_MARKER"
 SH
 chmod +x "$work/toggle"
 export OJUNY_OSK_MARKER="$work/activated"

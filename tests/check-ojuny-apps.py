@@ -64,6 +64,7 @@ def check(root):
         if not found:
             errors.append(f"08-terminal-backend.nix: {label} key has no icon glyph")
     require(fastfetch, "├󰓡 Swap", "08-terminal-backend.nix", errors)
+    require(fastfetch, "├󰌽 Kernel", "08-terminal-backend.nix", errors)
     require(fastfetch, "Local Repo", "08-terminal-backend.nix", errors)
     require(fastfetch, "Remote Repo", "08-terminal-backend.nix", errors)
     require(fastfetch, "Ojuny Base", "08-terminal-backend.nix", errors)
