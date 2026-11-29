@@ -22,7 +22,7 @@
         # @option widget = "switch"; label = "WireGuard profile folder"; group = "VPN"; groupOrder = 5; order = 10; description = "Watch a folder for WireGuard .conf files and import them into NetworkManager. Imported profiles appear in the DMS VPN panel.";
         ojuny.vpn.wireguard.enable = true;
 
-        # @option widget = "text"; label = "Profile directory"; group = "VPN"; groupOrder = 5; order = 20; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Absolute path. Empty uses ~/.config/ojuny/wireguard for the primary user.";
+        # @option widget = "text"; label = "Profile directory"; group = "VPN"; groupOrder = 5; order = 20; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Absolute path. A leading ~ or ~/ is expanded to the primary user's home. Empty uses ~/.config/ojuny/wireguard.";
         ojuny.vpn.wireguard.directory = "";
 
         # @option widget = "switch"; label = "Connect VPN at boot"; group = "VPN"; groupOrder = 5; order = 30; visibleWhen.path = "ojuny.vpn.wireguard.enable"; visibleWhen.equals = true; description = "Enable autoconnect for one managed WireGuard profile and disable it for the others.";

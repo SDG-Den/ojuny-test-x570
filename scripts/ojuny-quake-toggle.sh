@@ -6,6 +6,7 @@ title="${2:-none}"
 shift 2
 command="${*:-}"
 log="${XDG_RUNTIME_DIR:-/tmp}/ojuny-quake-toggle.log"
+delay="${OJUNY_QUAKE_DELAY_MS:-50}"
 
 logline() {
   printf '%s %s\n' "$(date +%H:%M:%S)" "$*" >>"$log" 2>/dev/null || true
@@ -44,10 +45,20 @@ mmsg dispatch "toggle_named_scratchpad,$appid,$title,$command" >/dev/null
 client="$(wait_client)"
 [ -n "$client" ] || exit 0
 monitor="$(printf '%s' "$client" | jq -r '.monitor // empty')"
+[ -n "$monitor" ] || exit 0
+logline "target=$focused client_monitor=$monitor"
+
+if [ "$delay" -gt 0 ] 2>/dev/null; then
+  sleep "$(printf '%d.%03d' "$((delay / 1000))" "$((delay % 1000))")"
+fi
+
+client="$(client_json)"
+[ -n "$client" ] || exit 0
+monitor="$(printf '%s' "$client" | jq -r '.monitor // empty')"
 id="$(printf '%s' "$client" | jq -r '.id // empty')"
 width="$(printf '%s' "$client" | jq -r '.width // 0')"
 [ -n "$monitor" ] && [ -n "$id" ] && [ "$width" -gt 0 ] || exit 0
-logline "target=$focused client_monitor=$monitor"
+logline "settled monitor=$monitor width=$width"
 
 if [ "$monitor" != "$focused" ]; then
   logline "scratchpad on $monitor, expected $focused; not moving"
