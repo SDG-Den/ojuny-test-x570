@@ -1,11 +1,7 @@
-- ojuny login splash works correctly except for 1 thing: the system service for login still starts during the rebuild (something that was fixed and then un-fixed), the reload also only happens once the user presses enter at the end of ojuny-rebuild, not when the nix rebuild finishes. reload happens correctly and is hidden by ojuny-login-splash > architecture has been resolved. 
- 
 - NOM cache discovery + nix-cache-discovery - 127.0.0.1:5055 is shown when downloading from fallback cache, should show fallback cache URL (just like it shows local device when pulling from the local device) > note: pending verification, must wait until another rebuild after this fix is applied to the test device > verification failed, still shows 127.0.0.1
 
 
 new observations:
-
-- splash screen now doesnt work on startup at all. rebuild has not been checked due to later mentioned NSG issue.
 
 - quake terminal: now gets centered correctly, but timing is either a bit early or a bit late, so it stutters.
 
@@ -40,3 +36,7 @@ happened once, trying sudo ojuny rebuild again worked
 
 - NOM cache discovery is still showing 127.0.0.1:5055, fix shape for this was determined, unsure why not fixed.
 
+
+new new observations:
+
+- ojuny quake terminal now does not work at all
