@@ -27,9 +27,6 @@
         # @option widget = "slider"; label = "Height ratio"; group = "Quake"; min = 0.1; max = 1.0; step = 0.05; description = "Height of the quake scratchpad as a fraction of the screen. Quake uses this value in its window rule; other named scratchpads use the global ratio.";
         ojuny.quake.heightRatio = 0.55;
 
-        # @option widget = "spin"; label = "Move delay"; group = "Quake"; min = 0; max = 1000; step = 10; unit = "ms"; description = "Milliseconds to wait after the quake window appears before moving it into place. Raise it if the window does not move.";
-        ojuny.quake.delayMs = 50;
-
         # @option widget = "list"; label = "Modifiers"; group = "Quake"; itemLabel = "Modifier"; addLabel = "Add modifier"; description = "Modifier keys that open the quake console, for example SUPER.";
         ojuny.quake.modifier = [ "SUPER" ];
 
