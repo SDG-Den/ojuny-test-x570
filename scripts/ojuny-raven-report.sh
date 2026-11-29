@@ -14,18 +14,18 @@ shift 4
 app_name="$(basename "$app")"
 
 fold_report() {
-  local file="$1" max=262144 size tmp
+  local file="$1" max=262144 folded tmp
   [ -f "$file" ] || return 0
-  size="$(stat -c %s "$file" 2>/dev/null || printf 0)"
+  folded="$(mktemp)"
   tmp="$(mktemp)"
-  {
-    if [ "$size" -gt "$max" ]; then
-      head -c "$max" "$file"
-      printf '\n--- report truncated at %s bytes ---\n' "$max"
-    else
-      cat "$file"
-    fi
-  } | fold -s -w 100 >"$tmp"
+  fold -s -w 100 <"$file" >"$folded"
+  if [ "$(stat -c %s "$folded")" -gt "$max" ]; then
+    head -c "$max" "$folded" >"$tmp"
+    printf '\n--- report truncated at %s bytes ---\n' "$max" >>"$tmp"
+  else
+    cat "$folded" >"$tmp"
+  fi
+  rm -f "$folded"
   mv "$tmp" "$file"
 }
 fold_report "$report"
