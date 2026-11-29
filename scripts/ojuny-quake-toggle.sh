@@ -3,10 +3,10 @@ set -euo pipefail
 
 appid="${1:?app id is required}"
 title="${2:-none}"
-shift 2
+delay="${3:-50}"
+shift 3
 command="${*:-}"
 log="${XDG_RUNTIME_DIR:-/tmp}/ojuny-quake-toggle.log"
-delay="${OJUNY_QUAKE_DELAY_MS:-50}"
 
 logline() {
   printf '%s %s\n' "$(date +%H:%M:%S)" "$*" >>"$log" 2>/dev/null || true

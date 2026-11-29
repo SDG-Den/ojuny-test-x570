@@ -276,7 +276,7 @@
           "test"
           "dev"
         ];
-        action = "ghostty -e zsh -c sudo nixos-rebuild test --flake $OJUNY_REPO_PATH#$(hostname)";
+        action = "ghostty -e zsh -c sudo ojuny rebuild test";
         title = "Test Rebuild (Development)";
       };
       "system.lock" = {
