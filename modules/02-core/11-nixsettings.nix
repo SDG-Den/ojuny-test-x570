@@ -41,7 +41,7 @@
     services.nix-cache-discovery.exclusive = true;
 
     # @option widget = "switch"; label = "Detect LAN automatically"; group = "LAN cache"; groupOrder = 35; order = 25; visibleWhen.path = "services.nix-cache-discovery.enable"; visibleWhen.equals = true; description = "Use the subnet this device is connected to. Fixed ranges below are ignored while enabled.";
-    services.nix-cache-discovery.discovery.auto = true;
+    services.nix-cache-discovery.discovery.auto = false;
 
     # @option widget = "spin"; label = "LAN cache port"; group = "LAN cache"; groupOrder = 35; order = 30; min = 1; max = 65535; visibleWhen.path = "services.nix-cache-discovery.enable"; visibleWhen.equals = true; description = "Must match on every device that should share the cache.";
     services.nix-cache-discovery.port = 5055;
@@ -50,7 +50,7 @@
     services.nix-cache-discovery.discovery.interval = 10;
 
     # @option widget = "list"; label = "LAN cache ranges"; group = "LAN cache"; groupOrder = 35; order = 40; itemLabel = "range"; addLabel = "Add range"; visibleWhen.path = "services.nix-cache-discovery.discovery.auto"; visibleWhen.equals = false; description = "Fixed ranges used when automatic detection is off.";
-    services.nix-cache-discovery.discovery.ranges = [ "192.168.0.0/16" ];
+    services.nix-cache-discovery.discovery.ranges = [ "192.168.2.0/24" ];
 
     # @option widget = "switch"; label = "LAN remote builders"; group = "Remote builders"; groupOrder = 36; order = 10; description = "Discover and pair with other devices for remote builds. The first build opens an approval on both machines.";
     services.nix-builder-discovery.enable = false;
