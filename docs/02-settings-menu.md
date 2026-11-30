@@ -321,8 +321,8 @@ current working set for review.
 - `08-accessibility.nix` `[menu]`. Orca screen reader, braille, the themed wvkbd
   on-screen keyboard with focus auto show/hide and a tray toggle, colour
   profiles and the keyboard and mouse accessibility binds. The on-screen
-  keyboard is enabled by default. Super+Alt+O starts or signals it, and the
-  tray icon toggles it. The tray is a small StatusNotifierItem process, so no
+  keyboard is off by default; enable it on this page. Super+Alt+O starts or
+  signals it, and the tray icon toggles it. The tray is a small StatusNotifierItem process, so no
   XEmbed proxy is installed. `--auto` requires a client that enables
   text-input-v3: terminals never trigger it, and GTK applications depend on
   their input-method path, so use the keybind or the tray there.

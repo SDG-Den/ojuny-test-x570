@@ -41,12 +41,12 @@
         onScreenKeyboard = {
           enable = lib.mkOption {
             type = lib.types.bool;
-            default = true;
+            default = false;
             description = "Install and run the themed wvkbd on-screen keyboard.";
           };
           auto = lib.mkOption {
             type = lib.types.bool;
-            default = true;
+            default = false;
             description = "Show the keyboard when a text field takes focus and hide it when focus leaves. Requires zwp_input_method_v2 and a client that implements text-input-v3; other clients use the toggle keybind.";
           };
           triggerApps = lib.mkOption {

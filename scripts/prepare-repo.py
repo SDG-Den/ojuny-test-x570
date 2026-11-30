@@ -169,7 +169,11 @@ def main():
         description="Prepare a fresh ojuny-template repository for installation."
     )
     parser.add_argument("--root", required=True, help="Target repository path.")
-    parser.add_argument("--template", required=True, help="Template source path.")
+    parser.add_argument(
+        "--template",
+        default=None,
+        help="Template source path. Omit to prepare --root in place.",
+    )
     parser.add_argument("--username", required=True)
     parser.add_argument("--fullname", default=None)
     parser.add_argument("--hashed-password", default="!")
@@ -207,7 +211,10 @@ def main():
         args.fullname = args.username
 
     try:
-        copy_template(args.template, args.root, args.force)
+        if args.template is not None:
+            copy_template(args.template, args.root, args.force)
+        elif not os.path.isdir(args.root):
+            raise RuntimeError("repository not found: {}".format(args.root))
         configure(args, args.root)
     except Exception as error:
         print("prepare-repo: {}".format(error), file=sys.stderr)

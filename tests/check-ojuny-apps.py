@@ -106,14 +106,26 @@ def check(root):
     development = (root / "modules/patches/patch-development.nix").read_text()
     require(development, '"directory":"${flakeRoot}"', "patch-development.nix", errors)
     require(accessibility, "ojuny-osk-toggle", "08-accessibility.nix", errors)
-    require(tray, "input-keyboard-symbolic", "ojuny-osk-tray.py", errors)
-    require(accessibility, "ojuny.accessibility.onScreenKeyboard.enable = true;", "08-accessibility.nix", errors)
+    require(tray, 'IconName = "input-keyboard"', "ojuny-osk-tray.py", errors)
+    require(tray, "IconPixmap = status_icon_pixmaps()", "ojuny-osk-tray.py", errors)
+    require(accessibility, "ojuny.accessibility.onScreenKeyboard.enable = false;", "08-accessibility.nix", errors)
+    require(accessibility, "ojuny.accessibility.onScreenKeyboard.auto = false;", "08-accessibility.nix", errors)
     require(
         accessibility_backend,
-        'default = true;\n            description = "Install and run the themed wvkbd on-screen keyboard.";',
+        'default = false;\n            description = "Install and run the themed wvkbd on-screen keyboard.";',
         "08-accessibility-backend.nix",
         errors,
     )
+    require(
+        accessibility_backend,
+        'default = false;\n            description = "Show the keyboard when a text field takes focus',
+        "08-accessibility-backend.nix",
+        errors,
+    )
+    contract = (root / "docs/12-flake-module-contract.md").read_text()
+    require(contract, "Every application is optional", "12-flake-module-contract.md", errors)
+    require(contract, "Generic fallback when absent", "12-flake-module-contract.md", errors)
+    require(contract, "bundled `ojuny-bootorder` helper", "12-flake-module-contract.md", errors)
     require(raven, "--execution=native --exit-code-fd=3", "08-appimage-raven-backend.nix", errors)
     require(raven, "Guest exit code:", "08-appimage-raven-backend.nix", errors)
     if "dms ipc call virtualKeyboard toggle" in accessibility:

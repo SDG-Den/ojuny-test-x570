@@ -78,6 +78,15 @@ from pydbus import SessionBus
 
 bus = SessionBus()
 item = bus.get(sys.argv[1], "/StatusNotifierItem")
+if item.IconName != "input-keyboard":
+    raise SystemExit("the tray icon name is not input-keyboard: {}".format(item.IconName))
+if not item.IconPixmap:
+    raise SystemExit("the tray icon has no pixmap")
+for width, height, data in item.IconPixmap:
+    if width != height or len(data) != width * height * 4:
+        raise SystemExit(
+            "the tray pixmap is {}x{} with {} bytes".format(width, height, len(data))
+        )
 item.Activate(0, 0)
 PY
 for _ in $(seq 1 20); do
