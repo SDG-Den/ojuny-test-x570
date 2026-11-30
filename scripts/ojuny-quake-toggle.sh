@@ -3,9 +3,18 @@ set -euo pipefail
 
 appid="${1:?app id is required}"
 title="${2:-none}"
-shift 2
+widthPct="${3:?width percentage is required}"
+heightPct="${4:?height percentage is required}"
+shift 4
 command="${*:-}"
 log="${XDG_RUNTIME_DIR:-/tmp}/ojuny-quake-toggle.log"
+
+case "$widthPct" in
+  '' | *[!0-9]*) exit 1 ;;
+esac
+case "$heightPct" in
+  '' | *[!0-9]*) exit 1 ;;
+esac
 
 logline() {
   printf '%s %s\n' "$(date +%H:%M:%S)" "$*" >>"$log" 2>/dev/null || true
@@ -44,14 +53,20 @@ fi
 
 mmsg dispatch "toggle_named_scratchpad,$appid,$title,$command" >/dev/null
 
-read -r id x my < <(timeout 10 mmsg watch focusing-client 2>/dev/null |
-  jq -r --unbuffered --arg appid "$appid" --argjson monitors "$monitors" '
+read -r id x my width height < <(timeout 10 mmsg watch focusing-client 2>/dev/null |
+  jq -r --unbuffered --arg appid "$appid" \
+    --argjson wpct "$widthPct" --argjson hpct "$heightPct" \
+    --argjson monitors "$monitors" '
     select(.appid == $appid) |
     . as $client |
     ($monitors.monitors[] | select(.name == $client.monitor)) as $mon |
-    "\($client.id) \($client.x) \($mon.y)"' |
+    (($mon.width * $wpct / 100) | floor) as $w |
+    (($mon.height * $hpct / 100) | floor) as $h |
+    (($mon.x + (($mon.width - $w) / 2)) | floor) as $x |
+    "\($client.id) \($x) \($mon.y) \($w) \($h)"' |
   head -n 1 || true) || true
-[ -n "${id:-}" ] && [ -n "${x:-}" ] && [ -n "${my:-}" ] || exit 0
+[ -n "${id:-}" ] && [ -n "${x:-}" ] && [ -n "${my:-}" ] && [ -n "${width:-}" ] && [ -n "${height:-}" ] || exit 0
 
-logline "move x=$x y=$((my + 10))"
+logline "resize ${width}x${height} move x=$x y=$((my + 10))"
+mmsg dispatch "resizewin,$width,$height" "client,$id" >/dev/null 2>&1 || true
 mmsg dispatch "movewin,$x,$((my + 10))" "client,$id" >/dev/null 2>&1 || true
