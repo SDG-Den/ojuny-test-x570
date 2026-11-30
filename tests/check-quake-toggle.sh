@@ -42,7 +42,7 @@ case "\$*" in
   "dispatch toggle_named_scratchpad,org.ojuny.quake,none,ghostty --class=org.ojuny.quake")
     printf '1\n' >"\$STATE/visible"
     ;;
-  "dispatch movewin,"*)
+  "dispatch movewin,"* | "dispatch resizewin,"*)
     ;;
   *)
     printf 'unexpected mmsg call: %s\n' "\$*" >&2
@@ -54,14 +54,16 @@ chmod +x "$work/bin/mmsg"
 export PATH="$work/bin:$PATH"
 export MMSG_LOG="$work/mmsg.log"
 
-bash "$toggle" org.ojuny.quake none "ghostty --class=org.ojuny.quake" ||
+bash "$toggle" org.ojuny.quake none 70 55 "ghostty --class=org.ojuny.quake" ||
   fail "the quake toggle failed"
 grep -qx 'dispatch toggle_named_scratchpad,org.ojuny.quake,none,ghostty --class=org.ojuny.quake' "$MMSG_LOG" ||
   fail "the quake scratchpad was not toggled"
+grep -qx 'dispatch resizewin,1344,594 client,42' "$MMSG_LOG" ||
+  fail "the quake window was not resized"
 grep -qx 'dispatch movewin,288,10 client,42' "$MMSG_LOG" ||
   fail "the quake window was not positioned at the top of its monitor"
 if grep -qx 'get cursorpos' "$MMSG_LOG"; then
   fail "a cold spawn queried the cursor monitor"
 fi
 
-printf 'ok: the quake terminal is positioned at the top of its monitor\n'
+printf 'ok: the quake terminal is resized and positioned at the top of its monitor\n'
