@@ -115,6 +115,19 @@
           touch $out
         '';
 
+    checks.prepare-repo-inplace =
+      let
+        source = pkgs.lib.cleanSource ../..;
+      in
+      pkgs.runCommand "check-prepare-repo-inplace"
+        {
+          nativeBuildInputs = [ pkgs.python3 ];
+        }
+        ''
+          python3 ${source}/tests/check-prepare-repo-inplace.py
+          touch $out
+        '';
+
     checks.patch-shape =
       let
         source = pkgs.lib.cleanSource ../..;

@@ -16,6 +16,44 @@ WATCHER_NAME = "org.kde.StatusNotifierWatcher"
 WATCHER_PATH = "/StatusNotifierWatcher"
 
 
+def status_icon_pixmap(size):
+    """Draw a white keyboard on a transparent background as ARGB32 pixels."""
+
+    pixels = bytearray(size * size * 4)
+
+    def fill(x0, y0, x1, y1, alpha):
+        for y in range(max(0, y0), min(size, y1)):
+            for x in range(max(0, x0), min(size, x1)):
+                offset = (y * size + x) * 4
+                pixels[offset] = alpha
+                pixels[offset + 1] = 255 if alpha else 0
+                pixels[offset + 2] = 255 if alpha else 0
+                pixels[offset + 3] = 255 if alpha else 0
+
+    margin = max(1, size // 16)
+    left = margin
+    right = size - margin
+    top = size * 5 // 16
+    bottom = size * 11 // 16
+    fill(left, top, right, bottom, 255)
+
+    inner_left = left + max(1, size // 16)
+    inner_right = right - max(1, size // 16)
+    key_width = max(1, (inner_right - inner_left) // 4)
+    for row in range(2):
+        key_top = top + max(1, size // 16) + row * max(2, size // 8)
+        key_bottom = key_top + max(1, size // 16)
+        for column in range(4):
+            key_left = inner_left + column * key_width
+            fill(key_left, key_top, key_left + max(1, key_width - 1), key_bottom, 0)
+
+    return bytes(pixels)
+
+
+def status_icon_pixmaps():
+    return [(size, size, status_icon_pixmap(size)) for size in (16, 32)]
+
+
 class StatusNotifierItem:
     """
     <node>
@@ -58,12 +96,12 @@ class StatusNotifierItem:
     Id = "ojuny-osk"
     Title = "On-screen keyboard"
     Status = "Active"
-    IconName = "input-keyboard-symbolic"
-    IconPixmap = []
+    IconName = "input-keyboard"
+    IconPixmap = status_icon_pixmaps()
     Menu = "/NO_DBUSMENU"
     ItemIsMenu = False
     ToolTip = (
-        "input-keyboard-symbolic",
+        "input-keyboard",
         [],
         "On-screen keyboard",
         "Toggle keyboard",

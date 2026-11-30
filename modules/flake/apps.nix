@@ -29,6 +29,11 @@
         program = "${config.packages.regenerate-hardware}/bin/regenerate-hardware";
       };
 
+      apps.ojuny-bootorder = {
+        type = "app";
+        program = "${config.packages.ojuny-bootorder}/bin/ojuny-bootorder";
+      };
+
       apps.ci = {
         type = "app";
         program = "${

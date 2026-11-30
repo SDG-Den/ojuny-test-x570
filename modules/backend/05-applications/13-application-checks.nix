@@ -44,6 +44,12 @@
             withKeyboard.config.desktop.ojuny.dankMenu.menu."setup.accessibility.auto-popup".action;
           disabledKeyboard = withoutKeyboard.config.systemd.user.services ? ojuny-osk;
           disabledTray = withoutKeyboard.config.systemd.user.services ? ojuny-osk-tray;
+          defaultKeyboard =
+            self.nixosConfigurations.fixture.config.systemd.user.services ? ojuny-osk;
+          defaultTray =
+            self.nixosConfigurations.fixture.config.systemd.user.services ? ojuny-osk-tray;
+          defaultAuto =
+            self.nixosConfigurations.fixture.config.ojuny.accessibility.onScreenKeyboard.auto;
         }
       );
     in
@@ -68,7 +74,10 @@
               (.menuAutoChecked | endswith("/bin/ojuny-osk-auto-status")) and
               (.menuAutoAction | endswith("/bin/ojuny-osk-auto-toggle")) and
               .disabledKeyboard == false and
-              .disabledTray == false
+              .disabledTray == false and
+              .defaultKeyboard == false and
+              .defaultTray == false and
+              .defaultAuto == false
             ' ${oskServices} >/dev/null
             touch $out
           '';
