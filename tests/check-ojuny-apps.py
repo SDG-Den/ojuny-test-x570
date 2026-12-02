@@ -126,9 +126,10 @@ def check(root):
         errors,
     )
     contract = (root / "docs/12-flake-module-contract.md").read_text()
-    require(contract, "Every application is optional", "12-flake-module-contract.md", errors)
-    require(contract, "Generic fallback when absent", "12-flake-module-contract.md", errors)
+    require(contract, "nix-connect is not Ojuny-specific", "12-flake-module-contract.md", errors)
+    require(contract, "Matching-ISO fallback when absent", "12-flake-module-contract.md", errors)
     require(contract, "bundled `ojuny-bootorder` helper", "12-flake-module-contract.md", errors)
+    require(contract, "Omni-compatibility is not guaranteed", "12-flake-module-contract.md", errors)
     require(raven, "--execution=native --exit-code-fd=3", "08-appimage-raven-backend.nix", errors)
     require(raven, "Guest exit code:", "08-appimage-raven-backend.nix", errors)
     if "dms ipc call virtualKeyboard toggle" in accessibility:
