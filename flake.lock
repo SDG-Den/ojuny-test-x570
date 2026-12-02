@@ -565,23 +565,17 @@
       }
     },
     "firefox-addons": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
+      "flake": false,
       "locked": {
-        "dir": "pkgs/firefox-addons",
-        "lastModified": 1795603447,
-        "narHash": "sha256-jr22Koa5st3EoDs2BgnVTCLCILz0PNIRxv1jdhKGheo=",
+        "lastModified": 1796184166,
+        "narHash": "sha256-zH5Jjwn2oqjmYkR2R+2Wsa4WqtWNtuOH7J/ZtscXKjo=",
         "ref": "refs/heads/master",
-        "rev": "116ef18d400f41ecefeb2d378588503847aec1cf",
-        "revCount": 5068,
+        "rev": "ad5241ce812dc1ef946ea68160c148edf424db9a",
+        "revCount": 5080,
         "type": "git",
         "url": "https://gitlab.com/rycee/nur-expressions"
       },
       "original": {
-        "dir": "pkgs/firefox-addons",
         "type": "git",
         "url": "https://gitlab.com/rycee/nur-expressions"
       }
