@@ -35,7 +35,21 @@
       config = {
         # The profile settings below live in home-manager, which uses the system
         # package set, so the addon overlay has to be registered here.
-        nixpkgs.overlays = [ inputs.firefox-addons.overlays.default ];
+        nixpkgs.overlays = [
+          (final: prev: {
+            firefox-addons = prev.callPackage (inputs.firefox-addons + "/pkgs/firefox-addons") {
+              buildMozillaXpiAddon =
+                let
+                  libMozilla = import (inputs.firefox-addons + "/lib/mozilla.nix") {
+                    lib = prev.lib;
+                  };
+                in
+                libMozilla.mkBuildMozillaXpiAddon {
+                  inherit (prev) fetchurl stdenv;
+                };
+            };
+          })
+        ];
 
         # @option widget = "dropdown"; label = "Default browser"; group = "Browser"; groupOrder = 10; order = 1; choices = [ "firefox" "chrome" "brave" ]; applyCommand = "case %%val%% in firefox) b=firefox.desktop;; chrome) b=google-chrome.desktop;; brave) b=brave-browser.desktop;; esac; xdg-mime default \"$b\" text/html; xdg-mime default \"$b\" x-scheme-handler/http; xdg-mime default \"$b\" x-scheme-handler/https";
         ojuny.browser.selected = "firefox";
