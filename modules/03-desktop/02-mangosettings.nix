@@ -133,18 +133,18 @@
         desktop.ojuny.splash.fadeIn = 0.3;
 
         # @option widget = "slider"; label = "Splash fade-out"; group = "Login"; groupOrder = 95; order = 30; min = 0.0; max = 2.0; step = 0.1; unit = "s"; description = "Fade the splash out before the timer exit. 0 disables it.";
-        desktop.ojuny.splash.fadeOut = 1.0;
+        desktop.ojuny.splash.fadeOut = 2.0;
 
         # @option widget = "list"; label = "Login splash tips"; group = "Login"; groupOrder = 95; order = 40; itemLabel = "Tip"; addLabel = "Add tip"; itemType = "string"; description = "One tip is chosen at random under the welcome text. Empty hides the subtext. Each row is quoted as text.";
         desktop.ojuny.splash.tips = [
-			"Press SUPER+K to see the keybinds"
-			"Use `sudo ojuny rebuild` to rebuild your ojuny configuration"
-			"nix-cleaner can be used to clean up your nix store, freeing storage space"
-			"You can always re-boot into an older generation"
-			"`ojuny-patches` allows you to install additional components"
-			"You can configure the entire system using nix-settings-gui"
-			"use nix shell GUI to use software without installing it"
-         ];
+          "Press SUPER+K to see the keybinds"
+          "Use `sudo ojuny rebuild` to rebuild your ojuny configuration"
+          "nix-cleaner can be used to clean up your nix store, freeing storage space"
+          "You can always re-boot into an older generation"
+          "`ojuny-patches` allows you to install additional components"
+          "You can configure the entire system using nix-settings-gui"
+          "use nix shell GUI to use software without installing it"
+        ];
 
         # System
         # @option widget = "switch"; label = "Allow shortcut inhibition"; group = "System"; groupOrder = 90; description = "Let clients inhibit keyboard shortcuts."; applyCommand = "mmsg dispatch setoption,allow_shortcuts_inhibit,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
