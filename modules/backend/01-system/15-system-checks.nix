@@ -67,6 +67,81 @@
             touch $out
           '';
 
+      checks.zswap =
+        let
+          lib = pkgs.lib;
+          fixture = self.nixosConfigurations.fixture.extendModules {
+            modules = [
+              {
+                ojuny.kernel = inputs.nixpkgs.lib.mkOverride 49 "Derived Minimal (Experimental)";
+                boot.zswap.enable = true;
+                boot.zswap.shrinkerEnabled = false;
+                boot.zswap.maxPoolPercent = 30;
+                swapDevices = lib.mkForce [ { device = "/dev/sdz"; } ];
+              }
+            ];
+          };
+          cfg = fixture.config;
+        in
+        pkgs.runCommand "check-zswap" { } ''
+          ${lib.optionalString (!cfg.boot.zswap.enable) (throw "boot.zswap.enable did not stay true")}
+          ${lib.optionalString (cfg.boot.zswap.shrinkerEnabled) (
+            throw "boot.zswap.shrinkerEnabled override did not apply"
+          )}
+          ${lib.optionalString (cfg.boot.zswap.maxPoolPercent != 30) (
+            throw "boot.zswap.maxPoolPercent override did not apply"
+          )}
+          ${lib.optionalString (!(lib.elem "zswap" cfg.ojuny.derivedKernel.activeComponents)) (
+            throw "the derived kernel does not provide zswap"
+          )}
+          touch $out
+        '';
+
+      checks.projects-cache =
+        let
+          lib = pkgs.lib;
+          fixture = self.nixosConfigurations.fixture.extendModules {
+            modules = [
+              {
+                ojuny.patches = lib.mkForce true;
+                ojuny.patch.development.enable = lib.mkForce true;
+              }
+            ];
+          };
+          projects = lib.findFirst (
+            package: (package.name or "") == "projects"
+          ) null fixture.config.environment.systemPackages;
+        in
+        if projects == null then
+          throw "the development patch does not install the projects picker"
+        else
+          pkgs.runCommand "check-projects-cache"
+            {
+              nativeBuildInputs = with pkgs; [
+                bash
+                coreutils
+                findutils
+                git
+                gnugrep
+              ];
+            }
+            ''
+              export HOME=$TMPDIR XDG_CACHE_HOME=$TMPDIR/cache OJUNY_REPO_PATH=$TMPDIR/repos
+              mkdir -p "$OJUNY_REPO_PATH/one"
+              git init -q "$OJUNY_REPO_PATH/one"
+              git -C "$OJUNY_REPO_PATH/one" -c user.email=check@example.invalid -c user.name=check commit -q --allow-empty -m init
+              mkdir -p $TMPDIR/bin
+              printf '#!/bin/sh\ncat > $TMPDIR/menu\n' > $TMPDIR/bin/dms
+              chmod +x $TMPDIR/bin/dms
+              export PATH=$TMPDIR/bin:$PATH
+              ${projects}/bin/projects --refresh
+              test -s "$XDG_CACHE_HOME/ojuny/projects"
+              rm -rf "$OJUNY_REPO_PATH"
+              ${projects}/bin/projects
+              grep -q 'repos/one' $TMPDIR/menu
+              touch $out
+            '';
+
       checks.derived-kernel =
         let
           lib = pkgs.lib;

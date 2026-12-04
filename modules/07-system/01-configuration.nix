@@ -12,7 +12,10 @@
   flake.modules.nixos.system-configuration =
     { lib, config, ... }:
     {
-      imports = [ self.modules.nixos.patches self.modules.nixos.system-configuration-backend ];
+      imports = [
+        self.modules.nixos.patches
+        self.modules.nixos.system-configuration-backend
+      ];
 
       config = {
         # @option widget = "dropdown"; label = "Kernel"; group = "Kernel"; groupOrder = 5; order = 10; choices = [ "lts" "latest" "zen" "cachyos-latest" "cachyos-lts" "facter" "Derived Minimal (Experimental)" ]; description = "LTS is the nixpkgs default LTS kernel and the default. Latest follows nixpkgs unstable. Zen is the nixpkgs Zen kernel. CachyOS latest and LTS use the nix-cachyos-kernel input. Facter uses the kernel supplied by the detected nixos-hardware profile, or LTS when the profile supplies none. The other choices override a profile kernel. Derived Minimal (Experimental) builds a custom kernel from a pinned 7.3 base using the detected hardware and the enabled features; it is built locally, is not cached, and can omit hardware support.";
@@ -140,15 +143,17 @@
 
         boot.zswap = {
           # @option widget = "switch"; label = "Enable zswap"; description = "use zswap as a compressed swap cache"; group = "zswap"; groupOrder = 30;
-          enable = false;
+          enable = lib.mkDefault false;
 
-          compressor = lib.mkIf config.boot.zswap.enable "zstd";
-          shrinkerEnabled = lib.mkIf config.boot.zswap.enable true;
-          acceptThresholdPercent = 90;
+          compressor = lib.mkIf config.boot.zswap.enable (lib.mkDefault "zstd");
+          shrinkerEnabled = lib.mkIf config.boot.zswap.enable (lib.mkDefault true);
+          acceptThresholdPercent = lib.mkDefault 90;
 
           # @option widget = "slider"; label = "ZSwap pool size"; min = 1; max = 50; description = "maximum amount of RAM to use for zswap"; step = 1; unit = "%"; group = "zswap"; groupOrder = 30;
-          maxPoolPercent = 25;
+          maxPoolPercent = lib.mkDefault 25;
         };
+
+        boot.kernel.sysfs.kernel.mm.transparent_hugepage.enabled = lib.mkDefault "madvise";
 
         # DO NOT CHANGE, this value is for the *initial* state and should not be changed.
         system.stateVersion = "26.11";

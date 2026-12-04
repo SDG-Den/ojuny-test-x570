@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ inputs, self, ... }:
 {
   perSystem = { config, pkgs, ... }: {
     checks.flake-simple =
@@ -146,6 +146,28 @@
           touch $out
         '';
 
+    checks.compiler-builder =
+      let
+        source = pkgs.lib.cleanSource ../..;
+      in
+      pkgs.runCommand "check-compiler-builder"
+        {
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.bash
+            pkgs.coreutils
+            pkgs.jq
+            pkgs.diffutils
+            pkgs.findutils
+            pkgs.gnugrep
+          ];
+        }
+        ''
+          cd ${source}
+          python3 tests/compiler-builder/test_compiler_builder.py -v
+          touch $out
+        '';
+
     checks.module-tree-current =
       let
         source = pkgs.lib.cleanSource ../..;
@@ -165,9 +187,18 @@
 
     checks.default = pkgs.runCommand "check-default" { } ''
       ${pkgs.lib.concatMapStringsSep "\n" (name: "echo ${config.checks.${name}} >/dev/null") (
-        builtins.attrNames (builtins.removeAttrs config.checks [ "default" ])
+        builtins.filter (name: name != "existing-inventory" && builtins.match "inventory-.*" name == null) (
+          builtins.attrNames (builtins.removeAttrs config.checks [ "default" ])
+        )
       )}
       touch $out
     '';
+
+    checks.hydra-jobs =
+      assert builtins.attrNames self.hydraJobs == [ "x86_64-linux" ];
+      assert self.hydraJobs.x86_64-linux ? full;
+      pkgs.runCommand "check-hydra-jobs" { } ''
+        touch $out
+      '';
   };
 }
