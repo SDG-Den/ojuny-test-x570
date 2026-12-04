@@ -1,10 +1,34 @@
 { inputs, self, ... }:
+let
+  system = "x86_64-linux";
+  pkgs = inputs.nixpkgs.legacyPackages.${system};
+in
 {
   flake = {
-    # Only the source checks live here. A system build in hydraJobs would
-    # force import-from-derivation during `nix flake check`; the fixture
-    # build runs in scripts/check-baseline.sh instead.
-    hydraJobs = self.checks;
+    # The full attribute caches every template package and every system build.
+    hydraJobs = {
+      ${system} = {
+        full =
+          let
+            lib = pkgs.lib;
+            packageOutputs = lib.filterAttrs (_: lib.isDerivation) (self.packages.${system} or { });
+            systemOutputs = lib.filterAttrs (
+              _: configuration: (configuration.pkgs.stdenv.hostPlatform.system or null) == system
+            ) (self.nixosConfigurations or { });
+            entries =
+              lib.mapAttrsToList (name: package: {
+                name = "package-${name}";
+                path = package;
+              }) packageOutputs
+              ++ lib.mapAttrsToList (name: configuration: {
+                name = "system-${name}";
+                path = configuration.config.system.build.toplevel;
+              }) systemOutputs;
+          in
+          pkgs.linkFarm "ojuny-template-full" entries;
+        checks = self.checks.${system};
+      };
+    };
 
     nixosModules.default = inputs.ojuny-desktop.nixosModules.default;
     homeManagerModules.default = inputs.ojuny-desktop.homeManagerModules.default;

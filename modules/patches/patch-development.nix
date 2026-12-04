@@ -162,6 +162,8 @@
         && cfg.defaultAgent != "none"
         && (lib.attrByPath [ cfg.defaultAgent "enable" ] false cfg.agents);
 
+      searchRootNeedsEnv = lib.hasInfix "$OJUNY_REPO_PATH" cfg.projects.searchRoot;
+
       languagePackages = {
         nix = with pkgs; [
           nixd
@@ -326,6 +328,28 @@
           )
         }:"$PATH"
 
+        CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/ojuny"
+        CACHE_FILE="$CACHE_DIR/projects"
+
+        scan_repos() {
+          find "$DIR" -maxdepth 5 -name .git -type d -exec dirname {} \; 2>/dev/null | xargs -r -I {} readlink -f {}
+        }
+
+        refresh_cache() {
+          mkdir -p "$CACHE_DIR"
+          scan_repos > "$CACHE_FILE.tmp" 2>/dev/null && mv "$CACHE_FILE.tmp" "$CACHE_FILE"
+        }
+
+        if [ ${lib.boolToString searchRootNeedsEnv} = true ]; then
+          : "''${OJUNY_REPO_PATH:?projects: OJUNY_REPO_PATH is not set}"
+        fi
+
+        if [ "''${1:-}" = "--refresh" ]; then
+          DIR="${cfg.projects.searchRoot}"
+          refresh_cache
+          exit 0
+        fi
+
         if ! command -v dms >/dev/null 2>&1; then
           echo "projects: dms is required for the project picker; install DankMaterialShell or use ojuny-devshell-new for a project shell" >&2
           exit 1
@@ -333,7 +357,13 @@
 
         DIR="''${1:-${cfg.projects.searchRoot}}"
 
-        REPOS=$(find "$DIR" -maxdepth 5 -name .git -type d -exec dirname {} \; 2>/dev/null | xargs -r -I {} readlink -f {})
+        if [ -n "''${1:-}" ] || [ ! -s "$CACHE_FILE" ]; then
+          REPOS="$(scan_repos)"
+          [ -n "''${1:-}" ] || refresh_cache
+        else
+          REPOS="$(cat "$CACHE_FILE")"
+          ( refresh_cache >/dev/null 2>&1 & ) || true
+        fi
         if [ -z "$REPOS" ]; then
           echo "projects: no git repositories under $DIR" >&2
           exit 0
@@ -702,6 +732,16 @@
           ])
           ++ lib.optional cfg.projects.enable projects
           ++ lib.optional cfg.scaffold.enable scaffold;
+
+        systemd.user.services.ojuny-projects-cache = lib.mkIf cfg.projects.enable {
+          description = "Refresh the project picker cache";
+          wantedBy = [ "default.target" ];
+          after = [ "graphical-session.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${projects}/bin/projects --refresh";
+          };
+        };
 
         # @option widget = "table-attrset"; label = "Aliases"; group = "Aliases"; columns = [ "enable" "value" ]; columnTypes = [ "bool" "str" ];
         ojuny.apps.development.aliases = {

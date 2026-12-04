@@ -143,15 +143,17 @@
 
         boot.zswap = {
           # @option widget = "switch"; label = "Enable zswap"; description = "use zswap as a compressed swap cache"; group = "zswap"; groupOrder = 30;
-          enable = false;
+          enable = lib.mkDefault false;
 
-          compressor = lib.mkIf config.boot.zswap.enable "zstd";
-          shrinkerEnabled = lib.mkIf config.boot.zswap.enable true;
-          acceptThresholdPercent = 90;
+          compressor = lib.mkIf config.boot.zswap.enable (lib.mkDefault "zstd");
+          shrinkerEnabled = lib.mkIf config.boot.zswap.enable (lib.mkDefault true);
+          acceptThresholdPercent = lib.mkDefault 90;
 
           # @option widget = "slider"; label = "ZSwap pool size"; min = 1; max = 50; description = "maximum amount of RAM to use for zswap"; step = 1; unit = "%"; group = "zswap"; groupOrder = 30;
-          maxPoolPercent = 25;
+          maxPoolPercent = lib.mkDefault 25;
         };
+
+        boot.kernel.sysfs.kernel.mm.transparent_hugepage.enabled = lib.mkDefault "madvise";
 
         # DO NOT CHANGE, this value is for the *initial* state and should not be changed.
         system.stateVersion = "25.11";

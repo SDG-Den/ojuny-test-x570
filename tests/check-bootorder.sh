@@ -99,189 +99,190 @@ NUMBER[F]=0008
 FAILED=0
 
 fail() {
-    printf 'FAIL: %s\n' "$*" >&2
-    FAILED=$((FAILED + 1))
+	printf 'FAIL: %s\n' "$*" >&2
+	FAILED=$((FAILED + 1))
 }
 
 numbers_of() {
-    local tokens="$1" result="" index token
-    for ((index = 0; index < ${#tokens}; index++)); do
-        token="${tokens:$index:1}"
-        result="${result:+$result,}${NUMBER[$token]}"
-    done
-    printf '%s' "$result"
+	local tokens="$1" result="" index token
+	for ((index = 0; index < ${#tokens}; index++)); do
+		token="${tokens:$index:1}"
+		result="${result:+$result,}${NUMBER[$token]}"
+	done
+	printf '%s' "$result"
 }
 
 tokens_of() {
-    local order="$1" result="" number token
-    for number in ${order//,/ }; do
-        for token in O R W L U N X S F; do
-            if [ "${NUMBER[$token]}" = "$number" ]; then
-                result="$result$token"
-                break
-            fi
-        done
-    done
-    printf '%s' "$result"
+	local order="$1" result="" number token
+	for number in ${order//,/ }; do
+		for token in O R W L U N X S F; do
+			if [ "${NUMBER[$token]}" = "$number" ]; then
+				result="$result$token"
+				break
+			fi
+		done
+	done
+	printf '%s' "$result"
 }
 
 run_scenario() {
-    local name="$1" tokens="$2" expected="$3" recovery="${4:-true}" expect_create="${5:-false}"
-    local index token
+	local name="$1" tokens="$2" expected="$3" recovery="${4:-true}" expect_create="${5:-false}"
+	local index token
 
-    : >"$WORK/state/entries"
-    : >"$WORK/state/creates"
-    : >"$WORK/state/order_writes"
-    for ((index = 0; index < ${#tokens}; index++)); do
-        token="${tokens:$index:1}"
-        printf 'Boot%s* %s\t%s\n' "${NUMBER[$token]}" "${LABEL[$token]}" "${PATH_OF[$token]}" \
-            >>"$WORK/state/entries"
-    done
-    numbers_of "$tokens" >"$WORK/state/order"
+	: >"$WORK/state/entries"
+	: >"$WORK/state/creates"
+	: >"$WORK/state/order_writes"
+	for ((index = 0; index < ${#tokens}; index++)); do
+		token="${tokens:$index:1}"
+		printf 'Boot%s* %s\t%s\n' "${NUMBER[$token]}" "${LABEL[$token]}" "${PATH_OF[$token]}" \
+			>>"$WORK/state/entries"
+	done
+	numbers_of "$tokens" >"$WORK/state/order"
 
-    printf '%s: ' "$name"
-    OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
-    local actual
-    actual="$(tokens_of "$(cat "$WORK/state/order")")"
-    if [ "$actual" = "$expected" ]; then
-        printf '%s\n' "$actual"
-    else
-        printf '%s (expected %s)\n' "$actual" "$expected"
-        fail "expected $expected, got $actual"
-    fi
+	printf '%s: ' "$name"
+	OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
+	local actual
+	actual="$(tokens_of "$(cat "$WORK/state/order")")"
+	if [ "$actual" = "$expected" ]; then
+		printf '%s\n' "$actual"
+	else
+		printf '%s (expected %s)\n' "$actual" "$expected"
+		fail "expected $expected, got $actual"
+	fi
 
-    if [ "$expect_create" = "true" ] && [ ! -s "$WORK/state/creates" ]; then
-        fail "expected a firmware entry to be created"
-    fi
+	if [ "$expect_create" = "true" ] && [ ! -s "$WORK/state/creates" ]; then
+		fail "expected a firmware entry to be created"
+	fi
 
-    local position external
-    for ((position = 0; position < ${#tokens}; position++)); do
-        external="${tokens:$position:1}"
-        case "$external" in
-        U | N | X | S)
-            [ "${actual:$position:1}" = "$external" ] ||
-                fail "$external moved from position $((position + 1))"
-            ;;
-        esac
-    done
+	local position external
+	for ((position = 0; position < ${#tokens}; position++)); do
+		external="${tokens:$position:1}"
+		case "$external" in
+		U | N | X | S)
+			[ "${actual:$position:1}" = "$external" ] ||
+				fail "$external moved from position $((position + 1))"
+			;;
+		esac
+	done
 
-    : >"$WORK/state/order_writes"
-    : >"$WORK/state/creates"
-    OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
-    [ ! -s "$WORK/state/order_writes" ] || fail "second run reordered again"
-    [ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
+	: >"$WORK/state/order_writes"
+	: >"$WORK/state/creates"
+	OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
+	[ ! -s "$WORK/state/order_writes" ] || fail "second run reordered again"
+	[ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
 }
 
 all_entries() {
-    local tokens="$1" index token seen=" "
-    for ((index = 0; index < ${#tokens}; index++)); do
-        token="${tokens:$index:1}"
-        case "$seen" in
-        *" $token "*) continue ;;
-        esac
-        seen="$seen$token "
-        printf 'Boot%s* %s\t%s\n' "${NUMBER[$token]}" "${LABEL[$token]}" "${PATH_OF[$token]}"
-    done
+	local tokens="$1" index token seen=" "
+	for ((index = 0; index < ${#tokens}; index++)); do
+		token="${tokens:$index:1}"
+		case "$seen" in
+		*" $token "*) continue ;;
+		esac
+		seen="$seen$token "
+		printf 'Boot%s* %s\t%s\n' "${NUMBER[$token]}" "${LABEL[$token]}" "${PATH_OF[$token]}"
+	done
 }
 
 run_install_scenario() {
-    local name="$1" previous="$2" current="$3" expected="$4" recovery="${5:-false}" stale="${6:-}"
-    local entries actual position external
+	local name="$1" previous="$2" current="$3" expected="$4" recovery="${5:-false}" stale="${6:-}"
+	local entries actual position external
 
-    entries="$(all_entries "$previous$current")"
-    printf '%s\n' "$entries" >"$WORK/state/entries"
-    : >"$WORK/state/creates"
-    : >"$WORK/state/order_writes"
-    if [ -n "$stale" ]; then
-        printf '%s,%s\n' "$(numbers_of "$current")" "$stale" >"$WORK/state/order"
-    else
-        numbers_of "$current" >"$WORK/state/order"
-    fi
-    {
-        printf 'BootCurrent: 0000\n'
-        if [ -n "$stale" ]; then
-            printf 'BootOrder: %s,%s\n' "$(numbers_of "$previous")" "$stale"
-        else
-            printf 'BootOrder: %s\n' "$(numbers_of "$previous")"
-        fi
-        printf '%s\n' "$entries"
-    } >"$WORK/state/previous"
+	entries="$(all_entries "$previous$current")"
+	printf '%s\n' "$entries" >"$WORK/state/entries"
+	: >"$WORK/state/creates"
+	: >"$WORK/state/order_writes"
+	if [ -n "$stale" ]; then
+		printf '%s,%s\n' "$(numbers_of "$current")" "$stale" >"$WORK/state/order"
+	else
+		numbers_of "$current" >"$WORK/state/order"
+	fi
+	{
+		printf 'BootCurrent: 0000\n'
+		if [ -n "$stale" ]; then
+			printf 'BootOrder: %s,%s\n' "$(numbers_of "$previous")" "$stale"
+		else
+			printf 'BootOrder: %s\n' "$(numbers_of "$previous")"
+		fi
+		printf '%s\n' "$entries"
+	} >"$WORK/state/previous"
 
-    printf '%s: ' "$name"
-    OJUNY_BOOTORDER_MODE=install \
-        OJUNY_RECOVERY_ENABLED="$recovery" \
-        OJUNY_BOOTORDER_PREVIOUS="$WORK/state/previous" \
-        bash "$SCRIPT" >/dev/null
-    actual="$(tokens_of "$(cat "$WORK/state/order")")"
-    if [ "$actual" = "$expected" ]; then
-        printf '%s\n' "$actual"
-    else
-        printf '%s (expected %s)\n' "$actual" "$expected"
-        fail "expected $expected, got $actual"
-    fi
+	printf '%s: ' "$name"
+	OJUNY_BOOTORDER_MODE=install \
+		OJUNY_RECOVERY_ENABLED="$recovery" \
+		OJUNY_BOOTORDER_PREVIOUS="$WORK/state/previous" \
+		bash "$SCRIPT" >/dev/null
+	actual="$(tokens_of "$(cat "$WORK/state/order")")"
+	if [ "$actual" = "$expected" ]; then
+		printf '%s\n' "$actual"
+	else
+		printf '%s (expected %s)\n' "$actual" "$expected"
+		fail "expected $expected, got $actual"
+	fi
 
-    : >"$WORK/state/order_writes"
-    OJUNY_BOOTORDER_MODE=install \
-        OJUNY_RECOVERY_ENABLED="$recovery" \
-        OJUNY_BOOTORDER_PREVIOUS="$WORK/state/previous" \
-        bash "$SCRIPT" >/dev/null
-    [ ! -s "$WORK/state/order_writes" ] || fail "second install run reordered again"
-    [ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
+	: >"$WORK/state/order_writes"
+	OJUNY_BOOTORDER_MODE=install \
+		OJUNY_RECOVERY_ENABLED="$recovery" \
+		OJUNY_BOOTORDER_PREVIOUS="$WORK/state/previous" \
+		bash "$SCRIPT" >/dev/null
+	[ ! -s "$WORK/state/order_writes" ] || fail "second install run reordered again"
+	[ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
 }
 
-
 run_missing_scenario() {
-    local name="$1" order_tokens="$2" entries_tokens="$3" expected="$4" recovery="${5:-true}"
-    local entries actual
+	local name="$1" order_tokens="$2" entries_tokens="$3" expected="$4" recovery="${5:-true}"
+	local entries actual output
 
-    entries="$(all_entries "$entries_tokens")"
-    printf '%s\n' "$entries" >"$WORK/state/entries"
-    : >"$WORK/state/creates"
-    : >"$WORK/state/order_writes"
-    numbers_of "$order_tokens" >"$WORK/state/order"
+	entries="$(all_entries "$entries_tokens")"
+	printf '%s\n' "$entries" >"$WORK/state/entries"
+	: >"$WORK/state/creates"
+	: >"$WORK/state/order_writes"
+	numbers_of "$order_tokens" >"$WORK/state/order"
 
-    printf '%s: ' "$name"
-    OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
-    actual="$(tokens_of "$(cat "$WORK/state/order")")"
-    if [ "$actual" = "$expected" ]; then
-        printf '%s\n' "$actual"
-    else
-        printf '%s (expected %s)\n' "$actual" "$expected"
-        fail "expected $expected, got $actual"
-    fi
+	printf '%s: ' "$name"
+	output="$(OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" 2>&1)"
+	actual="$(tokens_of "$(cat "$WORK/state/order")")"
+	if [ "$actual" = "$expected" ]; then
+		printf '%s\n' "$actual"
+	else
+		printf '%s (expected %s)\n' "$actual" "$expected"
+		fail "expected $expected, got $actual"
+	fi
+	grep -qF "Ojuny entries missing from BootOrder" <<<"$output" ||
+		fail "$name did not report the missing Ojuny entry"
 
-    : >"$WORK/state/order_writes"
-    OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
-    [ ! -s "$WORK/state/order_writes" ] || fail "second run reordered again"
-    [ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
+	: >"$WORK/state/order_writes"
+	OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null
+	[ ! -s "$WORK/state/order_writes" ] || fail "second run reordered again"
+	[ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
 }
 
 run_stale_scenario() {
-    local name="$1" order_tokens="$2" stale="$3" expected="$4" recovery="${5:-true}"
-    local entries actual
+	local name="$1" order_tokens="$2" stale="$3" expected="$4" recovery="${5:-true}"
+	local entries actual
 
-    entries="$(all_entries "$order_tokens")"
-    printf '%s\n' "$entries" >"$WORK/state/entries"
-    : >"$WORK/state/creates"
-    : >"$WORK/state/order_writes"
-    printf '%s,%s\n' "$(numbers_of "$order_tokens")" "$stale" >"$WORK/state/order"
+	entries="$(all_entries "$order_tokens")"
+	printf '%s\n' "$entries" >"$WORK/state/entries"
+	: >"$WORK/state/creates"
+	: >"$WORK/state/order_writes"
+	printf '%s,%s\n' "$(numbers_of "$order_tokens")" "$stale" >"$WORK/state/order"
 
-    printf '%s: ' "$name"
-    OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" 2>"$WORK/stderr" >/dev/null
-    actual="$(tokens_of "$(cat "$WORK/state/order")")"
-    if [ "$actual" = "$expected" ]; then
-        printf '%s\n' "$actual"
-    else
-        printf '%s (expected %s)\n' "$actual" "$expected"
-        fail "expected $expected, got $actual"
-    fi
-    grep -qF "dropping missing entries: $stale" "$WORK/stderr" ||
-        fail "stale entry $stale was not reported"
+	printf '%s: ' "$name"
+	OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" 2>"$WORK/stderr" >/dev/null
+	actual="$(tokens_of "$(cat "$WORK/state/order")")"
+	if [ "$actual" = "$expected" ]; then
+		printf '%s\n' "$actual"
+	else
+		printf '%s (expected %s)\n' "$actual" "$expected"
+		fail "expected $expected, got $actual"
+	fi
+	grep -qF "dropping missing entries: $stale" "$WORK/stderr" ||
+		fail "stale entry $stale was not reported"
 
-    : >"$WORK/state/order_writes"
-    OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null 2>&1
-    [ ! -s "$WORK/state/order_writes" ] || fail "second run reordered again"
-    [ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
+	: >"$WORK/state/order_writes"
+	OJUNY_RECOVERY_ENABLED="$recovery" bash "$SCRIPT" >/dev/null 2>&1
+	[ ! -s "$WORK/state/order_writes" ] || fail "second run reordered again"
+	[ "$(tokens_of "$(cat "$WORK/state/order")")" = "$expected" ] || fail "order changed on second run"
 }
 
 run_scenario "windows, ojuny, recovery" WOR ORW
@@ -319,8 +320,8 @@ run_install_scenario "install: recovery on the current ESP" UW ORUW UORW true
 run_install_scenario "install: stale entry in firmware" UW OUW UOW false 2002
 
 if [ "$FAILED" -eq 0 ]; then
-    printf 'all scenarios passed\n'
+	printf 'all scenarios passed\n'
 else
-    printf '%s checks failed\n' "$FAILED" >&2
-    exit 1
+	printf '%s checks failed\n' "$FAILED" >&2
+	exit 1
 fi

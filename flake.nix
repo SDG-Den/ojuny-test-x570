@@ -150,6 +150,9 @@
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports = [
         (inputs.import-tree ./modules)
+        ./tests/fixture.nix
+        ./tests/light-nix/default.nix
+        ./tests/heavy-nix/lifecycle.nix
         inputs.flake-parts.flakeModules.modules
         inputs.home-manager.flakeModules.home-manager
       ];
