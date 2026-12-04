@@ -5,15 +5,27 @@ let
 in
 {
   flake = {
-    # A system build in hydraJobs would force import-from-derivation during
-    # `nix flake check`; the fixture build runs in scripts/check-baseline.sh.
-    # The full attribute caches the template packages instead.
+    # The full attribute caches every template package and every system build.
     hydraJobs = {
       ${system} = {
-        full = pkgs.buildEnv {
-          name = "ojuny-template-full";
-          paths = builtins.attrValues self.packages.${system};
-        };
+        full =
+          let
+            lib = pkgs.lib;
+            packageOutputs = lib.filterAttrs (_: lib.isDerivation) (self.packages.${system} or { });
+            systemOutputs = lib.filterAttrs (
+              _: configuration: (configuration.pkgs.stdenv.hostPlatform.system or null) == system
+            ) (self.nixosConfigurations or { });
+            entries =
+              lib.mapAttrsToList (name: package: {
+                name = "package-${name}";
+                path = package;
+              }) packageOutputs
+              ++ lib.mapAttrsToList (name: configuration: {
+                name = "system-${name}";
+                path = configuration.config.system.build.toplevel;
+              }) systemOutputs;
+          in
+          pkgs.linkFarm "ojuny-template-full" entries;
         checks = self.checks.${system};
       };
     };
