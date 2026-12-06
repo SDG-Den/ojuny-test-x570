@@ -507,9 +507,17 @@
         overview = {
           modifier = [ "ALT" ];
           keys = [ "Tab" ];
-          dispatcher = "overcircle";
-          args = "next";
+          dispatcher = "spawn_shell";
+          args = "ojuny-overview";
           description = "Toggle/cycle overview";
+          group = "Navigation";
+        };
+        overview-back = {
+          modifier = [ "SHIFT" "ALT" ];
+          keys = [ "Tab" ];
+          dispatcher = "spawn_shell";
+          args = "ojuny-overview prev";
+          description = "Toggle/cycle overview back";
           group = "Navigation";
         };
         quit = {
