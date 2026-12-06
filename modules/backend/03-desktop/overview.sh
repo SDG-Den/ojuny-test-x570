@@ -2,11 +2,11 @@
 
 set -euo pipefail
 
-# shellcheck source=/dev/null
 if [ ! -r /etc/ojuny/ojunyoverview ]; then
   echo "missing /etc/ojuny/ojunyoverview" >&2
   exit 1
 fi
+# shellcheck source=/dev/null
 source /etc/ojuny/ojunyoverview
 
 val="${1:-}"
@@ -19,7 +19,7 @@ case "${TYPE:-}" in
     mmsg dispatch togglejump
     ;;
     workspaces)
-    mmsg dispatch toggleworkspaceoverview,$WORKSPACE_TYPE
+    mmsg dispatch toggleworkspaceoverview,"$WORKSPACE_TYPE"
     ;;
     overcircle)
     case $val in
