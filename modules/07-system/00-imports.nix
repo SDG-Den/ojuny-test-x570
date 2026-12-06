@@ -68,6 +68,7 @@
       self.modules.nixos.applications-applist
       self.modules.nixos.applications-appimage
       self.modules.nixos.applications-appimage-raven
+      self.modules.nixos.applications-appimage-wine
       self.modules.nixos.desktop-dux-tools
       self.modules.nixos.applications-screenshot
       self.modules.nixos.applications-browser

@@ -3,7 +3,7 @@
   displayname = "App format compatibility";
   icon = "application-x-executable-symbolic";
   order = 80;
-  description = "AppImage support and an optional experimental Raven runtime for Windows files";
+  description = "AppImage support and a selectable Wine or Raven runtime for Windows files";
   category = "05-Applications";
 */
 
@@ -16,8 +16,21 @@
       pkgs,
       ...
     }:
+    let
+      windowsShortcutsClear = import ../../packages/windows-shortcuts-clear.nix { inherit pkgs; };
+    in
     {
       imports = [ self.modules.nixos.applications-appimage-backend ];
+
+      options.ojuny.windows.engine = lib.mkOption {
+        type = lib.types.enum [
+          "none"
+          "wine"
+          "raven"
+        ];
+        default = "none";
+        description = "Engine used for Windows .exe, .msi and .bat files.";
+      };
 
       config = {
         # @option widget = "switch"; label = "AppImage support"; group = "AppImage"; description = "Run AppImage files by double-clicking and from the terminal.";
@@ -28,6 +41,19 @@
 
         # @option widget = "packages"; label = "AppImage environment includes"; group = "AppImage"; description = "Packages added to the AppImage runtime environment. They are not installed system-wide; they are available only to AppImage applications.";
         ojuny.appimage.extraPackages = [ ];
+
+        # @option widget = "dropdown"; label = "Windows application engine"; group = "Windows applications"; groupOrder = 20; order = 1; choices = [ "none" "wine" "raven" ]; description = "Engine for .exe, .msi and .bat files. none leaves the types unassociated. Wine uses a shared prefix at ~/.local/share/ojuny/wine/prefix. Raven is the experimental sandboxed runtime. This does not affect Steam or Proton.";
+        ojuny.windows.engine = "none";
+
+        system.activationScripts.ojuny-windows-shortcuts =
+          lib.mkIf (config.ojuny.windows.engine == "none") {
+            deps = [ "users" ];
+            text = lib.concatMapStrings (user: ''
+              if [ -d ${lib.escapeShellArg user.home} ]; then
+                ${pkgs.util-linux}/bin/runuser -u ${lib.escapeShellArg user.name} -- ${pkgs.coreutils}/bin/env HOME=${lib.escapeShellArg user.home} ${windowsShortcutsClear}/bin/ojuny-windows-shortcuts-clear >/dev/null 2>&1 || true
+              fi
+            '') (lib.filter (user: user.isNormalUser && user.home != "/") (lib.attrValues config.users.users));
+          };
       };
     };
 
@@ -45,21 +71,23 @@
       ];
 
       options.ojuny.raven = {
-        enable = lib.mkEnableOption "the optional experimental Raven Windows runtime";
         printers = lib.mkEnableOption "printing from Raven programs to Linux CUPS queues";
         vst3 = lib.mkEnableOption "the VST 3 plugin bridge in Raven";
       };
 
       config = {
-        # @option widget = "switch"; label = "Raven for Windows files (experimental)"; group = "Windows applications"; groupOrder = 20; order = 10; description = "Optional and experimental. Opens .exe, .msi and .bat files with Raven instead of Wine. Raven is not guaranteed to run a given program, and some installers and games will fail. .bat files are best-effort and interactive scripts need a terminal. This does not affect Steam or Proton.";
-        ojuny.raven.enable = true;
-
-        # @option widget = "switch"; label = "Print to CUPS printers"; group = "Windows applications"; groupOrder = 20; order = 11; visibleWhen.path = "ojuny.raven.enable"; visibleWhen.equals = true; description = "Adds CUPS client tools to the Raven environment, so a prefix printer target of cups:QUEUE can hand receipt and report jobs to a Linux print queue as raw data.";
+        # @option widget = "switch"; label = "Print to CUPS printers"; group = "Windows applications"; groupOrder = 20; order = 11; visibleWhen.path = "ojuny.windows.engine"; visibleWhen.equals = "raven"; description = "Adds CUPS client tools to the Raven environment, so a prefix printer target of cups:QUEUE can hand receipt and report jobs to a Linux print queue as raw data.";
         ojuny.raven.printers = false;
 
-        # @option widget = "switch"; label = "VST 3 plugin bridge"; group = "Windows applications"; groupOrder = 20; order = 12; visibleWhen.path = "ojuny.raven.enable"; visibleWhen.equals = true; description = "Builds Raven's VST 3 bridge, raven-vsthost.exe and raven-vst.so, so a Linux host can run Windows VST 3 plugins through Raven.";
+        # @option widget = "switch"; label = "VST 3 plugin bridge"; group = "Windows applications"; groupOrder = 20; order = 12; visibleWhen.path = "ojuny.windows.engine"; visibleWhen.equals = "raven"; description = "Builds Raven's VST 3 bridge, raven-vsthost.exe and raven-vst.so, so a Linux host can run Windows VST 3 plugins through Raven.";
         ojuny.raven.vst3 = false;
       };
+    };
+
+  flake.modules.nixos.applications-appimage-wine =
+    { ... }:
+    {
+      imports = [ self.modules.nixos.applications-appimage-wine-backend ];
     };
 
 }

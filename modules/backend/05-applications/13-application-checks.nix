@@ -1,7 +1,7 @@
 { self, ... }:
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
     let
       source = pkgs.lib.cleanSource ../../..;
 
@@ -15,6 +15,43 @@
         runtimeInputs = [ pkgs.coreutils ];
         text = builtins.readFile ../../../scripts/ojuny-raven-report.sh;
       };
+
+      windowsFor = engine:
+        self.nixosConfigurations.fixture.extendModules {
+          modules = [ { ojuny.windows.engine = lib.mkForce engine; } ];
+        };
+
+      windowsEngine =
+        let
+          wine = windowsFor "wine";
+          raven = windowsFor "raven";
+          none = windowsFor "none";
+          hasPackage = name: cfg: builtins.any (package: lib.getName package == name) cfg.environment.systemPackages;
+        in
+        pkgs.writeText "windows-engine.json" (builtins.toJSON {
+          wine = {
+            exe = wine.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+            msi = wine.config.xdg.mime.defaultApplications."application/x-msi" or null;
+            bat = wine.config.xdg.mime.defaultApplications."application/x-bat" or null;
+            hasWine = hasPackage "ojuny-wine" wine.config;
+            hasWinetricks = hasPackage "winetricks" wine.config;
+            hasRaven = hasPackage "ojuny-raven" wine.config;
+            ravenEnabled = wine.config.programs.raven.enable;
+            refresh = wine.config.system.activationScripts ? ojuny-wine-refresh;
+          };
+          raven = {
+            exe = raven.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+            msi = raven.config.xdg.mime.defaultApplications."application/x-msi" or null;
+            bat = raven.config.xdg.mime.defaultApplications."application/x-bat" or null;
+            hasWine = hasPackage "ojuny-wine" raven.config;
+            hasRaven = hasPackage "ojuny-raven" raven.config;
+            ravenEnabled = raven.config.programs.raven.enable;
+            refresh = raven.config.system.activationScripts ? ojuny-raven-refresh;
+          };
+          none = {
+            exe = none.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+          };
+        });
 
       withKeyboard = self.nixosConfigurations.fixture.extendModules {
         modules = [ { ojuny.accessibility.onScreenKeyboard.enable = pkgs.lib.mkForce true; } ];
@@ -148,6 +185,33 @@
                 name = "check-raven-report.sh";
               }
             } ${ravenReportTest}/bin/test-ojuny-raven-report ${source}/scripts/ojuny-raven-report.sh
+            touch $out
+          '';
+
+      checks.windows-engine =
+        pkgs.runCommand "check-windows-engine"
+          {
+            nativeBuildInputs = [ pkgs.jq ];
+          }
+          ''
+            jq -e '
+              .wine.exe == "ojuny-wine.desktop" and
+              .wine.msi == "ojuny-wine-msi.desktop" and
+              .wine.bat == "ojuny-wine-bat.desktop" and
+              .wine.hasWine == true and
+              .wine.hasWinetricks == true and
+              .wine.hasRaven == false and
+              .wine.ravenEnabled == false and
+              .wine.refresh == true and
+              .raven.exe == "ojuny-raven.desktop" and
+              .raven.msi == "ojuny-raven-msi.desktop" and
+              .raven.bat == "ojuny-raven-bat.desktop" and
+              .raven.hasWine == false and
+              .raven.hasRaven == true and
+              .raven.ravenEnabled == true and
+              .raven.refresh == true and
+              .none.exe == null
+            ' ${windowsEngine} >/dev/null
             touch $out
           '';
 

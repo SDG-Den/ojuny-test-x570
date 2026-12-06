@@ -29,6 +29,8 @@ def check(root):
     fastfetch = (root / "modules/backend/02-core/08-terminal-backend.nix").read_text()
     terminal = (root / "modules/02-core/08-terminal.nix").read_text()
     raven = (root / "modules/backend/05-applications/08-appimage-raven-backend.nix").read_text()
+    appimage = (root / "modules/05-applications/08-appimage.nix").read_text()
+    wine = (root / "modules/backend/05-applications/08-appimage-wine-backend.nix").read_text()
     mangosettings = (root / "modules/03-desktop/02-mangosettings.nix").read_text()
 
     forbid(office, "craftAll", "03-office.nix", errors)
@@ -132,6 +134,17 @@ def check(root):
     require(contract, "Omni-compatibility is not guaranteed", "12-flake-module-contract.md", errors)
     require(raven, "--execution=native --exit-code-fd=3", "08-appimage-raven-backend.nix", errors)
     require(raven, "Guest exit code:", "08-appimage-raven-backend.nix", errors)
+    require(raven, "cfg = config.ojuny.windows;", "08-appimage-raven-backend.nix", errors)
+    require(raven, 'cfg.engine == "raven"', "08-appimage-raven-backend.nix", errors)
+    require(appimage, 'choices = [ "none" "wine" "raven" ]', "08-appimage.nix", errors)
+    require(appimage, 'ojuny.windows.engine = "none";', "08-appimage.nix", errors)
+    require(wine, "wineWow64Packages.stable", "08-appimage-wine-backend.nix", errors)
+    require(wine, "WINEARCH=win64", "08-appimage-wine-backend.nix", errors)
+    require(wine, "dosdevices/z:", "08-appimage-wine-backend.nix", errors)
+    require(wine, 'ln -sfn "$HOME" "$profile"', "08-appimage-wine-backend.nix", errors)
+    require(wine, "winetricks", "08-appimage-wine-backend.nix", errors)
+    require(wine, "ojuny-wine-refresh", "08-appimage-wine-backend.nix", errors)
+    forbid(wine, "ojuny-raven-report", "08-appimage-wine-backend.nix", errors)
     if "dms ipc call virtualKeyboard toggle" in accessibility:
         errors.append("08-accessibility.nix: the DMS virtual keyboard bind is still present")
     return errors

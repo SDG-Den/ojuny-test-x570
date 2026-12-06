@@ -142,6 +142,44 @@
               touch $out
             '';
 
+      checks.border-thickness =
+        let
+          lib = pkgs.lib;
+          fixture = self.nixosConfigurations.fixture.extendModules {
+            modules = [
+              {
+                ojuny.style.borderThickness = 4;
+              }
+            ];
+          };
+          cfg = fixture.config;
+        in
+        pkgs.runCommand "check-border-thickness" { } ''
+          ${lib.optionalString (cfg.ojuny.style.borderThickness != 4) (
+            throw "ojuny.style.borderThickness override did not apply"
+          )}
+          ${lib.optionalString (cfg.desktop.ojuny.mango.global.border_px != 4) (
+            throw "desktop.ojuny.mango.global.border_px did not follow the override"
+          )}
+          touch $out
+        '';
+
+      checks.mango-keywords =
+        pkgs.runCommand "check-mango-keywords"
+          {
+            nativeBuildInputs = [
+              pkgs.gnugrep
+              pkgs.findutils
+            ];
+          }
+          ''
+            if grep -R --include='*.nix' --exclude='15-system-checks.nix' -n 'drag_tile_small' ${source}/modules ${inputs.ojuny-desktop.outPath}; then
+              echo "drag_tile_small is no longer a mango keyword" >&2
+              exit 1
+            fi
+            touch $out
+          '';
+
       checks.derived-kernel =
         let
           lib = pkgs.lib;
