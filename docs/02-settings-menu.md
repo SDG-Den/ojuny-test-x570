@@ -249,16 +249,23 @@ current working set for review.
   `application/x-iso9660-appimage`. The "AppImage environment includes" list
   adds packages only to the AppImage runtime, not to the system environment.
   The runtime also carries the system and Stylix fonts, icons, cursor and GTK
-  theme. The same page has an optional Raven switch, off by default. It installs
-  the experimental Raven runtime and associates `.exe`, `.msi` and `.bat` files
-  with it. Raven is not guaranteed to run a given program; `.bat` support is
-  best-effort and interactive scripts need a terminal. It does not affect Steam
-  or Proton, and it uses Raven's default prefix unless `RAVEN_PREFIX` is set.
-  A failed launch writes a report under `${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/raven`
+  theme. The same page has a Windows application engine dropdown. `none`
+  leaves `.exe`, `.msi` and `.bat` unassociated. `wine` installs the stable
+  Wine WoW64 build and `winetricks`, uses the shared prefix
+  `~/.local/share/ojuny/wine/prefix`, and associates the three file types.
+  The prefix profile is linked to the user's home, so `C:\users\<user>`
+  resolves to `/home/<user>`, and the Z: drive is removed. Installed programs
+  are exported from the prefix desktop as menu entries. `raven` installs the
+  experimental Raven runtime instead, with its own prefix. Raven is not
+  guaranteed to run a given program; `.bat` support is best-effort and
+  interactive scripts need a terminal. Neither engine affects Steam or Proton.
+  A failed Raven launch writes a report under `${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/raven`
   and opens a floating dialog with the log, the Raven revision, hardware, OS
   including `ID_LIKE`, kernel, compositor, selected session environment, the Raven issue tracker
   link, and a survey-mode relaunch button. Survey mode warns that it may break
-  the Raven configuration and is gated by a confirmation.
+  the Raven configuration and is gated by a confirmation. Wine writes its
+  output and exit code to `${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine`
+  without a dialog.
 
 ### 06-utility
 

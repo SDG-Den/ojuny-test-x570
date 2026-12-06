@@ -21,7 +21,6 @@
         touch_enable_mouse_emulation = true;
         cursor_hide_on_keypress = false;
         drag_tile_to_tile = true;
-        drag_tile_small = true;
         drag_warp_cursor = true;
       };
 
@@ -236,8 +235,6 @@
           if config.ojuny.mango.flag.cursor_hide_on_keypress then 1 else 0;
         desktop.ojuny.mango.global.drag_tile_to_tile =
           if config.ojuny.mango.flag.drag_tile_to_tile then 1 else 0;
-        desktop.ojuny.mango.global.drag_tile_small =
-          if config.ojuny.mango.flag.drag_tile_small then 1 else 0;
         desktop.ojuny.mango.global.drag_warp_cursor =
           if config.ojuny.mango.flag.drag_warp_cursor then 1 else 0;
 

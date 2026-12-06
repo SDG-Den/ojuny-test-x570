@@ -8,7 +8,7 @@
       ...
     }:
     let
-      cfg = config.ojuny.raven;
+      cfg = config.ojuny.windows;
 
       ravenDiagnostics = ''
         echo "Raven revision: ${inputs.raven.rev or "unknown"}"
@@ -24,119 +24,6 @@
         echo "  Session: ''${XDG_SESSION_TYPE:-unknown}"
         echo "Environment:"
         env | LC_ALL=C sort | grep -E '^(RAVEN_|WAYLAND_|XDG_|DISPLAY=|HOME=|PATH=|LANG=|LC_|DESKTOP_|DBUS_SESSION_BUS_ADDRESS=)' | sed 's/^/  /' || true
-      '';
-
-      ravenShortcutTarget = pkgs.writeText "raven-shortcut-target.py" ''
-        import argparse
-        import re
-        from pathlib import Path
-
-        from LnkParse3.lnk_file import LnkFile
-
-        ENVIRONMENT = {
-            "%SystemDrive%": "C:",
-            "%SystemRoot%": "C:\\windows",
-            "%windir%": "C:\\windows",
-            "%ProgramFiles%": "C:\\Program Files",
-            "%ProgramFiles(x86)%": "C:\\Program Files (x86)",
-            "%ProgramW6432%": "C:\\Program Files",
-            "%ALLUSERSPROFILE%": "C:\\ProgramData",
-        }
-
-        def user_profile(prefix):
-            for folder in ("Users", "users"):
-                root = Path(prefix) / "drive_c" / folder
-                try:
-                    entries = sorted(root.iterdir())
-                except OSError:
-                    continue
-                for entry in entries:
-                    lowered = entry.name.lower()
-                    if entry.is_dir() and lowered != "public" and not lowered.startswith("default"):
-                        return "C:\\Users\\" + entry.name
-            return None
-
-        def expand(target, prefix):
-            values = dict(ENVIRONMENT)
-            profile = user_profile(prefix)
-            if profile:
-                values["%USERPROFILE%"] = profile
-                values["%APPDATA%"] = profile + "\\AppData\\Roaming"
-                values["%LOCALAPPDATA%"] = profile + "\\AppData\\Local"
-            for name in sorted(values, key=len, reverse=True):
-                target = re.sub(re.escape(name), lambda _: values[name], target, flags=re.IGNORECASE)
-            return target
-
-        def windows_target(lnk):
-            data = lnk.get_json()
-            info = data.get("link_info") or {}
-            base = info.get("local_base_path") or info.get("local_base_path_unicode") or ""
-            suffix = info.get("common_path_suffix") or info.get("common_path_suffix_unicode") or ""
-            if base:
-                if not suffix:
-                    return base
-                if base.endswith("\\") or suffix.startswith("\\"):
-                    return base + suffix
-                return base + "\\" + suffix
-            items = (data.get("target") or {}).get("items") or []
-            volume = ""
-            names = []
-            for item in items:
-                if item.get("class") == "Volume Item":
-                    volume = item.get("volume_name") or ""
-                elif item.get("class") == "File entry":
-                    name = item.get("primary_name")
-                    if name:
-                        names.append(name)
-            if volume and names:
-                return volume.rstrip("\\") + "\\" + "\\".join(names)
-            strings = data.get("data") or {}
-            relative = strings.get("relative_path") or ""
-            working = strings.get("working_directory") or ""
-            if relative:
-                if re.match(r"^[A-Za-z]:[\\/]", relative) or relative.startswith("\\\\"):
-                    return relative
-                relative = relative.removeprefix(".\\")
-                if working:
-                    return working.rstrip("\\") + "\\" + relative
-            return ""
-
-        def host_path(target, prefix):
-            target = target.strip().strip('"')
-            if not target:
-                return ""
-            match = re.match(r"^([A-Za-z]):", target)
-            if match:
-                drive = match.group(1).lower()
-                rest = target[2:].replace("/", "\\").lstrip("\\").replace("\\", "/")
-                root = Path(prefix) / ("drive_" + drive)
-                if drive == "z":
-                    root = Path("/")
-                candidate = (root / rest).resolve()
-                if not candidate.is_relative_to(root.resolve()):
-                    return ""
-                return str(candidate)
-            if target.startswith("/"):
-                return target
-            return ""
-
-        def main():
-            parser = argparse.ArgumentParser(description="Resolve a Windows shortcut to a host path")
-            parser.add_argument("--prefix", required=True)
-            parser.add_argument("shortcuts", nargs="+")
-            args = parser.parse_args()
-            for shortcut in args.shortcuts:
-                try:
-                    with open(shortcut, "rb") as stream:
-                        target = windows_target(LnkFile(fhandle=stream))
-                    host = host_path(expand(target, args.prefix), args.prefix)
-                    if host and Path(host).is_file():
-                        print(f"{host}\t{shortcut}")
-                except Exception:
-                    continue
-
-        if __name__ == "__main__":
-            main()
       '';
 
       ravenSandboxLog = ''
@@ -168,72 +55,14 @@
 
       ravenReport = import ../../../packages/raven-report.nix { inherit pkgs; };
 
-      ravenRefresh = pkgs.writeShellApplication {
+      ravenRefresh = import ../../../packages/windows-shortcuts.nix {
+        inherit pkgs;
         name = "ojuny-raven-refresh";
-        runtimeInputs = [
-          pkgs.coreutils
-          pkgs.findutils
-          pkgs.gnugrep
-          pkgs.gnused
-          pkgs.util-linux
-          pkgs.desktop-file-utils
-          (pkgs.python3.withPackages (ps: [ ps.lnkparse3 ]))
-        ];
-        text = ''
-          prefix="''${RAVEN_PREFIX:-$HOME/.local/share/raven/default}"
-          drive="$prefix/drive_c"
-          [ -d "$drive" ] || exit 0
-
-          applications="''${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-          mkdir -p "$applications"
-          rm -f "$applications"/ojuny-raven-*.desktop
-
-          desktops=()
-          for desktop in "$drive"/Users/*/Desktop "$drive"/users/*/Desktop; do
-            if [ -d "$desktop" ]; then
-              desktops+=("$desktop")
-            fi
-          done
-          [ "''${#desktops[@]}" -gt 0 ] || exit 0
-
-          declare -A seen=()
-          while IFS= read -r -d "" shortcut; do
-            result="$(python3 ${ravenShortcutTarget} --prefix "$prefix" "$shortcut" 2>/dev/null)" || continue
-            [ -n "$result" ] || continue
-            target="''${result%%$'\t'*}"
-            [ -n "$target" ] || continue
-            case "''${target,,}" in
-              *.exe) ;;
-              *) continue ;;
-            esac
-            base="$(basename "$target")"
-            case "''${base,,}" in
-              *unins*|*setup*|*update*|*crashpad*|*helper*) continue ;;
-            esac
-            if [ -n "''${seen["$target"]:-}" ]; then
-              continue
-            fi
-            seen["$target"]=1
-            name="''${shortcut##*/}"
-            name="''${name%.[lL][nN][kK]}"
-            name="''${name% - Shortcut}"
-            exec_path="''${target//%/%%}"
-            hash="$(printf '%s' "$target" | sha256sum | cut -c1-16)"
-            {
-              echo "[Desktop Entry]"
-              echo "Type=Application"
-              echo "Name=$name"
-              echo "Comment=Installed Windows application (Raven)"
-              echo "Exec=/run/current-system/sw/bin/ojuny-raven \"$exec_path\""
-              echo "Icon=application-x-executable"
-              echo "Terminal=false"
-              echo "Categories=Utility;"
-              echo "NoDisplay=false"
-            } > "$applications/ojuny-raven-$hash.desktop"
-          done < <(find "''${desktops[@]}" -type f -iname '*.lnk' -print0 2>/dev/null | sort -z)
-
-          update-desktop-database "$applications" >/dev/null 2>&1 || true
-        '';
+        prefixDefault = "$HOME/.local/share/raven/default";
+        prefixEnv = "RAVEN_PREFIX";
+        launcherCommand = "/run/current-system/sw/bin/ojuny-raven";
+        desktopPrefix = "ojuny-raven";
+        comment = "Installed Windows application (Raven)";
       };
 
       ravenRun = pkgs.writeShellApplication {
@@ -505,22 +334,22 @@
     in
     {
       config = {
-        programs.raven.enable = cfg.enable;
+        programs.raven.enable = lib.mkIf (cfg.engine == "raven") true;
 
-        programs.raven.package = lib.mkIf (cfg.enable && (cfg.printers || cfg.vst3))
+        programs.raven.package = lib.mkIf (cfg.engine == "raven" && (config.ojuny.raven.printers || config.ojuny.raven.vst3))
           (inputs.raven.packages.${pkgs.stdenv.hostPlatform.system}.raven.override {
-            withPrinters = cfg.printers;
-            withVst3 = cfg.vst3;
+            withPrinters = config.ojuny.raven.printers;
+            withVst3 = config.ojuny.raven.vst3;
           });
 
-        desktop.ojuny.mango.rules.window_rule = lib.mkIf cfg.enable [
+        desktop.ojuny.mango.rules.window_rule = lib.mkIf (cfg.engine == "raven") [
           {
             app_id = "ojuny-raven-report";
             is_floating = 1;
           }
         ];
 
-        environment.systemPackages = lib.mkIf cfg.enable [
+        environment.systemPackages = lib.mkIf (cfg.engine == "raven") [
           ravenRefresh
           ravenReport
           ravenRun
@@ -533,7 +362,7 @@
           ravenBatDesktop
         ];
 
-        system.activationScripts.ojuny-raven-refresh = lib.mkIf cfg.enable {
+        system.activationScripts.ojuny-raven-refresh = lib.mkIf (cfg.engine == "raven") {
           deps = [ "users" ];
           text = lib.concatMapStrings (user: ''
             if [ -d ${lib.escapeShellArg user.home} ]; then
@@ -542,7 +371,7 @@
           '') (lib.filter (user: user.isNormalUser && user.home != "/") (lib.attrValues config.users.users));
         };
 
-        xdg.mime.defaultApplications = lib.mkIf cfg.enable {
+        xdg.mime.defaultApplications = lib.mkIf (cfg.engine == "raven") {
           "application/x-ms-dos-executable" = lib.mkDefault "ojuny-raven.desktop";
           "application/vnd.microsoft.portable-executable" = lib.mkDefault "ojuny-raven.desktop";
           "application/x-msdownload" = lib.mkDefault "ojuny-raven.desktop";

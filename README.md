@@ -83,12 +83,14 @@ rolling repository.
 - Recovery is a switch on the Recovery page, on by default. It builds a signed
   recovery UKI and adds an "Ojuny Recovery" firmware entry that boots the
   installed system without systemd-boot or rEFInd.
-- Raven is an optional, experimental Windows runtime on the App format
-  compatibility page. It is off by default, handles `.exe`, `.msi` and `.bat`
-  files, and is not guaranteed to run a given program. `.bat` support is
-  best-effort and interactive scripts need a terminal. Failed launches open a
-  report dialog; survey mode is debug-only and may break the Raven
-  configuration.
+- Windows files use one of two optional engines on the App format compatibility
+  page. Wine is the stable shared-prefix engine and also installs `winetricks`;
+  Raven is the experimental sandboxed runtime with its own prefix. Selecting
+  an engine associates `.exe`, `.msi` and `.bat` with it and removes the other
+  engine's menu entries. Raven is not guaranteed to run a given program,
+  `.bat` support is best-effort, and failed Raven launches open a report dialog.
+  Wine writes its output and exit code to the user state directory without a
+  dialog. Steam and Proton are unaffected.
 - The settings scanner does not reorder keys inside a list, so a setting that
   needs a fixed order must declare it in the module.
 - Six patches are pre-included in `modules/patches`: development, docker,

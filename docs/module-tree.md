@@ -162,6 +162,7 @@ differs from the generator output.
 - `modules/backend/05-applications/07-screenshot-backend.nix`
 - `modules/backend/05-applications/08-appimage-backend.nix`
 - `modules/backend/05-applications/08-appimage-raven-backend.nix`
+- `modules/backend/05-applications/08-appimage-wine-backend.nix`
 - `modules/backend/05-applications/12-mount-image.nix`
 - `modules/backend/05-applications/13-application-checks.nix`
 - `modules/backend/06-utility/00-dux-tools-backend.nix`

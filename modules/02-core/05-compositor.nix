@@ -126,7 +126,7 @@
 
         # Borders
         # @option widget = "spin"; label = "Border thickness"; group = "Borders"; min = 0; max = 20; unit = "px"; visibleWhen.path = "ojuny.style.customBorders"; visibleWhen.equals = false; groupOrder = 50; order = 20; applyCommand = "mmsg dispatch setoption,border_px,%%val%%";
-        ojuny.style.borderThickness = 1;
+        ojuny.style.borderThickness = lib.mkDefault 1;
 
         # @option widget = "switch"; label = "Set border thickness per surface"; group = "Borders"; groupOrder = 50; order = 10;
         ojuny.style.customBorders = false;
