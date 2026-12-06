@@ -16,7 +16,7 @@
 
       config = {
         # @option widget = "dropdown"; label = "Overview mode"; groupOrder = 1; group = "Mode"; order = 1; choices = [ "overview" "jumpmode" "workspaces" "overcircle" "switcher" ]; description = "Mode used by the ALT+Tab overview bind.";
-        ojuny.overview.type = "overcircle";
+        ojuny.overview.type = "switcher";
 
         # @option widget = "spin"; label = "Inner gap"; visibleWhen.path = "ojuny.overview.type"; visibleWhen.equals = "overview"; group = "Standard overview"; groupOrder = 10; min = 0; max = 1000; unit = "px"; description = "Gap between overview cards. Also used by overcircle.";
         desktop.ojuny.mango.global.overview_gap_inner = 5;
