@@ -28,7 +28,7 @@
       config = {
 
         # @option widget = "dropdown"; label = "SUPER+X opens"; group = "Menu"; groupOrder = 5; order = 5; choices = [ "ojuny" "winmenu" ]; description = "Choose the Ojuny application menu or the Quick Links menu.";
-        ojuny.menu.toggleTarget = "winmenu";
+        ojuny.menu.toggleTarget = "ojuny";
 
         desktop.ojuny.dankMenu.enable = true;
 

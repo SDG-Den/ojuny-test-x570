@@ -104,7 +104,7 @@
 
         # Gaps
         # @option widget = "spin"; label = "Gap size"; group = "Gaps"; min = 0; max = 64; unit = "px"; visibleWhen.path = "ojuny.style.customGaps"; visibleWhen.equals = false; groupOrder = 40; order = 20; applyCommand = "mmsg dispatch setoption,gap_inner_horizontal,%%val%%; mmsg dispatch setoption,gap_inner_vertical,%%val%%; mmsg dispatch setoption,gap_outer_horizontal,%%val%%; mmsg dispatch setoption,gap_outer_vertical,%%val%%";
-        ojuny.style.gaps = 9;
+        ojuny.style.gaps = 6;
 
         # @option widget = "switch"; label = "Set gaps per edge"; group = "Gaps"; groupOrder = 40; order = 10;
         ojuny.style.customGaps = false;
@@ -145,7 +145,7 @@
 
         # Corners and opacity
         # @option widget = "spin"; label = "Corner radius"; group = "Corners and opacity"; min = 0; max = 40; unit = "px"; groupOrder = 60; order = 10; applyCommand = "mmsg dispatch setoption,border_radius,%%val%%";
-        desktop.ojuny.mango.global.border_radius = 0;
+        desktop.ojuny.mango.global.border_radius = 12;
 
         # @option widget = "switch"; label = "No radius for single window"; group = "Corners and opacity"; hidden = true; groupOrder = 60; order = 20; applyCommand = "mmsg dispatch setoption,no_radius_when_single,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.no_radius_when_single = false;
