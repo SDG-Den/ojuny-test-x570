@@ -27,6 +27,7 @@ def check(root):
     accessibility = (root / "modules/07-system/08-accessibility.nix").read_text()
     accessibility_backend = (root / "modules/backend/01-system/08-accessibility-backend.nix").read_text()
     fastfetch = (root / "modules/backend/02-core/08-terminal-backend.nix").read_text()
+    terminal = (root / "modules/02-core/08-terminal.nix").read_text()
     raven = (root / "modules/backend/05-applications/08-appimage-raven-backend.nix").read_text()
     mangosettings = (root / "modules/03-desktop/02-mangosettings.nix").read_text()
 
@@ -78,6 +79,8 @@ def check(root):
     forbid(fastfetch, 'rm = "rmtrash";', "08-terminal-backend.nix", errors)
 
     require(mangosettings, 'itemType = "string"', "02-mangosettings.nix", errors)
+    require(terminal, "lib.getExe shell", "08-terminal.nix", errors)
+    forbid(terminal, '/bin/${lib.getName shell}', "08-terminal.nix", errors)
     browser = (root / "modules/backend/02-core/06-browser-backend.nix").read_text()
     require(browser, "seed-firefox-extension-storage", "06-browser-backend.nix", errors)
     require(browser, "seed-extension-storage", "06-browser-backend.nix", errors)
@@ -123,9 +126,10 @@ def check(root):
         errors,
     )
     contract = (root / "docs/12-flake-module-contract.md").read_text()
-    require(contract, "Every application is optional", "12-flake-module-contract.md", errors)
-    require(contract, "Generic fallback when absent", "12-flake-module-contract.md", errors)
+    require(contract, "nix-connect is not Ojuny-specific", "12-flake-module-contract.md", errors)
+    require(contract, "Matching-ISO fallback when absent", "12-flake-module-contract.md", errors)
     require(contract, "bundled `ojuny-bootorder` helper", "12-flake-module-contract.md", errors)
+    require(contract, "Omni-compatibility is not guaranteed", "12-flake-module-contract.md", errors)
     require(raven, "--execution=native --exit-code-fd=3", "08-appimage-raven-backend.nix", errors)
     require(raven, "Guest exit code:", "08-appimage-raven-backend.nix", errors)
     if "dms ipc call virtualKeyboard toggle" in accessibility:

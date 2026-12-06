@@ -306,7 +306,7 @@
               let
                 shell = osConfig.users.users.${config.home.username}.shell or pkgs.zsh;
               in
-              "${shell}/bin/${lib.getName shell}";
+              if lib.isDerivation shell then lib.getExe shell else toString shell;
 
             # @option widget = "spin"; label = "Scrollback limit"; group = "Ghostty"; min = 0; max = 2000000000; unit = "lines";
             scrollback-limit = 1048576000;

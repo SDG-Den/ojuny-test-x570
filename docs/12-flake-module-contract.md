@@ -38,19 +38,25 @@ choice.
 
 ## Applications
 
-A template exposes its preparation as `nix run` applications. Installers and
-deployment methods call these applications through `nix run <flake>#<name>` and
-pass the fixed flags below. They do not read the template's module paths to
-decide how to prepare it.
+A template may expose its preparation as `nix run` applications. An installer
+built for the template uses these applications when present and falls back to
+its bundled preparation when absent. The bundled fallback is shaped to the
+template that ISO was built with, so a fork that keeps that shape can remove
+the applications and still install with its matching ISO.
 
-Every application is optional. The installer owns a generic fallback for each
-name, so a template may expose none of them and still install.
+nix-connect is not Ojuny-specific. It recognizes an Ojuny template only when
+both `prepare-repo` and `regenerate-hardware` are present, and it uses both to
+install the template remotely. Its generic install path is not shaped to an
+arbitrary Ojuny template. `ojuny-bootorder` is optional.
 
-| Application | Purpose | Generic fallback when absent |
+Omni-compatibility is not guaranteed. An installer that was not built with the
+template's shape needs the template's own applications.
+
+| Application | Purpose | Matching-ISO fallback when absent |
 | --- | --- | --- |
-| `prepare-repo` | Prepare a clone in place: write the user, host, configuration and imports. | The installer writes the user, host and configuration modules with `flake_structure`. |
-| `regenerate-hardware` | Write the hardware and bootloader modules for the target. | The installer runs `nixos-generate-config` and writes the hardware and bootloader modules. |
-| `ojuny-bootorder` | Save, restore or install the firmware boot order. | The installer uses its bundled `ojuny-bootorder` helper. |
+| `prepare-repo` | Prepare a clone in place: write the user, host, configuration and imports. | The matching ISO writes the user, host and configuration modules with its bundled shape. |
+| `regenerate-hardware` | Write the hardware and bootloader modules for the target. | The matching ISO runs `nixos-generate-config` and writes the hardware and bootloader modules with its bundled shape. |
+| `ojuny-bootorder` | Save, restore or install the firmware boot order. | The matching ISO uses its bundled `ojuny-bootorder` helper. |
 
 `prepare-repo` accepts `--root`, `--username`, `--fullname`,
 `--hashed-password`, `--shell`, `--hostname`, `--state-version`,
@@ -68,9 +74,10 @@ store template into an empty root.
 
 A template that needs different preparation exposes the application and keeps
 that preparation in its own repository. When an application exists, it is
-preferred. When it is absent, the installer uses the generic fallback above, so
-the same template installs the same way through every route without having to
-provide all three.
+preferred. When it is absent, an ISO built with the same template shape uses
+its bundled fallback. An installer that was not built with that shape, such as
+nix-connect, needs the applications.
+
 
 ## Flake location
 

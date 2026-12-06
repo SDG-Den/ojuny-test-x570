@@ -20,6 +20,11 @@ def user_module(username, fullname, hashed_password, shell, version, home_manage
         " inputs.home-manager.nixosModules.home-manager" if home_manager else ""
     )
     home_option = " homeManager = true;" if home_manager else ""
+    shell_line = (
+        "          shell = pkgs.{};".format(shell)
+        if shell and shell != "bash"
+        else ""
+    )
     home_block = (
         """
       home-manager.users = {{
@@ -54,7 +59,7 @@ def user_module(username, fullname, hashed_password, shell, version, home_manage
           extraGroups = [ "networkmanager" "wheel" "video" "input" ];
           hashedPassword = {hashed_password};
           openssh.authorizedKeys.keys = [ ];
-          shell = pkgs.{shell};
+{shell_line}
         }};
       }};
       ojuny.primaryUser = "{username}";
@@ -68,7 +73,7 @@ def user_module(username, fullname, hashed_password, shell, version, home_manage
         username=username,
         fullname=nix_string(fullname),
         hashed_password=nix_string(hashed_password),
-        shell=shell,
+        shell_line=shell_line,
         version=version,
         home_import=home_import,
         home_option=home_option,
