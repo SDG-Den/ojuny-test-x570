@@ -28,7 +28,7 @@
   flake.modules.nixos.desktop-launcher = { config, pkgs, ... }: {
 
     # @option widget = "dropdown"; label = "Launcher style"; group = "Launcher"; order = 10; choices = [ "full" "spotlight" "island" ]; description = "DMS launcher style. Full is the large app drawer, Spotlight is the small centered search bar, Island opens from the island bar."; applyCommand = "dms ipc call settings set launcherStyle %%val%%";
-    desktop.ojuny.dux.settings.launcherStyle = "island";
+    desktop.ojuny.dux.settings.launcherStyle = "spotlight";
 
     # @option widget = "dropdown"; label = "Launcher size"; group = "Launcher"; order = 20; choices = [ "micro" "compact" "medium" "large" ]; visibleWhen.path = "desktop.ojuny.dux.settings.launcherStyle"; visibleWhen.equals = [ "full" "island" ]; description = "Size of the full and island launchers. Spotlight uses its own fixed size."; applyCommand = "dms ipc call settings set dankLauncherV2Size %%val%%";
     desktop.ojuny.dux.settings.dankLauncherV2Size = "compact";
@@ -40,7 +40,7 @@
     desktop.ojuny.dux.settings.launcherEnterAction = "launch";
 
     # @option widget = "dropdown"; label = "Bar centering"; group = "Launcher"; order = 40; choices = [ "index" "geometric" ]; description = "How the bar center section resolves its widgets."; applyCommand = "dms ipc call settings set centeringMode %%val%%";
-    desktop.ojuny.dux.settings.centeringMode = "index";
+    desktop.ojuny.dux.settings.centeringMode = "geometric";
 
     # @option widget = "switch"; label = "Sort apps alphabetically"; group = "Launcher"; order = 50; description = "Sort app results by name instead of usage."; applyCommand = "dms ipc call settings set sortAppsAlphabetically %%val%%";
     desktop.ojuny.dux.settings.sortAppsAlphabetically = false;
