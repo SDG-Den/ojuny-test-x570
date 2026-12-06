@@ -41,7 +41,7 @@
         networking.nameservers = [ "192.168.2.253" ];
 
         # @option widget = "text"; label = "Domain"; group = "DNS"; description = "Local DNS search domain.";
-        networking.domain = "";
+        networking.domain = "homeserver.lan";
 
         # @option widget = "text"; label = "Ethernet MAC address"; group = "Ethernet"; hidden = true; description = "Spoof the MAC of wired devices, e.g. 02:00:00:00:00:01.";
         networking.networkmanager.ethernet.macAddress = "stable";
