@@ -126,13 +126,13 @@
 
         # Borders
         # @option widget = "spin"; label = "Border thickness"; group = "Borders"; min = 0; max = 20; unit = "px"; visibleWhen.path = "ojuny.style.customBorders"; visibleWhen.equals = false; groupOrder = 50; order = 20; applyCommand = "mmsg dispatch setoption,border_px,%%val%%";
-        ojuny.style.borderThickness = 3;
+        ojuny.style.borderThickness = 1;
 
         # @option widget = "switch"; label = "Set border thickness per surface"; group = "Borders"; groupOrder = 50; order = 10;
         ojuny.style.customBorders = false;
 
         # @option widget = "spin"; label = "Window border"; group = "Borders"; min = 0; max = 20; unit = "px"; visibleWhen.path = "ojuny.style.customBorders"; visibleWhen.equals = true; groupOrder = 50; order = 30; applyCommand = "mmsg dispatch setoption,border_px,%%val%%";
-        ojuny.style.mangoBorderThickness = 3;
+        ojuny.style.mangoBorderThickness = 1;
 
         # @option widget = "spin"; label = "Bar border"; group = "Borders"; min = 0; max = 20; unit = "px"; visibleWhen.path = "ojuny.style.customBorders"; visibleWhen.equals = true; groupOrder = 50; order = 40;
         ojuny.style.barBorderThickness = 1;
@@ -145,7 +145,7 @@
 
         # Corners and opacity
         # @option widget = "spin"; label = "Corner radius"; group = "Corners and opacity"; min = 0; max = 40; unit = "px"; groupOrder = 60; order = 10; applyCommand = "mmsg dispatch setoption,border_radius,%%val%%";
-        desktop.ojuny.mango.global.border_radius = 12;
+        desktop.ojuny.mango.global.border_radius = 0;
 
         # @option widget = "switch"; label = "No radius for single window"; group = "Corners and opacity"; hidden = true; groupOrder = 60; order = 20; applyCommand = "mmsg dispatch setoption,no_radius_when_single,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.no_radius_when_single = false;
