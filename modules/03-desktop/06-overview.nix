@@ -16,7 +16,7 @@
 
       config = {
         # @option widget = "dropdown"; label = "Overview mode"; groupOrder = 1; group = "Mode"; order = 1; choices = [ "overview" "jumpmode" "workspaces" "overcircle" "switcher" ]; description = "Mode used by the ALT+Tab overview bind.";
-        ojuny.overview.type = "switcher";
+        ojuny.overview.type = "overcircle";
 
         # @option widget = "spin"; label = "Inner gap"; visibleWhen.path = "ojuny.overview.type"; visibleWhen.equals = "overview"; group = "Standard overview"; groupOrder = 10; min = 0; max = 1000; unit = "px"; description = "Gap between overview cards. Also used by overcircle.";
         desktop.ojuny.mango.global.overview_gap_inner = 5;
@@ -55,7 +55,7 @@
         desktop.ojuny.mango.global.jump_label_decorate_padding_y = 10;
 
         # @option widget = "dropdown"; label = "Overcircle scope"; visibleWhen.path = "ojuny.overview.type"; visibleWhen.equals = "overcircle"; group = "Overcircle"; groupOrder = 25; choices = [ "all" "current" ]; description = "Cycle every window or only the current tagset.";
-        ojuny.overview.overcircle.type = "current";
+        ojuny.overview.overcircle.type = "all";
 
         # @option widget = "slider"; label = "Overcircle center ratio"; visibleWhen.path = "ojuny.overview.type"; visibleWhen.equals = "overcircle"; group = "Overcircle"; groupOrder = 25; order = 20; min = 0.1; max = 0.9; step = 0.05; description = "Width of the focused column as a fraction of the usable screen width.";
         desktop.ojuny.mango.global.overcircle_center_ratio = 0.5;
