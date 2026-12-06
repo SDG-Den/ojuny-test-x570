@@ -104,7 +104,7 @@
 
         # Gaps
         # @option widget = "spin"; label = "Gap size"; group = "Gaps"; min = 0; max = 64; unit = "px"; visibleWhen.path = "ojuny.style.customGaps"; visibleWhen.equals = false; groupOrder = 40; order = 20; applyCommand = "mmsg dispatch setoption,gap_inner_horizontal,%%val%%; mmsg dispatch setoption,gap_inner_vertical,%%val%%; mmsg dispatch setoption,gap_outer_horizontal,%%val%%; mmsg dispatch setoption,gap_outer_vertical,%%val%%";
-        ojuny.style.gaps = 4;
+        ojuny.style.gaps = 9;
 
         # @option widget = "switch"; label = "Set gaps per edge"; group = "Gaps"; groupOrder = 40; order = 10;
         ojuny.style.customGaps = false;
@@ -126,7 +126,7 @@
 
         # Borders
         # @option widget = "spin"; label = "Border thickness"; group = "Borders"; min = 0; max = 20; unit = "px"; visibleWhen.path = "ojuny.style.customBorders"; visibleWhen.equals = false; groupOrder = 50; order = 20; applyCommand = "mmsg dispatch setoption,border_px,%%val%%";
-        ojuny.style.borderThickness = 1;
+        ojuny.style.borderThickness = 3;
 
         # @option widget = "switch"; label = "Set border thickness per surface"; group = "Borders"; groupOrder = 50; order = 10;
         ojuny.style.customBorders = false;
@@ -154,7 +154,7 @@
         desktop.ojuny.mango.global.focused_opacity = 1.0;
 
         # @option widget = "slider"; label = "Unfocused opacity"; group = "Corners and opacity"; min = 0.0; max = 1.0; step = 0.05; groupOrder = 60; order = 40;
-        desktop.ojuny.mango.global.unfocused_opacity = 1.0;
+        desktop.ojuny.mango.global.unfocused_opacity = 0.85;
 
         # Blur
         # @option widget = "switch"; label = "Blur windows"; group = "Blur"; groupOrder = 70; order = 10; applyCommand = "mmsg dispatch setoption,blur,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
@@ -339,25 +339,60 @@
         ojuny.mango.enum.tag_animation_direction = "vertical";
 
         # @option widget = "raw"; label = "Open curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 10;
-        desktop.ojuny.mango.global.animation_curve_open = [ 0.46 1.0 0.29 0.99 ];
+        desktop.ojuny.mango.global.animation_curve_open = [
+          0.46
+          1.0
+          0.29
+          0.99
+        ];
 
         # @option widget = "raw"; label = "Move curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 20;
-        desktop.ojuny.mango.global.animation_curve_move = [ 0.46 1.0 0.29 0.99 ];
+        desktop.ojuny.mango.global.animation_curve_move = [
+          0.46
+          1.0
+          0.29
+          0.99
+        ];
 
         # @option widget = "raw"; label = "Tag curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 30;
-        desktop.ojuny.mango.global.animation_curve_tag = [ 0.46 1.0 0.29 0.99 ];
+        desktop.ojuny.mango.global.animation_curve_tag = [
+          0.46
+          1.0
+          0.29
+          0.99
+        ];
 
         # @option widget = "raw"; label = "Close curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 40;
-        desktop.ojuny.mango.global.animation_curve_close = [ 0.46 1.0 0.29 0.99 ];
+        desktop.ojuny.mango.global.animation_curve_close = [
+          0.46
+          1.0
+          0.29
+          0.99
+        ];
 
         # @option widget = "raw"; label = "Focus curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 50;
-        desktop.ojuny.mango.global.animation_curve_focus = [ 0.46 1.0 0.29 0.99 ];
+        desktop.ojuny.mango.global.animation_curve_focus = [
+          0.46
+          1.0
+          0.29
+          0.99
+        ];
 
         # @option widget = "raw"; label = "Fade in opacity curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 60;
-        desktop.ojuny.mango.global.animation_curve_opacity_fade_in = [ 0.46 1.0 0.29 1.0 ];
+        desktop.ojuny.mango.global.animation_curve_opacity_fade_in = [
+          0.46
+          1.0
+          0.29
+          1.0
+        ];
 
         # @option widget = "raw"; label = "Fade out opacity curve"; group = "Animation curves"; description = "Cubic bezier as a list of four numbers. Save and Rebuild."; advanced = true; visibleWhen.path = "ojuny.mango.flag.animations"; visibleWhen.equals = true; groupOrder = 120; order = 70;
-        desktop.ojuny.mango.global.animation_curve_opacity_fade_out = [ 0.5 0.5 0.5 0.5 ];
+        desktop.ojuny.mango.global.animation_curve_opacity_fade_out = [
+          0.5
+          0.5
+          0.5
+          0.5
+        ];
       };
     };
 
