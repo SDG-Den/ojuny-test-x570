@@ -283,21 +283,6 @@
         # @option widget = "spin"; label = "Tab bar padding (vertical)"; group = "Decoration"; min = 0; max = 64; unit = "px"; hidden = true; visibleWhen.path = "ojuny.mango.flag.monocle_tab_mode"; visibleWhen.equals = true; groupOrder = 100; order = 180; applyCommand = "mmsg dispatch setoption,tab_bar_decorate_padding_y,%%val%%";
         desktop.ojuny.mango.global.tab_bar_decorate_padding_y = 0;
 
-        # @option widget = "spin"; label = "Jump label border width"; group = "Decoration"; min = 0; max = 20; unit = "px"; hidden = true; groupOrder = 100; order = 190; applyCommand = "mmsg dispatch setoption,jump_label_decorate_border_width,%%val%%";
-        desktop.ojuny.mango.global.jump_label_decorate_border_width = 2;
-
-        # @option widget = "spin"; label = "Jump label corner radius"; group = "Decoration"; min = 0; max = 40; unit = "px"; hidden = true; groupOrder = 100; order = 200; applyCommand = "mmsg dispatch setoption,jump_label_decorate_corner_radius,%%val%%";
-        desktop.ojuny.mango.global.jump_label_decorate_corner_radius = 5;
-
-        # @option widget = "text"; label = "Jump label font"; group = "Decoration"; hidden = true; groupOrder = 100; order = 210; applyCommand = "mmsg dispatch setoption,jump_label_decorate_font_desc,%%val%%";
-        desktop.ojuny.mango.global.jump_label_decorate_font_desc = "CaskaydiaCove Nerd Font Mono 16";
-
-        # @option widget = "spin"; label = "Jump label padding (horizontal)"; group = "Decoration"; min = 0; max = 64; unit = "px"; hidden = true; groupOrder = 100; order = 220; applyCommand = "mmsg dispatch setoption,jump_label_decorate_padding_x,%%val%%";
-        desktop.ojuny.mango.global.jump_label_decorate_padding_x = 10;
-
-        # @option widget = "spin"; label = "Jump label padding (vertical)"; group = "Decoration"; min = 0; max = 64; unit = "px"; hidden = true; groupOrder = 100; order = 230; applyCommand = "mmsg dispatch setoption,jump_label_decorate_padding_y,%%val%%";
-        desktop.ojuny.mango.global.jump_label_decorate_padding_y = 10;
-
         # Animations
         # @option widget = "switch"; label = "Window animations"; group = "Animations"; groupOrder = 110; order = 10; applyCommand = "mmsg dispatch setoption,animations,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.animations = true;

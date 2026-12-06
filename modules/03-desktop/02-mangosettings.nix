@@ -3,7 +3,7 @@
   displayname = "Window management";
   icon = "preferences-system-windows-symbolic";
   order = 20;
-  description = "Layouts, focus, tiling and workspaces";
+  description = "Focus, tiling and window rules";
   category = "03-Desktop";
 */
 
@@ -64,31 +64,6 @@
         desktop.ojuny.mango.global.border_resize_size = 10;
 
         # Workspaces and Special workspace groups moved to their own page (06-mangoworkspaces.nix).
-
-        # Overview
-        # @option widget = "switch"; label = "Enable hot corner"; group = "Overview"; applyCommand = "mmsg dispatch setoption,enable_hotarea,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
-        ojuny.mango.flag.enable_hotarea = false;
-
-        # @option widget = "dropdown"; label = "Hot corner"; group = "Overview"; choices = [ "top-left" "top-right" "bottom-left" "bottom-right" ]; applyCommand = "case %%val%% in top-left) v=0;; top-right) v=1;; bottom-left) v=2;; bottom-right) v=3;; esac; mmsg dispatch setoption,hotarea_corner,$v";
-        ojuny.mango.enum.hotarea_corner = "bottom-left";
-
-        # @option widget = "switch"; label = "Disable hot corner when fullscreen"; group = "Overview"; hidden = true; applyCommand = "mmsg dispatch setoption,hotarea_disable_on_fullscreen,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
-        ojuny.mango.flag.hotarea_disable_on_fullscreen = true;
-
-        # @option widget = "spin"; label = "Hot corner size"; group = "Overview"; min = 0; max = 100; unit = "px"; hidden = true; applyCommand = "mmsg dispatch setoption,hotarea_size,%%val%%";
-        desktop.ojuny.mango.global.hotarea_size = 0;
-
-        # @option widget = "spin"; label = "Inner gap"; group = "Overview"; min = 0; max = 200; unit = "px"; advanced = true; applyCommand = "mmsg dispatch setoption,overview_gap_inner,%%val%%";
-        desktop.ojuny.mango.global.overview_gap_inner = 5;
-
-        # @option widget = "spin"; label = "Outer gap"; group = "Overview"; min = 0; max = 200; unit = "px"; advanced = true; applyCommand = "mmsg dispatch setoption,overview_gap_outer,%%val%%";
-        desktop.ojuny.mango.global.overview_gap_outer = 30;
-
-        # @option widget = "slider"; label = "Overcircle center ratio"; group = "Overview"; min = 0.1; max = 0.9; step = 0.05; advanced = true; applyCommand = "mmsg dispatch setoption,overcircle_center_ratio,%%val%%";
-        desktop.ojuny.mango.global.overcircle_center_ratio = 0.5;
-
-        # @option widget = "text"; label = "Jump label characters"; group = "Overview"; advanced = true; applyCommand = "mmsg dispatch setoption,jump_labels,%%val%%";
-        desktop.ojuny.mango.global.jump_labels = "HJKLASDFGQWERTYUIOPZXCVBNM";
 
         # Rules (structured tables, edited in Nix)
         # @option widget = "raw"; label = "Window rules"; group = "Rules"; rows = 8; advanced = true; description = "mango window_rule tables.";

@@ -51,7 +51,7 @@ category; the `@menu` `category` string is authoritative.
 |----------|-------|
 | `01-Users` | user, commonsettings |
 | `02-Core` | display, input, binds, gestures, theme, typography, compositor, shell, browser, git, terminal, autostart, updates, nixsettings, audio |
-| `03-Desktop` | login, mangosettings, mangomaster, mangodwindle, scroller, mangoworkspaces, notifications, screensaver, clipboard, sounds, monocle-deck |
+| `03-Desktop` | login, mangosettings, overview, mangomaster, mangodwindle, scroller, mangoworkspaces, notifications, screensaver, clipboard, sounds, monocle-deck |
 | `04-GUI` | bar, dock, launcher, dashboard, controlcenter, menu, dot and floating island |
 | `05-Applications` | applist, screenshot, multimedia, office, vesktop, steam, kdeconnect, app format compatibility |
 | `06-Utility` | dux-tools, webapps, plugins |
@@ -143,8 +143,12 @@ current working set for review.
   and `SystemCallFilter` must not be added there. The stock NixOS score
   (`systemd-analyze security greetd` near 10) is the expected result, not a
   regression; harden the greeter compositor or the session units instead.
-- `02-mangosettings.nix` `[menu]`. Focus, tiling, window rules and overview.
+- `02-mangosettings.nix` `[menu]`. Focus, tiling and window rules.
   Default and per-workspace layouts live on the Workspaces page.
+- `06-overview.nix` `[menu]`. Overview mode selector, workspace overview,
+  hot corner, jump mode and overcircle. The ALT+Tab bind runs
+  `ojuny-overview`, which dispatches the mode selected here. The title
+  message bar stays on the Monocle and deck page.
 - `03-mangomaster.nix` `[menu]`. Master and stack layout.
 - `04-mangodwindle.nix` `[menu]`. Dwindle tiling layout.
 - `05-scroller.nix` `[menu]`. Horizontal scrolling window layout.

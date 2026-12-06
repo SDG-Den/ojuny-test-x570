@@ -40,6 +40,7 @@ differs from the generator output.
 - `modules/03-desktop/04-mangodwindle.nix`
 - `modules/03-desktop/05-scroller.nix`
 - `modules/03-desktop/06-mangoworkspaces.nix`
+- `modules/03-desktop/06-overview.nix`
 - `modules/03-desktop/07-notifications.nix`
 - `modules/03-desktop/08-clipboard.nix`
 - `modules/03-desktop/09-osd.nix`
@@ -149,6 +150,8 @@ differs from the generator output.
 - `modules/backend/03-desktop/16-overflow-check.nix`
 - `modules/backend/03-desktop/17-desktop-interaction-check.nix`
 - `modules/backend/03-desktop/overflow-layout.sh`
+- `modules/backend/03-desktop/overview-backend.nix`
+- `modules/backend/03-desktop/overview.sh`
 - `modules/backend/04-gui/06-menu-backend.nix`
 - `modules/backend/04-gui/07-dot-backend.nix`
 - `modules/backend/04-gui/16-bar-backend.nix`
