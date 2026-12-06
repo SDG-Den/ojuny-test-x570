@@ -24,7 +24,7 @@
         ojuny.mango.flag.focus_on_activate = false;
 
         # @option widget = "switch"; label = "Sloppy focus (follow cursor)"; group = "Focus"; applyCommand = "mmsg dispatch setoption,sloppy_focus,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
-        ojuny.mango.flag.sloppy_focus = true;
+        ojuny.mango.flag.sloppy_focus = false;
 
         # @option widget = "switch"; label = "Warp cursor on keyboard focus"; group = "Focus"; applyCommand = "mmsg dispatch setoption,warp_cursor,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.warp_cursor = true;
