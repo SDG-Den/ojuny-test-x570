@@ -161,6 +161,12 @@
           ${lib.optionalString (cfg.desktop.ojuny.mango.global.border_px != 4) (
             throw "desktop.ojuny.mango.global.border_px did not follow the override"
           )}
+          ${lib.optionalString (cfg.desktop.ojuny.dux.barConfigs.default.borderThickness != 4) (
+            throw "desktop.ojuny.dux.barConfigs.default.borderThickness did not follow the override"
+          )}
+          ${lib.optionalString (cfg.desktop.ojuny.dux.dockConfigs.dock.borderThickness != 4) (
+            throw "desktop.ojuny.dux.dockConfigs.dock.borderThickness did not follow the override"
+          )}
           touch $out
         '';
 

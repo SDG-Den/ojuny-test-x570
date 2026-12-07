@@ -272,8 +272,11 @@
             settings = firefoxBookmarks;
           };
 
-          programs.firefox.profiles.default.extensions.packages =
-            osConfig.ojuny.browser.firefox.extensions or [ ];
+          programs.firefox.profiles.default.extensions.packages = lib.mkForce (
+            (osConfig.ojuny.browser.firefox.extensions or [ ])
+            ++ lib.optional (osConfig.ojuny.browser.firefox.stylixColorTheme or true
+            ) pkgs.firefox-addons.firefox-color
+          );
 
           # @option widget = "list"; label = "Stylix profile names"; group = "Firefox"; groupOrder = 20; order = 9; itemLabel = "Profile key"; addLabel = "Add profile"; visibleWhen.path = "ojuny.browser.selected"; visibleWhen.equals = "firefox"; description = "Firefox profile keys themed by Stylix. The template profile key is default.";
           stylix.targets.firefox.profileNames = [ "default" ];
