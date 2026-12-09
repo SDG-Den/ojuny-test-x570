@@ -43,17 +43,18 @@
         ojuny.appimage.extraPackages = [ ];
 
         # @option widget = "dropdown"; label = "Windows application engine"; group = "Windows applications"; groupOrder = 20; order = 1; choices = [ "none" "wine" "raven" ]; description = "Engine for .exe, .msi and .bat files. none leaves the types unassociated. Wine uses a shared prefix at ~/.local/share/ojuny/wine/prefix. Raven is the experimental sandboxed runtime. This does not affect Steam or Proton.";
-        ojuny.windows.engine = "none";
+        ojuny.windows.engine = "wine";
 
         system.activationScripts.ojuny-windows-shortcuts =
-          lib.mkIf (config.ojuny.windows.engine == "none") {
-            deps = [ "users" ];
-            text = lib.concatMapStrings (user: ''
-              if [ -d ${lib.escapeShellArg user.home} ]; then
-                ${pkgs.util-linux}/bin/runuser -u ${lib.escapeShellArg user.name} -- ${pkgs.coreutils}/bin/env HOME=${lib.escapeShellArg user.home} ${windowsShortcutsClear}/bin/ojuny-windows-shortcuts-clear >/dev/null 2>&1 || true
-              fi
-            '') (lib.filter (user: user.isNormalUser && user.home != "/") (lib.attrValues config.users.users));
-          };
+          lib.mkIf (config.ojuny.windows.engine == "none")
+            {
+              deps = [ "users" ];
+              text = lib.concatMapStrings (user: ''
+                if [ -d ${lib.escapeShellArg user.home} ]; then
+                  ${pkgs.util-linux}/bin/runuser -u ${lib.escapeShellArg user.name} -- ${pkgs.coreutils}/bin/env HOME=${lib.escapeShellArg user.home} ${windowsShortcutsClear}/bin/ojuny-windows-shortcuts-clear >/dev/null 2>&1 || true
+                fi
+              '') (lib.filter (user: user.isNormalUser && user.home != "/") (lib.attrValues config.users.users));
+            };
       };
     };
 
