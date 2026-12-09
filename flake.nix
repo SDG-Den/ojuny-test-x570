@@ -116,7 +116,6 @@
     };
     nom-cache-discovery = {
       url = "github:ojuny-project/nom-cache-discovery";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-cleaner = {
       url = "github:ojuny-project/nix-cleaner";

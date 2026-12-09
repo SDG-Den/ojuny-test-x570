@@ -10,6 +10,7 @@
 let
   shortcutTarget = pkgs.writeText "windows-shortcut-target.py" ''
     import argparse
+    import os
     import re
     from pathlib import Path
 
@@ -94,8 +95,8 @@ let
             root = Path(prefix) / ("drive_" + drive)
             if drive == "z":
                 root = Path("/")
-            candidate = (root / rest).resolve()
-            if not candidate.is_relative_to(root.resolve()):
+            candidate = Path(os.path.normpath(root / rest))
+            if not candidate.is_relative_to(Path(os.path.normpath(root))):
                 return ""
             return str(candidate)
         if target.startswith("/"):

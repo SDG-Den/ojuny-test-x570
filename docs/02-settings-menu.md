@@ -251,11 +251,22 @@ current working set for review.
   The runtime also carries the system and Stylix fonts, icons, cursor and GTK
   theme. The same page has a Windows application engine dropdown. `none`
   leaves `.exe`, `.msi` and `.bat` unassociated. `wine` installs the stable
-  Wine WoW64 build and `winetricks`, uses the shared prefix
-  `~/.local/share/ojuny/wine/prefix`, and associates the three file types.
-  The prefix profile is linked to the user's home, so `C:\users\<user>`
-  resolves to `/home/<user>`, and the Z: drive is removed. Installed programs
-  are exported from the prefix desktop as menu entries. `raven` installs the
+  Wine WoW64 full build (Mono and Gecko embedded) and `winetricks`, uses the
+  shared prefix `~/.local/share/ojuny/wine/prefix`, and associates the three
+  file types. The prefix profile is linked to the user's home, so
+  `C:\users\<user>` resolves to `/home/<user>`, and the Z: drive is removed.
+  Mounted media appear as D: (`/run/media/<user>`), E: (`/media`) and F:
+  (`/mnt`), so installers that come inside ISO or IMG files run after the image
+  is mounted with the existing Mount Disk Image handler. The prefix also gets
+  DXVK (D3D 8 to 11), VKD3D-Proton (D3D 12, 64-bit and 32-bit), fsync, and a
+  baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20) on
+  first use. The baseline runs automatically once and can be re-run from
+  "Install common Windows dependencies". "VST and ASIO support" installs
+  WineASIO, creates the standard VST folders, and adds WineASIO settings.
+  ASIO output also needs JACK compatibility on the Audio page. Command prompt
+  and PowerShell launchers open inside the prefix; PowerShell must already be
+  installed there. Installed programs are exported from the prefix desktop as
+  menu entries. `raven` installs the
   experimental Raven runtime instead, with its own prefix. Raven is not
   guaranteed to run a given program; `.bat` support is best-effort and
   interactive scripts need a terminal. Neither engine affects Steam or Proton.

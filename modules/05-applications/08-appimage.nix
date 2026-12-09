@@ -32,6 +32,12 @@
         description = "Engine used for Windows .exe, .msi and .bat files.";
       };
 
+      options.ojuny.windows.vstAsio = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Install WineASIO and the standard VST plugin folders for audio production applications.";
+      };
+
       config = {
         # @option widget = "switch"; label = "AppImage support"; group = "AppImage"; description = "Run AppImage files by double-clicking and from the terminal.";
         ojuny.appimage.enable = true;
@@ -44,6 +50,9 @@
 
         # @option widget = "dropdown"; label = "Windows application engine"; group = "Windows applications"; groupOrder = 20; order = 1; choices = [ "none" "wine" "raven" ]; description = "Engine for .exe, .msi and .bat files. none leaves the types unassociated. Wine uses a shared prefix at ~/.local/share/ojuny/wine/prefix. Raven is the experimental sandboxed runtime. This does not affect Steam or Proton.";
         ojuny.windows.engine = "none";
+
+        # @option widget = "switch"; label = "VST and ASIO support"; group = "Windows applications"; groupOrder = 20; order = 5; visibleWhen.path = "ojuny.windows.engine"; visibleWhen.equals = "wine"; description = "Installs WineASIO into the shared prefix, creates the standard VST plugin folders, and adds a WineASIO settings entry. Intended for audio production applications such as Ableton Live. ASIO output also needs JACK compatibility on the Audio page.";
+        ojuny.windows.vstAsio = false;
 
         system.activationScripts.ojuny-windows-shortcuts =
           lib.mkIf (config.ojuny.windows.engine == "none") {

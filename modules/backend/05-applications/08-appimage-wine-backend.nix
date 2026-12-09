@@ -9,9 +9,24 @@
     }:
     let
       cfg = config.ojuny.windows;
-      wine = pkgs.wineWow64Packages.stable;
+      wine = pkgs.wineWow64Packages.stableFull;
       winetricks = pkgs.winetricks;
+      dxvk = pkgs.dxvk;
+      vkd3d = import ../../../packages/vkd3d-proton-windows.nix { inherit pkgs; };
+      vkd3d32 = import ../../../packages/vkd3d-proton-windows.nix {
+        inherit pkgs;
+        cross = pkgs.pkgsCross.mingw-msvcrt-i686;
+      };
+      wineasio = pkgs.wineasio;
       prefixDefault = "$HOME/.local/share/ojuny/wine/prefix";
+
+      wineEnv =
+        ''
+          export WINEPREFIX="$prefix" WINEARCH=win64 WINEFSYNC=1
+        ''
+        + lib.optionalString cfg.vstAsio ''
+          export WINEDLLPATH="${wineasio}/lib/wine/x86_64-unix''${WINEDLLPATH:+:$WINEDLLPATH}"
+        '';
 
       windowsShortcuts = import ../../../packages/windows-shortcuts.nix {
         inherit pkgs;
@@ -38,18 +53,47 @@
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           host_file="$(realpath -- "$1")"
           win_user="$(id -un)"
+          media_root="/run/media/$win_user"
+          to_windows() {
+            printf '%s:\\%s\n' "$1" "$(printf '%s' "$2" | sed 's|/|\\|g')"
+          }
           case "$host_file" in
             "$prefix"/drive_c/*)
-              printf 'C:\\%s\n' "$(printf '%s' "''${host_file#"$prefix"/drive_c/}" | sed 's|/|\\|g')"
+              to_windows C "''${host_file#"$prefix"/drive_c/}"
               ;;
             "$HOME"/*)
-              printf 'C:\\users\\%s\\%s\n' "$win_user" "$(printf '%s' "''${host_file#"$HOME"/}" | sed 's|/|\\|g')"
+              to_windows C "users\\$win_user\\''${host_file#"$HOME"/}"
+              ;;
+            "$media_root"/*)
+              to_windows D "''${host_file#"$media_root"/}"
+              ;;
+            /media/*)
+              to_windows E "''${host_file#/media/}"
+              ;;
+            /mnt/*)
+              to_windows F "''${host_file#/mnt/}"
               ;;
             *)
-              echo "ojuny-wine: $host_file is outside the Wine prefix and $HOME" >&2
+              echo "ojuny-wine: $host_file is outside the Wine drives" >&2
               exit 2
               ;;
           esac
+        '';
+      };
+
+      wineDepsApply = pkgs.writeShellApplication {
+        name = "ojuny-wine-deps-apply";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          ${wineEnv}
+          marker="$prefix/.ojuny-deps"
+          if [ "''${1:-}" != "--force" ] && [ -f "$marker" ]; then
+            exit 0
+          fi
+          export PATH="${wine}/bin:$PATH"
+          ${winetricks}/bin/winetricks -q corefonts vcrun2019 vcrun2022 msxml6 riched20
+          touch "$marker"
         '';
       };
 
@@ -62,8 +106,10 @@
         ];
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
-          export WINEPREFIX="$prefix" WINEARCH=win64
+          ${wineEnv}
           win_user="$(id -un)"
+          state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
+          mkdir -p "$state_dir"
           profile="$prefix/drive_c/users/$win_user"
           mkdir -p "$prefix/drive_c/users"
           if [ -e "$profile" ] && [ ! -L "$profile" ]; then
@@ -73,6 +119,41 @@
           if [ ! -f "$prefix/system.reg" ]; then
             ${wine}/bin/wineboot -u
           fi
+
+          dxvk_marker="$prefix/.ojuny-dxvk"
+          if [ "$(cat "$dxvk_marker" 2>/dev/null)" != "${dxvk}" ]; then
+            if PATH="${wine}/bin:$PATH" ${dxvk}/bin/setup_dxvk.sh install --ignore-obsolete >> "$state_dir/dxvk.log" 2>&1; then
+              printf '%s\n' "${dxvk}" > "$dxvk_marker"
+            fi
+          fi
+
+          vkd3d_marker="$prefix/.ojuny-vkd3d"
+          if [ "$(cat "$vkd3d_marker" 2>/dev/null)" != "${vkd3d} ${vkd3d32}" ]; then
+            if install -m 644 ${vkd3d}/bin/d3d12.dll ${vkd3d}/bin/d3d12core.dll "$prefix/drive_c/windows/system32/" \
+              && install -m 644 ${vkd3d32}/bin/d3d12.dll ${vkd3d32}/bin/d3d12core.dll "$prefix/drive_c/windows/syswow64/"; then
+              ${wine}/bin/wine reg add 'HKEY_CURRENT_USER\Software\Wine\DllOverrides' /v d3d12 /d native /f >/dev/null 2>&1 || true
+              ${wine}/bin/wine reg add 'HKEY_CURRENT_USER\Software\Wine\DllOverrides' /v d3d12core /d native /f >/dev/null 2>&1 || true
+              printf '%s\n' "${vkd3d} ${vkd3d32}" > "$vkd3d_marker"
+            fi
+          fi
+
+          ${wineDepsApply}/bin/ojuny-wine-deps-apply >> "$state_dir/deps.log" 2>&1 || true
+
+          ${lib.optionalString cfg.vstAsio ''
+            asio_marker="$prefix/.ojuny-wineasio"
+            if [ "$(cat "$asio_marker" 2>/dev/null)" != "${wineasio}" ]; then
+              if install -m 644 ${wineasio}/lib/wine/x86_64-windows/wineasio64.dll "$prefix/drive_c/windows/system32/"; then
+                if ${wine}/bin/wine regsvr32 wineasio64.dll >/dev/null 2>&1; then
+                  printf '%s\n' "${wineasio}" > "$asio_marker"
+                fi
+              fi
+            fi
+            mkdir -p "$prefix/drive_c/Program Files/Common Files/VST3" \
+              "$prefix/drive_c/Program Files/VstPlugins" \
+              "$prefix/drive_c/Program Files/Steinberg/VSTPlugins" \
+              "$prefix/drive_c/Program Files (x86)/VstPlugins"
+          ''}
+
           if [ ! -L "$profile" ]; then
             if [ -e "$profile" ]; then
               mv "$profile" "$profile.before-ojuny.$(date +%Y%m%d-%H%M%S)"
@@ -80,6 +161,10 @@
             ln -sfn "$HOME" "$profile"
           fi
           rm -f "$prefix/dosdevices/z:"
+          mkdir -p "$prefix/dosdevices"
+          ln -sfn "/run/media/$win_user" "$prefix/dosdevices/d:"
+          ln -sfn /media "$prefix/dosdevices/e:"
+          ln -sfn /mnt "$prefix/dosdevices/f:"
         '';
       };
 
@@ -98,7 +183,7 @@
           host_file="$(realpath -- "$1")"
           shift
           prefix="''${WINEPREFIX:-${prefixDefault}}"
-          export WINEPREFIX="$prefix" WINEARCH=win64
+          ${wineEnv}
           log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$log_dir"
           log="$log_dir/last.log"
@@ -141,7 +226,7 @@
           host_file="$(realpath -- "$1")"
           shift
           prefix="''${WINEPREFIX:-${prefixDefault}}"
-          export WINEPREFIX="$prefix" WINEARCH=win64
+          ${wineEnv}
           log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$log_dir"
           log="$log_dir/last-msi.log"
@@ -184,7 +269,7 @@
           host_file="$(realpath -- "$1")"
           shift
           prefix="''${WINEPREFIX:-${prefixDefault}}"
-          export WINEPREFIX="$prefix" WINEARCH=win64
+          ${wineEnv}
           log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$log_dir"
           log="$log_dir/last-bat.log"
@@ -217,10 +302,50 @@
         runtimeInputs = [ pkgs.coreutils ];
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
-          export WINEPREFIX="$prefix" WINEARCH=win64
+          ${wineEnv}
           ${wineInit}/bin/ojuny-wine-init
           export PATH="${wine}/bin:$PATH"
           exec ${winetricks}/bin/winetricks "$@"
+        '';
+      };
+
+      wineDeps = pkgs.writeShellApplication {
+        name = "ojuny-wine-deps";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          ${wineEnv}
+          ${wineInit}/bin/ojuny-wine-init
+          exec ${wineDepsApply}/bin/ojuny-wine-deps-apply --force
+        '';
+      };
+
+      wineCmd = pkgs.writeShellApplication {
+        name = "ojuny-wine-cmd";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          ${wineEnv}
+          ${wineInit}/bin/ojuny-wine-init
+          exec ${wine}/bin/wine cmd "$@"
+        '';
+      };
+
+      winePowerShell = pkgs.writeShellApplication {
+        name = "ojuny-wine-powershell";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          ${wineEnv}
+          ${wineInit}/bin/ojuny-wine-init
+          if [ -f "$prefix/drive_c/Program Files/PowerShell/7/pwsh.exe" ]; then
+            exec ${wine}/bin/wine "$prefix/drive_c/Program Files/PowerShell/7/pwsh.exe" "$@"
+          fi
+          if [ -f "$prefix/drive_c/windows/system32/WindowsPowerShell/v1.0/powershell.exe" ]; then
+            exec ${wine}/bin/wine powershell "$@"
+          fi
+          echo "PowerShell is not installed in the Wine prefix. Install it with the .msi handler or winetricks." >&2
+          exit 1
         '';
       };
 
@@ -229,7 +354,7 @@
         runtimeInputs = [ pkgs.coreutils ];
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
-          export WINEPREFIX="$prefix" WINEARCH=win64
+          ${wineEnv}
           ${wineInit}/bin/ojuny-wine-init
           exec ${wine}/bin/winecfg "$@"
         '';
@@ -301,10 +426,68 @@
           "Utility"
         ];
       };
+
+      wineDepsDesktop = pkgs.makeDesktopItem {
+        name = "ojuny-wine-deps";
+        exec = "${wineDeps}/bin/ojuny-wine-deps";
+        desktopName = "Install common Windows dependencies";
+        genericName = "Wine dependency baseline";
+        comment = "Re-runs the baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20) against the shared prefix.";
+        icon = "system-software-install";
+        categories = [
+          "Settings"
+          "Utility"
+        ];
+      };
+
+      wineCmdDesktop = pkgs.makeDesktopItem {
+        name = "ojuny-wine-cmd";
+        exec = "${wineCmd}/bin/ojuny-wine-cmd";
+        desktopName = "Command prompt";
+        genericName = "Windows command prompt";
+        comment = "Opens cmd.exe in the shared Wine prefix.";
+        terminal = true;
+        icon = "utilities-terminal";
+        categories = [ "Utility" ];
+      };
+
+      winePowerShellDesktop = pkgs.makeDesktopItem {
+        name = "ojuny-wine-powershell";
+        exec = "${winePowerShell}/bin/ojuny-wine-powershell";
+        desktopName = "PowerShell";
+        genericName = "Windows PowerShell";
+        comment = "Opens PowerShell in the shared Wine prefix when it is installed.";
+        terminal = true;
+        icon = "utilities-terminal";
+        categories = [ "Utility" ];
+      };
+
+      wineAsioSettings = pkgs.writeShellApplication {
+        name = "ojuny-wineasio-settings";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          ${wineEnv}
+          exec ${wineasio}/bin/wineasio-settings "$@"
+        '';
+      };
+
+      wineAsioSettingsDesktop = pkgs.makeDesktopItem {
+        name = "ojuny-wineasio-settings";
+        exec = "${wineAsioSettings}/bin/ojuny-wineasio-settings";
+        desktopName = "WineASIO settings";
+        genericName = "ASIO driver settings";
+        comment = "Configures WineASIO for the shared Wine prefix.";
+        icon = "audio-card";
+        categories = [
+          "Settings"
+          "AudioVideo"
+        ];
+      };
     in
     {
       config = {
-        environment.systemPackages = lib.mkIf (cfg.engine == "wine") [
+        environment.systemPackages = lib.mkIf (cfg.engine == "wine") ([
           wine
           winetricks
           windowsShortcuts
@@ -316,9 +499,18 @@
           wineBatDesktop
           wineTools
           wineToolsDesktop
+          wineDeps
+          wineDepsDesktop
+          wineCmd
+          wineCmdDesktop
+          winePowerShell
+          winePowerShellDesktop
           wineCfg
           wineCfgDesktop
-        ];
+        ] ++ lib.optionals cfg.vstAsio [
+          wineAsioSettings
+          wineAsioSettingsDesktop
+        ]);
 
         system.activationScripts.ojuny-wine-refresh = lib.mkIf (cfg.engine == "wine") {
           deps = [ "users" ];
