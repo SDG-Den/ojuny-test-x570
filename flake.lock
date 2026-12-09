@@ -2007,11 +2007,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796670405,
-        "narHash": "sha256-xLsI58i8+l91NL4NPGvBCSVwt4TgqE8nAfqwKa1nR4s=",
+        "lastModified": 1796841372,
+        "narHash": "sha256-Cng1Ppdk+nxrqAx4+kmyOm9JIEVaoLsz02VZj4Wge+4=",
         "owner": "ojuny-project",
         "repo": "ojuny-desktop",
-        "rev": "ec5160fcc5c8d19bbfc52617ffc1d4a48b2566e1",
+        "rev": "356dc8bed8125579ef6506239adda704de541a83",
         "type": "github"
       },
       "original": {
