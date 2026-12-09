@@ -21,6 +21,17 @@
           modules = [ { ojuny.windows.engine = lib.mkForce engine; } ];
         };
 
+      wineVst = self.nixosConfigurations.fixture.extendModules {
+        modules = [
+          { ojuny.windows.engine = lib.mkForce "wine"; }
+          { ojuny.windows.vstAsio = lib.mkForce true; }
+        ];
+      };
+
+      wineWrappers =
+        name: cfg:
+        builtins.filter (package: lib.hasPrefix name (lib.getName package)) cfg.environment.systemPackages;
+
       windowsEngine =
         let
           wine = windowsFor "wine";
@@ -52,6 +63,23 @@
             exe = none.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
           };
         });
+
+      mountImageMime =
+        let
+          cfg = self.nixosConfigurations.fixture.config;
+          expected = [
+            "application/vnd.efi.img"
+            "application/vnd.efi.iso"
+            "application/x-apple-diskimage"
+            "application/x-cd-image"
+            "application/x-iso9660-image"
+            "application/x-raw-disk-image"
+            "application/x-raw-disk-image-xz-compressed"
+          ];
+        in
+        pkgs.writeText "mount-image-mime.json" (
+          builtins.toJSON (lib.genAttrs expected (type: cfg.xdg.mime.defaultApplications.${type} or null))
+        );
 
       withKeyboard = self.nixosConfigurations.fixture.extendModules {
         modules = [ { ojuny.accessibility.onScreenKeyboard.enable = pkgs.lib.mkForce true; } ];
@@ -215,6 +243,17 @@
             touch $out
           '';
 
+      checks.wine-wrappers =
+        pkgs.runCommand "check-wine-wrappers"
+          {
+            nativeBuildInputs =
+              wineWrappers "ojuny-wine" (windowsFor "wine").config
+              ++ wineWrappers "ojuny-wine" wineVst.config;
+          }
+          ''
+            touch $out
+          '';
+
       checks.mount-image =
         pkgs.runCommand "check-mount-image"
           {
@@ -233,6 +272,16 @@
                 name = "check-mount-image.py";
               }
             } ${source}
+            touch $out
+          '';
+
+      checks.mount-image-mime =
+        pkgs.runCommand "check-mount-image-mime"
+          {
+            nativeBuildInputs = [ pkgs.jq ];
+          }
+          ''
+            jq -e 'all(.[]; . == "ojuny-mount-image.desktop")' ${mountImageMime} >/dev/null
             touch $out
           '';
     };

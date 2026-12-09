@@ -10,6 +10,7 @@
         "application/x-raw-disk-image"
         "application/x-raw-disk-image-xz-compressed"
         "application/vnd.efi.iso"
+        "application/vnd.efi.img"
         "application/x-apple-diskimage"
       ];
 

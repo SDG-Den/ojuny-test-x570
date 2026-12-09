@@ -31,9 +31,6 @@
         # @option widget = "switch"; label = "Preserve sibling split on close"; group = "Dwindle layout"; applyCommand = "mmsg dispatch setoption,dwindle_preserve_split,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.dwindle_preserve_split = true;
 
-        # @option widget = "switch"; label = "Smart resize toward cursor"; group = "Dwindle layout"; applyCommand = "mmsg dispatch setoption,dwindle_smart_resize,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
-        ojuny.mango.flag.dwindle_smart_resize = false;
-
         # @option widget = "switch"; label = "Two-zone drop preview"; group = "Dwindle layout"; applyCommand = "mmsg dispatch setoption,dwindle_drop_simple_split,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.dwindle_drop_simple_split = false;
 

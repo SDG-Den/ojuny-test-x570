@@ -10,7 +10,6 @@
       flagDefaults = {
         dwindle_smart_split = false;
         dwindle_preserve_split = true;
-        dwindle_smart_resize = false;
         dwindle_drop_simple_split = false;
         dwindle_manual_split = false;
       };
@@ -61,8 +60,6 @@
           if config.ojuny.mango.flag.dwindle_smart_split then 1 else 0;
         desktop.ojuny.mango.global.dwindle_preserve_split =
           if config.ojuny.mango.flag.dwindle_preserve_split then 1 else 0;
-        desktop.ojuny.mango.global.dwindle_smart_resize =
-          if config.ojuny.mango.flag.dwindle_smart_resize then 1 else 0;
         desktop.ojuny.mango.global.dwindle_drop_simple_split =
           if config.ojuny.mango.flag.dwindle_drop_simple_split then 1 else 0;
         desktop.ojuny.mango.global.dwindle_manual_split =
