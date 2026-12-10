@@ -150,6 +150,7 @@ def check(root):
     require(wine, "d3d12core.dll", "08-appimage-wine-backend.nix", errors)
     require(wine, "syswow64", "08-appimage-wine-backend.nix", errors)
     require(wine, "wineasio", "08-appimage-wine-backend.nix", errors)
+    require(wine, "pipewire.jack", "08-appimage-wine-backend.nix", errors)
     require(wine, ".ojuny-deps", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-cmd", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-powershell", "08-appimage-wine-backend.nix", errors)

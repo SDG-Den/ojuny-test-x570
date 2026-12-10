@@ -18,6 +18,7 @@
         cross = pkgs.pkgsCross.mingw-msvcrt-i686;
       };
       wineasio = pkgs.wineasio;
+      pipewireJack = pkgs.pipewire.jack;
       prefixDefault = "$HOME/.local/share/ojuny/wine/prefix";
 
       wineEnv =
@@ -26,6 +27,7 @@
         ''
         + lib.optionalString cfg.vstAsio ''
           export WINEDLLPATH="${wineasio}/lib/wine/x86_64-unix''${WINEDLLPATH:+:$WINEDLLPATH}"
+          export LD_LIBRARY_PATH="${pipewireJack}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         '';
 
       windowsShortcuts = import ../../../packages/windows-shortcuts.nix {
