@@ -145,8 +145,10 @@
             asio_marker="$prefix/.ojuny-wineasio"
             if [ "$(cat "$asio_marker" 2>/dev/null)" != "${wineasio}" ]; then
               if install -m 644 ${wineasio}/lib/wine/x86_64-windows/wineasio64.dll "$prefix/drive_c/windows/system32/"; then
-                if ${wine}/bin/wine regsvr32 wineasio64.dll >/dev/null 2>&1; then
+                if WINEDEBUG=+loaddll ${wine}/bin/wine regsvr32 wineasio64.dll >> "$state_dir/wineasio.log" 2>&1; then
                   printf '%s\n' "${wineasio}" > "$asio_marker"
+                else
+                  echo "WineASIO registration failed; see $state_dir/wineasio.log" >&2
                 fi
               fi
             fi
