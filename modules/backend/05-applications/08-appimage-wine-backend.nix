@@ -126,6 +126,8 @@
             ${wine}/bin/wineboot -u
           fi
 
+          ${wineDepsApply}/bin/ojuny-wine-deps-apply >> "$state_dir/deps.log" 2>&1 || true
+
           dxvk_marker="$prefix/.ojuny-dxvk"
           if [ "$(cat "$dxvk_marker" 2>/dev/null)" != "${dxvk}" ]; then
             if PATH="${wine}/bin:$PATH" ${dxvk}/bin/setup_dxvk.sh install --ignore-obsolete >> "$state_dir/dxvk.log" 2>&1; then
@@ -142,8 +144,6 @@
               printf '%s\n' "${vkd3d} ${vkd3d32}" > "$vkd3d_marker"
             fi
           fi
-
-          ${wineDepsApply}/bin/ojuny-wine-deps-apply >> "$state_dir/deps.log" 2>&1 || true
 
           ${lib.optionalString cfg.vstAsio ''
             dll_dir="$HOME/.local/share/ojuny/wine/dlls"
