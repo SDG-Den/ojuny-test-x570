@@ -153,6 +153,9 @@ def check(root):
     require(wine, ".ojuny-deps", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-cmd", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-powershell", "08-appimage-wine-backend.nix", errors)
+    require(wine, "ojuny-wine-regedit", "08-appimage-wine-backend.nix", errors)
+    require(wine, "ojuny-wine-restart", "08-appimage-wine-backend.nix", errors)
+    require(wine, "snd-virmidi", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-refresh", "08-appimage-wine-backend.nix", errors)
     forbid(wine, "ojuny-raven-report", "08-appimage-wine-backend.nix", errors)
     if "dms ipc call virtualKeyboard toggle" in accessibility:

@@ -360,6 +360,27 @@
         '';
       };
 
+      wineRegedit = pkgs.writeShellApplication {
+        name = "ojuny-wine-regedit";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          ${wineEnv}
+          ${wineInit}/bin/ojuny-wine-init
+          exec ${wine}/bin/wine regedit "$@"
+        '';
+      };
+
+      wineRestart = pkgs.writeShellApplication {
+        name = "ojuny-wine-restart";
+        runtimeInputs = [ pkgs.coreutils ];
+        text = ''
+          prefix="''${WINEPREFIX:-${prefixDefault}}"
+          export WINEPREFIX="$prefix"
+          ${wine}/bin/wineserver -k
+        '';
+      };
+
       wineDesktop = pkgs.makeDesktopItem {
         name = "ojuny-wine";
         exec = "${wineRun}/bin/ojuny-wine %f";
@@ -440,6 +461,32 @@
         ];
       };
 
+      wineRegeditDesktop = pkgs.makeDesktopItem {
+        name = "ojuny-wine-regedit";
+        exec = "${wineRegedit}/bin/ojuny-wine-regedit";
+        desktopName = "Registry editor";
+        genericName = "Wine registry editor";
+        comment = "Opens regedit for the shared Wine prefix.";
+        icon = "preferences-system";
+        categories = [
+          "Settings"
+          "Utility"
+        ];
+      };
+
+      wineRestartDesktop = pkgs.makeDesktopItem {
+        name = "ojuny-wine-restart";
+        exec = "${wineRestart}/bin/ojuny-wine-restart";
+        desktopName = "Restart Wine prefix";
+        genericName = "Wine session control";
+        comment = "Ends every Windows process in the shared Wine prefix.";
+        icon = "view-refresh";
+        categories = [
+          "Settings"
+          "Utility"
+        ];
+      };
+
       wineCmdDesktop = pkgs.makeDesktopItem {
         name = "ojuny-wine-cmd";
         exec = "${wineCmd}/bin/ojuny-wine-cmd";
@@ -507,10 +554,16 @@
           winePowerShellDesktop
           wineCfg
           wineCfgDesktop
+          wineRegedit
+          wineRegeditDesktop
+          wineRestart
+          wineRestartDesktop
         ] ++ lib.optionals cfg.vstAsio [
           wineAsioSettings
           wineAsioSettingsDesktop
         ]);
+
+        boot.kernelModules = lib.mkIf cfg.vstAsio [ "snd-virmidi" ];
 
         system.activationScripts.ojuny-wine-refresh = lib.mkIf (cfg.engine == "wine") {
           deps = [ "users" ];
