@@ -130,6 +130,7 @@ pkgs.writeShellApplication {
     pkgs.gnugrep
     pkgs.gnused
     pkgs.desktop-file-utils
+    pkgs.icoutils
     (pkgs.python3.withPackages (ps: [ ps.lnkparse3 ]))
   ];
   text = ''
@@ -138,16 +139,26 @@ pkgs.writeShellApplication {
     [ -d "$drive" ] || exit 0
 
     applications="''${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+    icon_root="''${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
     mkdir -p "$applications"
     rm -f "$applications"/ojuny-wine-*.desktop "$applications"/ojuny-raven-*.desktop
+    rm -f "$icon_root"/*/apps/ojuny-wine-*.png "$icon_root"/*/apps/ojuny-raven-*.png
 
-    desktops=()
-    for desktop in "$drive"/Users/*/Desktop "$drive"/users/*/Desktop; do
-      if [ -d "$desktop" ]; then
-        desktops+=("$desktop")
+    icon_tmp="$(mktemp -d)"
+    trap 'rm -rf "$icon_tmp"' EXIT
+
+    start_menu="Start Menu/Programs"
+    shortcut_dirs=()
+    for shortcut_dir in \
+      "$drive"/Users/*/Desktop \
+      "$drive"/users/*/Desktop \
+      "$drive"/ProgramData/Microsoft/Windows/"$start_menu" \
+      "$drive"/users/*/AppData/Roaming/Microsoft/Windows/"$start_menu"; do
+      if [ -d "$shortcut_dir" ]; then
+        shortcut_dirs+=("$shortcut_dir")
       fi
     done
-    [ "''${#desktops[@]}" -gt 0 ] || exit 0
+    [ "''${#shortcut_dirs[@]}" -gt 0 ] || exit 0
 
     declare -A seen=()
     while IFS= read -r -d "" shortcut; do
@@ -172,18 +183,31 @@ pkgs.writeShellApplication {
       name="''${name% - Shortcut}"
       exec_path="''${target//%/%%}"
       hash="$(printf '%s' "$target" | sha256sum | cut -c1-16)"
+      icon_name="${desktopPrefix}-$hash"
+      icon="application-x-executable"
+      rm -f "$icon_tmp"/*
+      if wrestool -x -t 14 "$target" > "$icon_tmp/icon.ico" 2>/dev/null && [ -s "$icon_tmp/icon.ico" ]; then
+        icotool -x -o "$icon_tmp" "$icon_tmp/icon.ico" 2>/dev/null || true
+        for png in "$icon_tmp"/*.png; do
+          [ -f "$png" ] || continue
+          size="$(basename "$png" | sed -n 's/.*_\([0-9]\+\)x[0-9]\+x[0-9]\+\.png$/\1/p')"
+          [ -n "$size" ] || continue
+          install -Dm644 "$png" "$icon_root/''${size}x''${size}/apps/$icon_name.png"
+          icon="$icon_name"
+        done
+      fi
       {
         echo "[Desktop Entry]"
         echo "Type=Application"
         echo "Name=$name"
         echo "Comment=${comment}"
         echo "Exec=${launcherCommand} \"$exec_path\""
-        echo "Icon=application-x-executable"
+        echo "Icon=$icon"
         echo "Terminal=false"
         echo "Categories=Utility;"
         echo "NoDisplay=false"
       } > "$applications/${desktopPrefix}-$hash.desktop"
-    done < <(find "''${desktops[@]}" -type f -iname '*.lnk' -print0 2>/dev/null | sort -z)
+    done < <(find "''${shortcut_dirs[@]}" -type f -iname '*.lnk' -print0 2>/dev/null | sort -z)
 
     update-desktop-database "$applications" >/dev/null 2>&1 || true
   '';

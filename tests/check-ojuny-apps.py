@@ -31,6 +31,7 @@ def check(root):
     raven = (root / "modules/backend/05-applications/08-appimage-raven-backend.nix").read_text()
     appimage = (root / "modules/05-applications/08-appimage.nix").read_text()
     wine = (root / "modules/backend/05-applications/08-appimage-wine-backend.nix").read_text()
+    shortcuts = (root / "packages/windows-shortcuts.nix").read_text()
     mangosettings = (root / "modules/03-desktop/02-mangosettings.nix").read_text()
 
     forbid(office, "craftAll", "03-office.nix", errors)
@@ -158,6 +159,9 @@ def check(root):
     require(wine, "ojuny-wine-restart", "08-appimage-wine-backend.nix", errors)
     require(wine, "snd-virmidi", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-refresh", "08-appimage-wine-backend.nix", errors)
+    require(wine, "winemenubuilder.exe=d", "08-appimage-wine-backend.nix", errors)
+    require(shortcuts, "Start Menu/Programs", "windows-shortcuts.nix", errors)
+    require(shortcuts, "wrestool", "windows-shortcuts.nix", errors)
     forbid(wine, "ojuny-raven-report", "08-appimage-wine-backend.nix", errors)
     if "dms ipc call virtualKeyboard toggle" in accessibility:
         errors.append("08-accessibility.nix: the DMS virtual keyboard bind is still present")
