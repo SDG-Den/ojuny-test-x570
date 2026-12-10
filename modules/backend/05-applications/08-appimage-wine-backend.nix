@@ -24,7 +24,7 @@
       wineEnv =
         ''
           export WINEPREFIX="$prefix" WINEARCH=win64 WINEFSYNC=1
-          export WINEDLLOVERRIDES="winemenubuilder.exe=d''${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
+          export WINEDLLOVERRIDES="winemenubuilder.exe=d;msvcp140=b''${WINEDLLOVERRIDES:+;$WINEDLLOVERRIDES}"
         ''
         + lib.optionalString cfg.vstAsio ''
           export WINEDLLPATH="$HOME/.local/share/ojuny/wine/dlls''${WINEDLLPATH:+:$WINEDLLPATH}"

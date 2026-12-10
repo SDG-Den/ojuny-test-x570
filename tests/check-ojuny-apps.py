@@ -160,6 +160,7 @@ def check(root):
     require(wine, "snd-virmidi", "08-appimage-wine-backend.nix", errors)
     require(wine, "ojuny-wine-refresh", "08-appimage-wine-backend.nix", errors)
     require(wine, "winemenubuilder.exe=d", "08-appimage-wine-backend.nix", errors)
+    require(wine, "msvcp140=b", "08-appimage-wine-backend.nix", errors)
     require(shortcuts, "Start Menu/Programs", "windows-shortcuts.nix", errors)
     require(shortcuts, "wrestool", "windows-shortcuts.nix", errors)
     forbid(wine, "ojuny-raven-report", "08-appimage-wine-backend.nix", errors)
