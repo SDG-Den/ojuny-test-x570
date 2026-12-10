@@ -89,6 +89,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           marker="$prefix/.ojuny-deps"
           if [ "''${1:-}" != "--force" ] && [ -f "$marker" ]; then
             exit 0
@@ -108,7 +109,9 @@
         ];
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
+          mkdir -p "$prefix/drive_c"
           ${wineEnv}
+          cd "$prefix/drive_c"
           win_user="$(id -un)"
           state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$state_dir"
@@ -188,6 +191,7 @@
           shift
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$log_dir"
           log="$log_dir/last.log"
@@ -231,6 +235,7 @@
           shift
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$log_dir"
           log="$log_dir/last-msi.log"
@@ -274,6 +279,7 @@
           shift
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/ojuny/wine"
           mkdir -p "$log_dir"
           log="$log_dir/last-bat.log"
@@ -307,6 +313,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           ${wineInit}/bin/ojuny-wine-init
           export PATH="${wine}/bin:$PATH"
           exec ${winetricks}/bin/winetricks "$@"
@@ -319,6 +326,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           ${wineInit}/bin/ojuny-wine-init
           exec ${wineDepsApply}/bin/ojuny-wine-deps-apply --force
         '';
@@ -330,6 +338,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           ${wineInit}/bin/ojuny-wine-init
           exec ${wine}/bin/wine cmd "$@"
         '';
@@ -341,6 +350,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           ${wineInit}/bin/ojuny-wine-init
           if [ -f "$prefix/drive_c/Program Files/PowerShell/7/pwsh.exe" ]; then
             exec ${wine}/bin/wine "$prefix/drive_c/Program Files/PowerShell/7/pwsh.exe" "$@"
@@ -359,6 +369,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           ${wineInit}/bin/ojuny-wine-init
           exec ${wine}/bin/winecfg "$@"
         '';
@@ -370,6 +381,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           ${wineInit}/bin/ojuny-wine-init
           exec ${wine}/bin/wine regedit "$@"
         '';
@@ -519,6 +531,7 @@
         text = ''
           prefix="''${WINEPREFIX:-${prefixDefault}}"
           ${wineEnv}
+          cd "$prefix/drive_c"
           exec ${wineasio}/bin/wineasio-settings "$@"
         '';
       };
