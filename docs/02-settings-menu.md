@@ -262,11 +262,12 @@ current working set for review.
   baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20) on
   first use. The baseline runs automatically once and can be re-run from
   "Install common Windows dependencies". "VST and ASIO support" installs
-  WineASIO, creates the standard VST folders, and adds WineASIO settings.
-  ASIO output also needs JACK compatibility on the Audio page. Command prompt
-  and PowerShell launchers open inside the prefix; PowerShell must already be
-  installed there. Installed programs are exported from the prefix desktop as
-  menu entries. `raven` installs the
+  WineASIO, creates the standard VST folders, loads the virtual MIDI module, and
+  adds WineASIO settings. ASIO output also needs JACK compatibility on the Audio
+  page. Command prompt, PowerShell and Registry editor launchers open inside
+  the prefix; PowerShell must already be installed there. "Restart Wine prefix"
+  runs `wineserver -k` for the shared prefix. Installed programs
+  are exported from the prefix desktop as menu entries. `raven` installs the
   experimental Raven runtime instead, with its own prefix. Raven is not
   guaranteed to run a given program; `.bat` support is best-effort and
   interactive scripts need a terminal. Neither engine affects Steam or Proton.
