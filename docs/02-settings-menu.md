@@ -267,7 +267,9 @@ current working set for review.
   prompt, PowerShell and Registry editor launchers open inside the prefix;
   PowerShell must already be installed there. "Restart Wine prefix"
   runs `wineserver -k` for the shared prefix. Installed programs
-  are exported from the prefix desktop as menu entries. `raven` installs the
+  are exported from the prefix Desktop and Start Menu as menu entries with
+  their application icons, and Wine's own menu integration is disabled so
+  entries are not duplicated. `raven` installs the
   experimental Raven runtime instead, with its own prefix. Raven is not
   guaranteed to run a given program; `.bat` support is best-effort and
   interactive scripts need a terminal. Neither engine affects Steam or Proton.
