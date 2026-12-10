@@ -26,7 +26,7 @@
           export WINEPREFIX="$prefix" WINEARCH=win64 WINEFSYNC=1
         ''
         + lib.optionalString cfg.vstAsio ''
-          export WINEDLLPATH="${wineasio}/lib/wine/x86_64-unix''${WINEDLLPATH:+:$WINEDLLPATH}"
+          export WINEDLLPATH="$HOME/.local/share/ojuny/wine/dlls''${WINEDLLPATH:+:$WINEDLLPATH}"
           export LD_LIBRARY_PATH="${pipewireJack}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         '';
 
@@ -145,6 +145,10 @@
           ${wineDepsApply}/bin/ojuny-wine-deps-apply >> "$state_dir/deps.log" 2>&1 || true
 
           ${lib.optionalString cfg.vstAsio ''
+            dll_dir="$HOME/.local/share/ojuny/wine/dlls"
+            mkdir -p "$dll_dir"
+            ln -sfn ${wineasio}/lib/wine/x86_64-unix/wineasio64.dll.so "$dll_dir/wineasio.dll.so"
+            ln -sfn ${wineasio}/lib/wine/x86_64-unix/wineasio64.dll.so "$dll_dir/wineasio64.dll.so"
             asio_marker="$prefix/.ojuny-wineasio"
             if [ "$(cat "$asio_marker" 2>/dev/null)" != "${wineasio}" ]; then
               if install -m 644 ${wineasio}/lib/wine/x86_64-windows/wineasio64.dll "$prefix/drive_c/windows/system32/"; then
