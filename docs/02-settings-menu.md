@@ -263,9 +263,9 @@ current working set for review.
   first use. The baseline runs automatically once and can be re-run from
   "Install common Windows dependencies". "VST and ASIO support" installs
   WineASIO, creates the standard VST folders, loads the virtual MIDI module, and
-  adds WineASIO settings. ASIO output also needs JACK compatibility on the Audio
-  page. Command prompt, PowerShell and Registry editor launchers open inside
-  the prefix; PowerShell must already be installed there. "Restart Wine prefix"
+  adds WineASIO settings. ASIO uses PipeWire's JACK library directly. Command
+  prompt, PowerShell and Registry editor launchers open inside the prefix;
+  PowerShell must already be installed there. "Restart Wine prefix"
   runs `wineserver -k` for the shared prefix. Installed programs
   are exported from the prefix desktop as menu entries. `raven` installs the
   experimental Raven runtime instead, with its own prefix. Raven is not
