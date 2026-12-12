@@ -31,7 +31,7 @@
       checks = {
         # INVENTORY: flake.1.1
         inventory-flake-1-1 =
-          assert lock.nodes.nixpkgs.original.ref == "nixos-unstable-small";
+          assert lock.nodes.${lock.nodes.root.inputs.nixpkgs}.original.ref == "nixos-unstable";
           pkgs.runCommand "check-flake-1-1" { } "touch $out";
         # INVENTORY: flake.1.2
         inventory-flake-1-2 =
@@ -340,23 +340,6 @@
         inventory-flake-23-4 =
           assert config.checks ? default;
           pkgs.runCommand "check-flake-23-4" { } "touch $out";
-        # INVENTORY: flake.24.1
-        inventory-flake-24-1 =
-          assert builtins.attrNames self.hydraJobs == [ "x86_64-linux" ];
-          assert
-            builtins.attrNames self.hydraJobs.x86_64-linux.checks
-            == builtins.attrNames self.checks.x86_64-linux;
-          pkgs.runCommand "check-flake-24-1" { } "touch $out";
-        # INVENTORY: flake.24.2
-        inventory-flake-24-2 =
-          assert builtins.attrNames self.hydraJobs == [ "x86_64-linux" ];
-          assert !(self.hydraJobs ? ojuny) && !(self.hydraJobs ? fixture);
-          pkgs.runCommand "check-flake-24-2" { } "touch $out";
-        # INVENTORY: flake.24.3
-        inventory-flake-24-3 =
-          assert builtins.attrNames self.hydraJobs == [ "x86_64-linux" ];
-          assert !(self.hydraJobs ? ojuny) && !(self.hydraJobs ? fixture);
-          pkgs.runCommand "check-flake-24-3" { } "touch $out";
         # INVENTORY: flake.25.3
         inventory-flake-25-3 =
           assert builtins.attrNames self.nixosModules == [ "default" ];

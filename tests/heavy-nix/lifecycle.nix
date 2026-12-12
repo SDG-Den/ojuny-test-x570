@@ -49,6 +49,8 @@
 
           services.simple-nix-update-gui.flakeUri = lib.mkDefault "path:.";
           networking.hostName = lib.mkDefault "ojuny-fixture";
+          networking.usePredictableInterfaceNames = lib.mkForce false;
+          nixpkgs.config = lib.mkForce { };
           ojuny.kernel = lib.mkForce "lts";
           fileSystems = lib.mkForce {
             "/" = {

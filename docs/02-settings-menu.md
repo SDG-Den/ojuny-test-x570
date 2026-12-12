@@ -259,9 +259,9 @@ current working set for review.
   (`/mnt`), so installers that come inside ISO or IMG files run after the image
   is mounted with the existing Mount Disk Image handler. The prefix also gets
   DXVK (D3D 8 to 11), VKD3D-Proton (D3D 12, 64-bit and 32-bit), fsync, and a
-  baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20) on
-  first use. The baseline runs automatically once and can be re-run from
-  "Install common Windows dependencies". "VST and ASIO support" installs
+  baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20,
+  quicktime72) on first use. The baseline runs automatically once and can be
+  re-run from "Install common Windows dependencies". "VST and ASIO support" installs
   WineASIO, creates the standard VST folders, loads the virtual MIDI module, and
   adds WineASIO settings. ASIO uses PipeWire's JACK library directly. Command
   prompt, PowerShell and Registry editor launchers open inside the prefix;
