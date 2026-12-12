@@ -96,7 +96,7 @@
             exit 0
           fi
           export PATH="${wine}/bin:$PATH"
-          ${winetricks}/bin/winetricks -q corefonts vcrun2019 vcrun2022 msxml6 riched20
+          ${winetricks}/bin/winetricks -q corefonts vcrun2019 vcrun2022 msxml6 riched20 quicktime72
           touch "$marker"
         '';
       };
@@ -474,7 +474,7 @@
         exec = "${wineDeps}/bin/ojuny-wine-deps";
         desktopName = "Install common Windows dependencies";
         genericName = "Wine dependency baseline";
-        comment = "Re-runs the baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20) against the shared prefix.";
+        comment = "Re-runs the baseline winetricks set (corefonts, vcrun2019, vcrun2022, msxml6, riched20, quicktime72) against the shared prefix.";
         icon = "system-software-install";
         categories = [
           "Settings"

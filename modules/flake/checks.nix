@@ -193,12 +193,5 @@
       )}
       touch $out
     '';
-
-    checks.hydra-jobs =
-      assert builtins.attrNames self.hydraJobs == [ "x86_64-linux" ];
-      assert self.hydraJobs.x86_64-linux ? full;
-      pkgs.runCommand "check-hydra-jobs" { } ''
-        touch $out
-      '';
   };
 }

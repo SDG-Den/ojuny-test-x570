@@ -147,6 +147,7 @@ def check(root):
     require(wine, "dosdevices/d:", "08-appimage-wine-backend.nix", errors)
     require(wine, 'ln -sfn "$HOME" "$profile"', "08-appimage-wine-backend.nix", errors)
     require(wine, "winetricks", "08-appimage-wine-backend.nix", errors)
+    require(wine, "quicktime72", "08-appimage-wine-backend.nix", errors)
     require(wine, "setup_dxvk.sh install", "08-appimage-wine-backend.nix", errors)
     require(wine, "d3d12core.dll", "08-appimage-wine-backend.nix", errors)
     require(wine, "syswow64", "08-appimage-wine-backend.nix", errors)
