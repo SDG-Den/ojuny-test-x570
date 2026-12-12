@@ -1,4 +1,4 @@
-{ self, ... }: {
+{ self, inputs, ... }: {
 
   flake.modules.nixos.system-first-boot =
     {
@@ -59,6 +59,8 @@
     let
       cfg = config.ojuny.multiboot;
 
+      refindPackage = inputs.refind-nix.packages.${pkgs.stdenv.hostPlatform.system}.refind;
+
       bootMountPoint =
         if config.boot.loader.systemd-boot.xbootldrMountPoint != null then
           config.boot.loader.systemd-boot.xbootldrMountPoint
@@ -70,10 +72,10 @@
 
       refindAssets = pkgs.runCommand "ojuny-refind-assets" { } ''
         mkdir -p $out
-        cp ${pkgs.refind}/share/refind/refind_x64.efi $out/
-        cp -r ${pkgs.refind}/share/refind/icons $out/
-        cp -r ${pkgs.refind}/share/refind/fonts $out/
-        cp -r ${pkgs.refind}/share/refind/images $out/
+        cp ${refindPackage}/share/refind/refind_x64.efi $out/
+        cp -r ${refindPackage}/share/refind/icons $out/
+        cp -r ${refindPackage}/share/refind/fonts $out/
+        cp -r ${refindPackage}/share/refind/images $out/
       '';
 
       multiboot = pkgs.writeShellApplication {
