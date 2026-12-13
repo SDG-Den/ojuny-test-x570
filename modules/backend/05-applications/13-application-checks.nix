@@ -1,9 +1,12 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   perSystem =
     { pkgs, lib, ... }:
     let
       source = pkgs.lib.cleanSource ../../..;
+      fixture =
+        self.nixosConfigurations.fixture
+          or (import ../../../tests/fixture-system.nix { inherit self inputs; });
 
       oskAuto = import ../../../packages/osk-auto.nix {
         inherit pkgs;
@@ -16,12 +19,13 @@
         text = builtins.readFile ../../../scripts/ojuny-raven-report.sh;
       };
 
-      windowsFor = engine:
-        self.nixosConfigurations.fixture.extendModules {
+      windowsFor =
+        engine:
+        fixture.extendModules {
           modules = [ { ojuny.windows.engine = lib.mkForce engine; } ];
         };
 
-      wineVst = self.nixosConfigurations.fixture.extendModules {
+      wineVst = fixture.extendModules {
         modules = [
           { ojuny.windows.engine = lib.mkForce "wine"; }
           { ojuny.windows.vstAsio = lib.mkForce true; }
@@ -37,36 +41,39 @@
           wine = windowsFor "wine";
           raven = windowsFor "raven";
           none = windowsFor "none";
-          hasPackage = name: cfg: builtins.any (package: lib.getName package == name) cfg.environment.systemPackages;
+          hasPackage =
+            name: cfg: builtins.any (package: lib.getName package == name) cfg.environment.systemPackages;
         in
-        pkgs.writeText "windows-engine.json" (builtins.toJSON {
-          wine = {
-            exe = wine.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
-            msi = wine.config.xdg.mime.defaultApplications."application/x-msi" or null;
-            bat = wine.config.xdg.mime.defaultApplications."application/x-bat" or null;
-            hasWine = hasPackage "ojuny-wine" wine.config;
-            hasWinetricks = hasPackage "winetricks" wine.config;
-            hasRaven = hasPackage "ojuny-raven" wine.config;
-            ravenEnabled = wine.config.programs.raven.enable;
-            refresh = wine.config.system.activationScripts ? ojuny-wine-refresh;
-          };
-          raven = {
-            exe = raven.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
-            msi = raven.config.xdg.mime.defaultApplications."application/x-msi" or null;
-            bat = raven.config.xdg.mime.defaultApplications."application/x-bat" or null;
-            hasWine = hasPackage "ojuny-wine" raven.config;
-            hasRaven = hasPackage "ojuny-raven" raven.config;
-            ravenEnabled = raven.config.programs.raven.enable;
-            refresh = raven.config.system.activationScripts ? ojuny-raven-refresh;
-          };
-          none = {
-            exe = none.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
-          };
-        });
+        pkgs.writeText "windows-engine.json" (
+          builtins.toJSON {
+            wine = {
+              exe = wine.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+              msi = wine.config.xdg.mime.defaultApplications."application/x-msi" or null;
+              bat = wine.config.xdg.mime.defaultApplications."application/x-bat" or null;
+              hasWine = hasPackage "ojuny-wine" wine.config;
+              hasWinetricks = hasPackage "winetricks" wine.config;
+              hasRaven = hasPackage "ojuny-raven" wine.config;
+              ravenEnabled = wine.config.programs.raven.enable;
+              refresh = wine.config.system.activationScripts ? ojuny-wine-refresh;
+            };
+            raven = {
+              exe = raven.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+              msi = raven.config.xdg.mime.defaultApplications."application/x-msi" or null;
+              bat = raven.config.xdg.mime.defaultApplications."application/x-bat" or null;
+              hasWine = hasPackage "ojuny-wine" raven.config;
+              hasRaven = hasPackage "ojuny-raven" raven.config;
+              ravenEnabled = raven.config.programs.raven.enable;
+              refresh = raven.config.system.activationScripts ? ojuny-raven-refresh;
+            };
+            none = {
+              exe = none.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+            };
+          }
+        );
 
       mountImageMime =
         let
-          cfg = self.nixosConfigurations.fixture.config;
+          cfg = fixture.config;
           expected = [
             "application/vnd.efi.img"
             "application/vnd.efi.iso"
@@ -81,11 +88,11 @@
           builtins.toJSON (lib.genAttrs expected (type: cfg.xdg.mime.defaultApplications.${type} or null))
         );
 
-      withKeyboard = self.nixosConfigurations.fixture.extendModules {
+      withKeyboard = fixture.extendModules {
         modules = [ { ojuny.accessibility.onScreenKeyboard.enable = pkgs.lib.mkForce true; } ];
       };
 
-      withoutKeyboard = self.nixosConfigurations.fixture.extendModules {
+      withoutKeyboard = fixture.extendModules {
         modules = [ { ojuny.accessibility.onScreenKeyboard.enable = pkgs.lib.mkForce false; } ];
       };
 
@@ -95,12 +102,9 @@
           tray = withKeyboard.config.systemd.user.services ? ojuny-osk-tray;
           wantedBy = withKeyboard.config.systemd.user.services.ojuny-osk.wantedBy;
           partOf = withKeyboard.config.systemd.user.services.ojuny-osk.partOf;
-          keyboardArgs =
-            withKeyboard.config.desktop.ojuny.mango.binds.common.accessibilityKeyboard.args;
-          runnerExecStart =
-            withKeyboard.config.systemd.user.services.ojuny-osk.serviceConfig.ExecStart;
-          trayExecStart =
-            withKeyboard.config.systemd.user.services.ojuny-osk-tray.serviceConfig.ExecStart;
+          keyboardArgs = withKeyboard.config.desktop.ojuny.mango.binds.common.accessibilityKeyboard.args;
+          runnerExecStart = withKeyboard.config.systemd.user.services.ojuny-osk.serviceConfig.ExecStart;
+          trayExecStart = withKeyboard.config.systemd.user.services.ojuny-osk-tray.serviceConfig.ExecStart;
           traySource = builtins.readFile ../../../scripts/ojuny-osk-tray.py;
           menuAuto = withKeyboard.config.desktop.ojuny.dankMenu.menu ? "setup.accessibility.auto-popup";
           menuAutoChecked =
@@ -109,12 +113,9 @@
             withKeyboard.config.desktop.ojuny.dankMenu.menu."setup.accessibility.auto-popup".action;
           disabledKeyboard = withoutKeyboard.config.systemd.user.services ? ojuny-osk;
           disabledTray = withoutKeyboard.config.systemd.user.services ? ojuny-osk-tray;
-          defaultKeyboard =
-            self.nixosConfigurations.fixture.config.systemd.user.services ? ojuny-osk;
-          defaultTray =
-            self.nixosConfigurations.fixture.config.systemd.user.services ? ojuny-osk-tray;
-          defaultAuto =
-            self.nixosConfigurations.fixture.config.ojuny.accessibility.onScreenKeyboard.auto;
+          defaultKeyboard = fixture.config.systemd.user.services ? ojuny-osk;
+          defaultTray = fixture.config.systemd.user.services ? ojuny-osk-tray;
+          defaultAuto = fixture.config.ojuny.accessibility.onScreenKeyboard.auto;
         }
       );
     in
@@ -247,8 +248,7 @@
         pkgs.runCommand "check-wine-wrappers"
           {
             nativeBuildInputs =
-              wineWrappers "ojuny-wine" (windowsFor "wine").config
-              ++ wineWrappers "ojuny-wine" wineVst.config;
+              wineWrappers "ojuny-wine" (windowsFor "wine").config ++ wineWrappers "ojuny-wine" wineVst.config;
           }
           ''
             touch $out

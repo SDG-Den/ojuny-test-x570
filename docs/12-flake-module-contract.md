@@ -17,6 +17,12 @@ into `modules/`, or use its own nested layout.
 | Host | `flake.nixosConfigurations.<host>` | `modules/00-host.nix` |
 | Facter report | no module | `modules/facter.json` |
 | Multiboot switch | `ojuny.multiboot.enable` | no fallback; the feature stays off |
+| Live image base | `flake.modules.nixos.liveimg-base` | none; required by `ojuny-liveimg` |
+
+The live image base lives in the template backend, for example
+`modules/backend/liveimg.nix`. It imports the modules the live image keeps and
+excludes the build-host hardware and the ordinary install boot layout.
+`ojuny-liveimg` reads it directly and stops when it is missing.
 
 When a module exists, the tool rewrites that file and keeps its name and
 location. When it does not exist, the tool writes the fallback under
@@ -66,7 +72,9 @@ prepares `--root` in place. The bundled install passes `--template` to copy a
 store template into an empty root.
 
 `regenerate-hardware` accepts `--root`, `--target-root`, `--firmware`,
-`--boot-device` and `--extra-boot-config`.
+`--boot-device` and `--extra-boot-config`. A `/home` filesystem mounted below
+`--target-root` is recorded as `fileSystems."/home"`. When that device differs
+from the root device, its btrfs subvolume option is left unchanged.
 
 `ojuny-bootorder` uses the installer's existing environment contract:
 `OJUNY_BOOTORDER_MODE`, `OJUNY_BOOT_MOUNT`, `OJUNY_RECOVERY_ENABLED` and

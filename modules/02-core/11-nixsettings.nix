@@ -94,7 +94,7 @@
     # @option widget = "spin"; label = "Control port"; group = "Device management"; groupOrder = 37; order = 30; min = 1; max = 65535; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "mTLS control port for paired devices.";
     services.nix-connect.controlPort = 5061;
 
-    # @option widget = "switch"; label = "Open firewall"; group = "Device management"; groupOrder = 37; order = 40; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Open the information and control ports on the LAN.";
+    # @option widget = "switch"; label = "Open firewall"; group = "Device management"; groupOrder = 37; order = 40; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Open the information, control and SSH ports on the LAN.";
     services.nix-connect.openFirewall = true;
 
     # @option widget = "switch"; label = "Detect LAN automatically"; group = "Device management"; groupOrder = 37; order = 50; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Use the current subnet for discovery.";

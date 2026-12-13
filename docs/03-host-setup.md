@@ -18,7 +18,10 @@ the flake.
 1. The `system-hardware` and `system-bootloader` modules - filesystems, swap,
    kernel modules, CPU microcode, host platform. Generated from
    `nixos-generate-config --show-hardware-config`, or copied from
-   `/etc/nixos/hardware-configuration.nix` when already on NixOS. The install
+   `/etc/nixos/hardware-configuration.nix` when already on NixOS. When the
+   installer uses a second drive as `/home`, the mounted home filesystem is
+   recorded as `fileSystems."/home"` and the primary user directory is
+   normalized before the module is written. The install
    path also writes the discovered `facter.json` from `nixos-facter`; the
    `regenerate-hardware` script writes the discovered
    `system-hardware-quirks` module with the selected `nixos-hardware` profile.

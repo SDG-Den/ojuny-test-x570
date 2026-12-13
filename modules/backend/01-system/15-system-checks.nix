@@ -4,6 +4,9 @@
     { pkgs, ... }:
     let
       source = pkgs.lib.cleanSource ../../..;
+      localFixture =
+        self.nixosConfigurations.fixture
+          or (import ../../../tests/fixture-system.nix { inherit self inputs; });
 
       oskToggleTest = pkgs.writeShellScriptBin "test-ojuny-osk-toggle" (
         builtins.readFile ../../../scripts/ojuny-osk-toggle.sh
@@ -17,6 +20,16 @@
           }
           ''
             python3 ${source}/tests/check-hardware-profile.py --root ${source}
+            touch $out
+          '';
+
+      checks.btrfs-home =
+        pkgs.runCommand "check-btrfs-home"
+          {
+            nativeBuildInputs = [ pkgs.python3 ];
+          }
+          ''
+            python3 ${source}/tests/check-btrfs-home.py
             touch $out
           '';
 
@@ -70,7 +83,7 @@
       checks.zswap =
         let
           lib = pkgs.lib;
-          fixture = self.nixosConfigurations.fixture.extendModules {
+          fixture = localFixture.extendModules {
             modules = [
               {
                 ojuny.kernel = inputs.nixpkgs.lib.mkOverride 49 "Derived Minimal (Experimental)";
@@ -100,7 +113,7 @@
       checks.projects-cache =
         let
           lib = pkgs.lib;
-          fixture = self.nixosConfigurations.fixture.extendModules {
+          fixture = localFixture.extendModules {
             modules = [
               {
                 ojuny.patches = lib.mkForce true;
@@ -145,7 +158,7 @@
       checks.border-thickness =
         let
           lib = pkgs.lib;
-          fixture = self.nixosConfigurations.fixture.extendModules {
+          fixture = localFixture.extendModules {
             modules = [
               {
                 ojuny.style.borderThickness = 4;
@@ -255,7 +268,7 @@
           mkCase =
             reportName: settingName: setting:
             let
-              fixture = self.nixosConfigurations.fixture.extendModules {
+              fixture = localFixture.extendModules {
                 modules = [
                   {
                     ojuny.kernel = inputs.nixpkgs.lib.mkOverride 49 "Derived Minimal (Experimental)";

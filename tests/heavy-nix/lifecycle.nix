@@ -171,7 +171,7 @@
             start_all()
             machine.wait_for_unit("multi-user.target")
             for generation in range(1, 61):
-                machine.succeed(f"nix-env -p /nix/var/nix/profiles/system --set ${newer}")
+                machine.succeed("nix-env -p /nix/var/nix/profiles/system --set ${newer}")
             machine.succeed("nix-env -p /nix/var/nix/profiles/system --delete-generations +50")
             generations = machine.succeed("nix-env -p /nix/var/nix/profiles/system --list-generations | grep -cE '^[[:space:]]*[0-9]+'").strip()
             assert generations == "50", generations

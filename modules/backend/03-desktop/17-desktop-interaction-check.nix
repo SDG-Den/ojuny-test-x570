@@ -1,10 +1,12 @@
-{ self, ... }:
+{ self, inputs, ... }:
 {
   perSystem =
     { pkgs, lib, ... }:
     let
       source = pkgs.lib.cleanSource ../../..;
-      fixture = self.nixosConfigurations.fixture;
+      fixture =
+        self.nixosConfigurations.fixture
+          or (import ../../../tests/fixture-system.nix { inherit self inputs; });
       findRule =
         config: appId:
         builtins.head (
@@ -16,19 +18,20 @@
       payload = pkgs.writeText "desktop-interaction-eval.json" (
         builtins.toJSON {
           quakeRule = findRule fixture.config "org.ojuny.quake";
-          extraRule = findRule (
-            fixture.extendModules {
-              modules = [
-                {
-                  ojuny.scratchpads.extra = {
-                    appId = "org.example.Extra";
-                    command = "foot";
-                    chord = "SUPER+F9";
-                  };
-                }
-              ];
-            }
-          ).config "org.example.Extra";
+          extraRule =
+            findRule
+              (fixture.extendModules {
+                modules = [
+                  {
+                    ojuny.scratchpads.extra = {
+                      appId = "org.example.Extra";
+                      command = "foot";
+                      chord = "SUPER+F9";
+                    };
+                  }
+                ];
+              }).config
+              "org.example.Extra";
           middleClick = fixture.config.desktop.ojuny.mango.mousebind.default.maximize;
           middleClickPolicy = {
             inherit (fixture.config.ojuny.mango.middleClick) floating tiling;
@@ -41,13 +44,11 @@
           steamOffPackage =
             (fixture.extendModules {
               modules = [ { ojuny.steam.theme = lib.mkForce false; } ];
-            }).config.programs.steam.package.pname
-            or "";
+            }).config.programs.steam.package.pname or "";
           autoRotateExec =
             autoRotateFixture.config.systemd.user.services.ojuny-auto-rotate.serviceConfig.ExecStart;
           autoRotateSensor = autoRotateFixture.config.hardware.sensor.iio.enable;
-          autoRotateDisabled =
-            !(fixture.config.systemd.user.services ? ojuny-auto-rotate);
+          autoRotateDisabled = !(fixture.config.systemd.user.services ? ojuny-auto-rotate);
         }
       );
     in

@@ -81,7 +81,7 @@
 
         # @option widget = "switch"; label = "Num lock on start"; group = "Keyboard";
         ojuny.mango.flag.numlock_on = true;
-        
+
         # @option widget = "text"; label = "Layout"; group = " XKB Keyboard layout"; description = "xkb layout codes, comma separated, e.g. us,de."; applyCommand = "mmsg dispatch setoption,xkb_rules_layout,%%val%%";
         desktop.ojuny.mango.global.xkb_rules_layout = "us";
 
@@ -206,6 +206,9 @@
         # @option widget = "switch"; label = "Mouse emulation for touch"; group = "Touch"; description = "Turn touches on surfaces that do not accept touch, including XWayland clients, into pointer clicks. Off means those touches are ignored.";
         ojuny.mango.flag.touch_enable_mouse_emulation = true;
 
+        # @option widget = "switch"; label = "Touch mode"; group = "Touch"; description = "Use click interaction and the overlay layer for the shell island and launcher on touch devices.";
+        ojuny.mango.flag.touchMode = false;
+
         # Device rules, shared by keyboard and touch rows
         # @option widget = "table-list"; label = "Device rules"; group = "Devices"; advanced = true; firstValueEditable = true; columns = [ "name" "type" "kb_layout" "kb_variant" "kb_options" "kb_model" "monitor" "send_events_mode" "calibration" ]; columnTypes = [ "str" "str" "str" "str" "str" "str" "str" "str" "str" ]; description = "Per-device mango device_rule rows. Empty fields are omitted from the generated rule. type accepts keyboard, pointer, trackpad, touch, switch, tablet or pad. Every row needs a name or a type. Touch is on by default; add a row only to pin a panel or to calibrate one. Use type = touch for the built-in panel, or name to target one device. monitor is an output name from the Monitors page. calibration is six libinput numbers, touch rows only, matched by the device name rather than the vendor:product identifier; a wrong matrix can make the panel unusable, and clearing the cell restores the default.";
         ojuny.input.devices = [ ];
@@ -252,17 +255,17 @@
 
       config = {
 
-          # @option widget = "switch"; label = "Enable Fcitx5"; group = "Input method"; groupOrder = 10; order = 10; description = "Install and start Fcitx5. Off by default.";
-          ojuny.inputMethod.enable = false;
+        # @option widget = "switch"; label = "Enable Fcitx5"; group = "Input method"; groupOrder = 10; order = 10; description = "Install and start Fcitx5. Off by default.";
+        ojuny.inputMethod.enable = false;
 
-          # @option widget = "packages"; label = "Extra engines"; group = "Input method"; groupOrder = 10; order = 20; visibleWhen.path = "ojuny.inputMethod.enable"; visibleWhen.equals = true; description = "Additional Fcitx5 engine packages. The keyboard engine is always available.";
-          ojuny.inputMethod.engines = [ ];
+        # @option widget = "packages"; label = "Extra engines"; group = "Input method"; groupOrder = 10; order = 20; visibleWhen.path = "ojuny.inputMethod.enable"; visibleWhen.equals = true; description = "Additional Fcitx5 engine packages. The keyboard engine is always available.";
+        ojuny.inputMethod.engines = [ ];
 
-          # @option widget = "text"; label = "Default group"; group = "Input method"; groupOrder = 10; order = 30; visibleWhen.path = "ojuny.inputMethod.enable"; visibleWhen.equals = true; description = "Fcitx5 input method group name. A user profile takes precedence.";
-          ojuny.inputMethod.defaultGroup = "Default";
+        # @option widget = "text"; label = "Default group"; group = "Input method"; groupOrder = 10; order = 30; visibleWhen.path = "ojuny.inputMethod.enable"; visibleWhen.equals = true; description = "Fcitx5 input method group name. A user profile takes precedence.";
+        ojuny.inputMethod.defaultGroup = "Default";
 
-          # @option widget = "dropdown"; label = "CJK form"; group = "Input method"; groupOrder = 10; order = 40; choices = [ "none" "japanese" "korean" "simplified-chinese" "traditional-chinese" ]; visibleWhen.path = "ojuny.inputMethod.enable"; visibleWhen.equals = true; description = "Adds the matching engine and Noto CJK fonts.";
-          ojuny.inputMethod.cjkForms = "none";
+        # @option widget = "dropdown"; label = "CJK form"; group = "Input method"; groupOrder = 10; order = 40; choices = [ "none" "japanese" "korean" "simplified-chinese" "traditional-chinese" ]; visibleWhen.path = "ojuny.inputMethod.enable"; visibleWhen.equals = true; description = "Adds the matching engine and Noto CJK fonts.";
+        ojuny.inputMethod.cjkForms = "none";
 
       };
     };

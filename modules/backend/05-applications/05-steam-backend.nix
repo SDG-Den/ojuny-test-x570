@@ -90,7 +90,7 @@
 
       config = {
         programs.steam.package =
-          lib.mkIf config.ojuny.steam.theme (
+          lib.mkIf (config.programs.steam.enable && config.ojuny.steam.theme) (
             let
               stylixColor = name:
                 let value = config.lib.stylix.colors.${name};
@@ -145,24 +145,38 @@
             }
           );
 
-        programs.steam.extest.enable = config.ojuny.steam.extest;
+        programs.steam.extest.enable =
+          config.programs.steam.enable
+          && pkgs.stdenv.hostPlatform.isx86_64
+          && config.ojuny.steam.extest;
 
         # Derived, no @option: feeds Steam's compatibility tool list.
-        programs.steam.extraCompatPackages =
+        programs.steam.extraCompatPackages = lib.mkIf (
+          config.programs.steam.enable && pkgs.stdenv.hostPlatform.isx86_64
+        ) (
           lib.optionals config.ojuny.steam.protonGE [ pkgs.proton-ge-bin ]
-          ++ lib.optionals config.ojuny.steam.dxvkSarek [ pkgs.dwproton-bin ];
+          ++ lib.optionals config.ojuny.steam.dxvkSarek [ pkgs.dwproton-bin ]
+        );
 
         programs.gamescope.enable = lib.mkIf (
-          config.ojuny.steam.compat || config.ojuny.steam.gamescopeSession
+          config.programs.steam.enable
+          && pkgs.stdenv.hostPlatform.isx86_64
+          && (config.ojuny.steam.compat || config.ojuny.steam.gamescopeSession)
         ) true;
 
-        services.displayManager.sessionPackages = lib.optionals config.ojuny.steam.gamescopeSession [
-          gamescopeSessionFile
-        ];
+        services.displayManager.sessionPackages = lib.optionals (
+          config.programs.steam.enable
+          && pkgs.stdenv.hostPlatform.isx86_64
+          && config.ojuny.steam.gamescopeSession
+        ) [ gamescopeSessionFile ];
 
         hardware.xpadneo.enable = config.ojuny.hardware.xpadneo;
 
-        environment.systemPackages = lib.mkIf config.ojuny.steam.compat [
+        environment.systemPackages = lib.mkIf (
+          config.programs.steam.enable
+          && pkgs.stdenv.hostPlatform.isx86_64
+          && config.ojuny.steam.compat
+        ) [
           pkgs.wineWow64Packages.stable
           pkgs.winetricks
           pkgs.protontricks

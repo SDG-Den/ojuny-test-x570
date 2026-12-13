@@ -151,14 +151,26 @@
 
   outputs =
     inputs@{ ... }:
-    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [
-        ./tests/fixture.nix
-        (inputs.import-tree ./modules)
-        inputs.flake-parts.flakeModules.modules
-        inputs.home-manager.flakeModules.home-manager
-      ];
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } (
+      { self, ... }: {
+        imports = [
+          (inputs.import-tree ./modules)
+          inputs.flake-parts.flakeModules.modules
+          inputs.home-manager.flakeModules.home-manager
+        ];
 
-      systems = [ "x86_64-linux" ];
-    };
+        systems = [ "x86_64-linux" ];
+
+        perSystem =
+          { pkgs, ... }:
+          {
+            checks.no-fixture-host = pkgs.runCommand "check-no-fixture-host" { } (
+              if self.nixosConfigurations ? fixture then
+                throw "the main flake must not expose nixosConfigurations.fixture"
+              else
+                "touch $out"
+            );
+          };
+      }
+    );
 }

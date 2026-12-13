@@ -259,12 +259,32 @@ def run(command):
     return result.stdout
 
 
+def filesystem_device(hardware, mount_point):
+    match = re.search(
+        r'fileSystems\."{}"[^}}]*device\s*=\s*"([^"]+)"'.format(
+            re.escape(mount_point)
+        ),
+        hardware,
+        re.DOTALL,
+    )
+    return match.group(1) if match else None
+
+
 def fix_btrfs_subvolumes(hardware):
     if 'fsType = "btrfs"' not in hardware:
         return hardware
 
+    root_device = filesystem_device(hardware, "/")
+    home_device = filesystem_device(hardware, "/home")
     for mount_point, subvolume in {"/home": "home", "/nix": "nix"}.items():
-        pattern = r'(fileSystems\."{}"[^;]*"subvol=)[^"]*"'.format(
+        if (
+            mount_point == "/home"
+            and root_device
+            and home_device
+            and root_device != home_device
+        ):
+            continue
+        pattern = r'(fileSystems\."{}"[^}}]*"subvol=)[^"]*"'.format(
             re.escape(mount_point)
         )
         hardware = re.sub(

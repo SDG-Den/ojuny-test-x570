@@ -102,14 +102,22 @@
       };
     in
     {
-      options.ojuny.mango.flag = lib.mapAttrs (
-        name: default:
-        lib.mkOption {
-          type = lib.types.bool;
-          inherit default;
-          description = "mango global ${name}, stored as 0/1.";
-        }
-      ) flagDefaults;
+      options.ojuny.mango.flag =
+        lib.mapAttrs (
+          name: default:
+          lib.mkOption {
+            type = lib.types.bool;
+            inherit default;
+            description = "mango global ${name}, stored as 0/1.";
+          }
+        ) flagDefaults
+        // {
+          touchMode = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Use click interaction and the overlay layer for the shell island and launcher on touch devices.";
+          };
+        };
 
       options.ojuny.mango.enum = lib.mapAttrs (
         name: spec:
@@ -124,9 +132,16 @@
         desktop.ojuny.mango.rules.device_rule = map (
           device:
           lib.filterAttrs (_: value: value != "") {
-            inherit (device) name type kb_layout kb_variant kb_options kb_model monitor;
-            send_events_mode =
-              if device.send_events_mode == "" then "" else lib.toInt device.send_events_mode;
+            inherit (device)
+              name
+              type
+              kb_layout
+              kb_variant
+              kb_options
+              kb_model
+              monitor
+              ;
+            send_events_mode = if device.send_events_mode == "" then "" else lib.toInt device.send_events_mode;
           }
         ) config.ojuny.input.devices;
 
@@ -136,12 +151,11 @@
               device: device.type == "touch" && device.calibration != ""
             ) config.ojuny.input.devices;
 
-            ruleFor = device:
+            ruleFor =
+              device:
               let
                 match =
-                  if device.name == ""
-                  then ''ENV{ID_INPUT_TOUCHSCREEN}=="1"''
-                  else ''ATTRS{name}=="${device.name}"'';
+                  if device.name == "" then ''ENV{ID_INPUT_TOUCHSCREEN}=="1"'' else ''ATTRS{name}=="${device.name}"'';
               in
               ''ACTION!="remove", KERNEL=="event[0-9]*", SUBSYSTEM=="input", ${match}, ENV{LIBINPUT_CALIBRATION_MATRIX}="${device.calibration}"'';
 
@@ -174,7 +188,13 @@
           }
           {
             assertion = lib.all (
-              device: lib.elem device.send_events_mode [ "" "0" "1" "2" ]
+              device:
+              lib.elem device.send_events_mode [
+                ""
+                "0"
+                "1"
+                "2"
+              ]
             ) config.ojuny.input.devices;
             message = "ojuny.input.devices: send_events_mode must be empty, 0, 1 or 2.";
           }
@@ -194,9 +214,7 @@
           }
           {
             assertion =
-              lib.count (device: device.calibration != "" && device.name == "")
-                config.ojuny.input.devices
-              <= 1;
+              lib.count (device: device.calibration != "" && device.name == "") config.ojuny.input.devices <= 1;
             message = "ojuny.input.devices: only one unnamed touch row may set calibration; give additional rows a name.";
           }
           {

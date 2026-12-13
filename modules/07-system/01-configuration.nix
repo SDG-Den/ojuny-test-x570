@@ -123,7 +123,7 @@
         # @option widget = "text"; label = "Manual release tag"; group = "Binaries"; groupOrder = 60; order = 91; advanced = true; description = "Release tag for the offline manual when its package source is tag.";
         ojuny.manual.tag = "";
 
-        # @option widget = "text"; label = "Hostname"; group = "Identity"; applyCommand = "hostnamectl set-hostname %%val%%";
+        # @option widget = "text"; label = "Hostname"; group = "Identity";
         networking.hostName = "ojuny";
 
         # @option widget = "switch"; label = "Automatic time zone"; group = "Time and locale"; groupOrder = 20; order = 5; description = "Use automatic-timezoned and geoclue2 to set the time zone from location.";
