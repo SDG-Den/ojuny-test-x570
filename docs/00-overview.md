@@ -76,11 +76,11 @@ Binding for the rest of the spec.
 - `raven` (optional experimental Windows runtime; `ojuny-project/raven` on the
   `nix-flake` branch until the packaging is upstreamed)
 - `simple-nix-update-gui` (update GUI, state daemon, tray)
-- `stylix`
+- `stylix` (provides the base16 theme presets through its `tinted-schemes`
+  input)
 - `nixos-hardware` (x86_64 laptop and desktop profiles; one profile per
   machine, selected automatically from `facter.json` or manually on the
   Hardware report page)
-- `base16-schemes` (theme presets)
 
 The four `nix-*` tools are github:ojuny-project flakes and are already wired into
 dendrite, so the template reuses them. Raven is separate: it is installed only

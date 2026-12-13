@@ -4,7 +4,6 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
 
@@ -12,13 +11,19 @@
       presetNames = builtins.attrNames inputs.ojuny-desktop.wallpaperPresets;
       wallpaperValue = config.ojuny.style.wallpaperPreset;
       wallpaperIsPreset = builtins.isString wallpaperValue && builtins.elem wallpaperValue presetNames;
+      schemeName =
+        if config.ojuny.accessibility.highContrast then
+          config.ojuny.accessibility.highContrastPalette
+        else
+          config.ojuny.style.palette;
+      schemePath = "${inputs.stylix.inputs.tinted-schemes}/base16/${schemeName}.yaml";
     in
     {
       options.ojuny.style = {
         palette = lib.mkOption {
           type = lib.types.str;
           default = "everforest-dark-hard";
-          description = "base16 scheme name from pkgs.base16-schemes, without the .yaml suffix.";
+          description = "base16 scheme name from the tinted-theming schemes pinned by Stylix, without the .yaml suffix.";
         };
         wallpaperPreset = lib.mkOption {
           type = lib.types.oneOf [
@@ -42,12 +47,7 @@
 
       config = {
         # Derived from the palette name; no @option so a GUI edit cannot lose the store path.
-        stylix.base16Scheme = "${pkgs.base16-schemes}/share/themes/${
-          if config.ojuny.accessibility.highContrast then
-            config.ojuny.accessibility.highContrastPalette
-          else
-            config.ojuny.style.palette
-        }.yaml";
+        stylix.base16Scheme = schemePath;
 
         desktop.ojuny.wallpaper.image = if wallpaperIsPreset then null else wallpaperValue;
         desktop.ojuny.wallpaper.preset = lib.mkIf wallpaperIsPreset wallpaperValue;
