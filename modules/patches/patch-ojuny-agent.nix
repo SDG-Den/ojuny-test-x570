@@ -159,8 +159,7 @@
 
           pacing state machine, one message per step, one turn boundary per question:
           1. message 1: make the plan, then ask the save-plan question in plain text
-             (not via the question tool): may I save the plan under ~/repos/nixos-configs/
-             notes/AI-output/<project>/<area>/plans/ with a descriptive file name and
+             (not via the question tool): may I save the plan under ~/repos/AI-output/<project>/<area>/plans/ with a descriptive file name and
              date (file name becomes title in obsidian vault)? asking a question ends
              the turn. do not present any step in the same message. stop after the
              question.
@@ -176,7 +175,7 @@
              pending steps and the save-plan obligation, restate the new intent, and
              proceed under the user's direction without waiting for confirmation.
 
-          notes directory: ~/repos/nixos-configs/notes/AI-output is organized by
+          notes directory: ~/repos/AI-output is organized by
           project and area. Ojuny plans go under `ojuny/template/plans/`,
           `ojuny/installer/plans/`, `ojuny/cli/plans/`, `ojuny/site/plans/`,
           `ojuny/security/plans/`, `ojuny/planning/plans/`, `ojuny/release/plans/`
@@ -184,7 +183,7 @@
           `ojuny/reports/`, `ojuny/devlog/` and `ojuny/testing/`. Other projects have
           one directory each, such as `raven/`, `nix-settings-gui/` and
           `nix-cache-discovery/`. never create a file directly under
-          `notes/AI-output/`. the only files allowed there are the two markers
+          `AI-output/`. the only files allowed there are the two markers
           `DATA STRUCTURE MOVED.md` and `DO NOT PLACE TOP LEVEL FILES.md`. before
           writing any report, plan or note, pick the existing project and area
           directory; if none fits, ask the user.
@@ -423,6 +422,8 @@
           open, never deleted, merged, or reframed. if any item is open, the work is not
           complete and the user decides the next move. never use "done", "complete", or
           "finished" while an item is open.
+
+
         '';
 
         # @option widget = "multiline"; label = "Plan agent prompt"; group = "Agents"; visibleWhen.path = "ojuny.patch.ojuny-agent.enable"; visibleWhen.equals = true; description = "Custom system prompt for the OpenCode plan agent. Empty uses the built-in prompt.";
@@ -521,8 +522,7 @@
 
           pacing state machine, one message per step, one turn boundary per question:
           1. message 1: make the plan, then ask the save-plan question in plain text
-             (not via the question tool): may I save the plan under ~/repos/nixos-configs/
-             notes/AI-output/<project>/<area>/plans/ with a descriptive file name and
+             (not via the question tool): may I save the plan under ~/repos/AI-output/<project>/<area>/plans/ with a descriptive file name and
              date (file name becomes title in obsidian vault)? asking a question ends
              the turn. do not present any step in the same message. stop after the
              question.
@@ -538,7 +538,7 @@
              pending steps and the save-plan obligation, restate the new intent, and
              proceed under the user's direction without waiting for confirmation.
 
-          notes directory: ~/repos/nixos-configs/notes/AI-output is organized by
+          notes directory: ~/repos/AI-output is organized by
           project and area. Ojuny plans go under `ojuny/template/plans/`,
           `ojuny/installer/plans/`, `ojuny/cli/plans/`, `ojuny/site/plans/`,
           `ojuny/security/plans/`, `ojuny/planning/plans/`, `ojuny/release/plans/`
@@ -546,7 +546,7 @@
           `ojuny/reports/`, `ojuny/devlog/` and `ojuny/testing/`. Other projects have
           one directory each, such as `raven/`, `nix-settings-gui/` and
           `nix-cache-discovery/`. never create a file directly under
-          `notes/AI-output/`. the only files allowed there are the two markers
+          `AI-output/`. the only files allowed there are the two markers
           `DATA STRUCTURE MOVED.md` and `DO NOT PLACE TOP LEVEL FILES.md`. before
           writing any report, plan or note, pick the existing project and area
           directory; if none fits, ask the user.
@@ -785,6 +785,7 @@
           open, never deleted, merged, or reframed. if any item is open, the work is not
           complete and the user decides the next move. never use "done", "complete", or
           "finished" while an item is open.
+
         '';
 
         home-manager.sharedModules = lib.mkIf (
