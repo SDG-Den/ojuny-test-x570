@@ -11,7 +11,7 @@
       nixpkgs,
     }:
     let
-      systems = [ "x86_64-linux" ];
+      systems = [ "x86_64-linux" "aarch64-linux" ];
 
       mkTestFlake =
         system:
@@ -26,6 +26,7 @@
                 };
                 inputs = target.inputs // {
                   self = target;
+                  fixtureSystem = system;
                 };
               }
               {

@@ -9,6 +9,7 @@
     }:
     let
       cfg = config.ojuny.windows;
+      platform = import ../../../packages/platform-package.nix { inherit inputs pkgs; };
 
       ravenDiagnostics = ''
         echo "Raven revision: ${inputs.raven.rev or "unknown"}"
@@ -337,7 +338,7 @@
         programs.raven.enable = lib.mkIf (cfg.engine == "raven") true;
 
         programs.raven.package = lib.mkIf (cfg.engine == "raven" && (config.ojuny.raven.printers || config.ojuny.raven.vst3))
-          (inputs.raven.packages.${pkgs.stdenv.hostPlatform.system}.raven.override {
+          (platform.mkOverride inputs.raven "raven" {
             withPrinters = config.ojuny.raven.printers;
             withVst3 = config.ojuny.raven.vst3;
           });

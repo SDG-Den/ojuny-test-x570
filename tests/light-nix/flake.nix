@@ -67,19 +67,19 @@
           pkgs.runCommand "check-flake-1-8" { } "touch $out";
         # INVENTORY: flake.2.1
         inventory-flake-2-1 =
-          assert builtins.attrNames self.packages == [ "x86_64-linux" ];
+          assert builtins.attrNames self.packages == [ "aarch64-linux" "x86_64-linux" ];
           pkgs.runCommand "check-flake-2-1" { } "touch $out";
         # INVENTORY: flake.2.2
         inventory-flake-2-2 =
-          assert builtins.attrNames self.packages == [ "x86_64-linux" ];
+          assert builtins.attrNames self.packages == [ "aarch64-linux" "x86_64-linux" ];
           pkgs.runCommand "check-flake-2-2" { } "touch $out";
         # INVENTORY: flake.2.3
         inventory-flake-2-3 =
-          assert !(self.packages ? aarch64-linux);
+          assert self.packages ? x86_64-linux && self.packages ? aarch64-linux;
           pkgs.runCommand "check-flake-2-3" { } "touch $out";
         # INVENTORY: flake.2.4
         inventory-flake-2-4 =
-          assert builtins.attrNames self.packages == [ "x86_64-linux" ];
+          assert builtins.attrNames self.packages == [ "aarch64-linux" "x86_64-linux" ];
           pkgs.runCommand "check-flake-2-4" { } "touch $out";
         # INVENTORY: flake.3.1
         inventory-flake-3-1 =

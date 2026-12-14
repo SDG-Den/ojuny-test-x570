@@ -58,8 +58,9 @@
     }:
     let
       cfg = config.ojuny.multiboot;
+      platform = import ../../../packages/platform-package.nix { inherit inputs pkgs; };
 
-      refindPackage = inputs.refind-nix.packages.${pkgs.stdenv.hostPlatform.system}.refind;
+      refindPackage = platform.mk inputs.refind-nix "refind";
 
       bootMountPoint =
         if config.boot.loader.systemd-boot.xbootldrMountPoint != null then

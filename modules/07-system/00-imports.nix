@@ -85,6 +85,8 @@
 
     services.ojuny-welcome.enable = true;
 
+    nixpkgs.overlays = [ inputs.nixpkgs-fexwrapped.overlays.default ];
+
     home-manager.sharedModules = [
       self.modules.homeManager.stylix-colors
       self.modules.homeManager.users-user-editor

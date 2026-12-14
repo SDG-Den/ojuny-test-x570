@@ -4,6 +4,11 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    nixpkgs-fexwrapped = {
+      url = "github:ojuny-project/nixpkgs-fexwrapped";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
     lanzaboote = {
@@ -159,7 +164,7 @@
           inputs.home-manager.flakeModules.home-manager
         ];
 
-        systems = [ "x86_64-linux" ];
+        systems = [ "x86_64-linux" "aarch64-linux" ];
 
         perSystem =
           { pkgs, ... }:

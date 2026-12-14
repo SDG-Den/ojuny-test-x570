@@ -6,7 +6,10 @@
       source = pkgs.lib.cleanSource ../../..;
       localFixture =
         self.nixosConfigurations.fixture
-          or (import ../../../tests/fixture-system.nix { inherit self inputs; });
+          or (import ../../../tests/fixture-system.nix {
+            inherit self inputs;
+            system = pkgs.stdenv.hostPlatform.system;
+          });
 
       oskToggleTest = pkgs.writeShellScriptBin "test-ojuny-osk-toggle" (
         builtins.readFile ../../../scripts/ojuny-osk-toggle.sh

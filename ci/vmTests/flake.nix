@@ -7,7 +7,7 @@
   outputs =
     { self, target, nixpkgs }:
     let
-      systems = [ "x86_64-linux" ];
+      systems = [ "x86_64-linux" "aarch64-linux" ];
 
       mkFull =
         system:
@@ -21,7 +21,7 @@
                 fixture = testFlake.nixosConfigurations.fixture;
               };
             };
-            inputs = target.inputs // { self = target; };
+            inputs = target.inputs // { self = target; fixtureSystem = system; };
           } {
             systems = [ system ];
             imports = [

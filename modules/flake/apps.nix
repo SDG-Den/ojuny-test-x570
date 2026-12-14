@@ -8,6 +8,7 @@
       ...
     }:
     let
+      platform = import ../../packages/platform-package.nix { inherit inputs pkgs; };
       generateUser = pkgs.writeShellApplication {
         name = "generate-user";
         runtimeInputs = [
@@ -57,11 +58,11 @@
               pkgs.git
               pkgs.openssh
               pkgs.nix
-              inputs.deploy-rs.packages.${system}.default
+              (platform.mk inputs.deploy-rs "default")
             ];
             text = ''
               export OJUNY_TEMPLATE_SOURCE="${inputs.self}"
-              export OJUNY_DEPLOY_RS="${inputs.deploy-rs.packages.${system}.default}/bin/deploy"
+              export OJUNY_DEPLOY_RS="${platform.mk inputs.deploy-rs "default"}/bin/deploy"
               ${builtins.readFile ../../scripts/remote-setup.sh}
             '';
           }
@@ -100,13 +101,13 @@
               pkgs.gnused
               pkgs.nix
               pkgs.openssh
-              inputs.disko.packages.${system}.disko
-              inputs.nixos-anywhere.packages.${system}.default
+              (platform.mk inputs.disko "disko")
+              (platform.mk inputs.nixos-anywhere "default")
             ];
             text = ''
               export OJUNY_TEMPLATE_SOURCE="${inputs.self}"
-              export OJUNY_DISKO="${inputs.disko.packages.${system}.disko}/bin/disko"
-              export OJUNY_NIXOS_ANYWHERE="${inputs.nixos-anywhere.packages.${system}.default}/bin/nixos-anywhere"
+              export OJUNY_DISKO="${platform.mk inputs.disko "disko"}/bin/disko"
+              export OJUNY_NIXOS_ANYWHERE="${platform.mk inputs.nixos-anywhere "default"}/bin/nixos-anywhere"
               ${builtins.readFile ../../scripts/remote-install.sh}
             '';
           }
