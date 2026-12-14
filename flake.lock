@@ -1931,11 +1931,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797273575,
-        "narHash": "sha256-zZ6lOV4eHpaloC0HyaTNaDDr3tkWTWXfqLoS5z1SDGs=",
+        "lastModified": 1797283278,
+        "narHash": "sha256-yn4EfP/iqkjbtx4HPj9bwaY1FuCgF1XLpeDrwU3rNOU=",
         "owner": "ojuny-project",
         "repo": "nixpkgs-fexwrapped",
-        "rev": "a985259d645c34400834281607cec80e3518aa8b",
+        "rev": "3b0dbf5d87c4bcf68cf9f41408301f014f3fa7f1",
         "type": "github"
       },
       "original": {
