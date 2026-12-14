@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: factory-reset [--template URL] [--dry-run] [--help]
+Usage: factory-reset [--template URL] [--branch NAME] [--dry-run] [--help]
 
 Reset the template configuration while keeping the current user, their files,
 the hostname, the state versions and the hardware configuration.
@@ -15,12 +15,21 @@ EOF
 
 dry_run=0
 template=""
+branch=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
   --template)
     template="${2:-}"
     [ -n "$template" ] || {
       echo "factory-reset: --template needs a value" >&2
+      exit 2
+    }
+    shift
+    ;;
+  --branch)
+    branch="${2:-}"
+    [ -n "$branch" ] || {
+      echo "factory-reset: --branch needs a value" >&2
       exit 2
     }
     shift
@@ -39,6 +48,18 @@ while [ "$#" -gt 0 ]; do
 done
 
 repo_root="${OJUNY_ROOT:-$(git rev-parse --show-toplevel || pwd)}"
+
+if [ -z "$branch" ]; then
+  branch="$(git -C "$repo_root" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+  if [ "$branch" = "HEAD" ]; then
+    branch=""
+  fi
+fi
+if [ -n "$branch" ] && ! git check-ref-format --branch "$branch" >/dev/null 2>&1; then
+  echo "factory-reset: invalid branch: $branch" >&2
+  exit 2
+fi
+
 helper="$repo_root/scripts/flake_structure.py"
 host="$(python3 "$helper" --root "$repo_root" current-host)"
 host_file="$(python3 "$helper" --root "$repo_root" --non-interactive path --module host --host "$host" --fallback modules/00-host.nix)"
@@ -119,8 +140,12 @@ echo "factory-reset: backed up the kept files to $backup_dir"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-echo "==> cloning $template"
-git clone --depth 1 "$template" "$tmp/template"
+echo "==> cloning $template${branch:+ (branch $branch)}"
+if [ -n "$branch" ]; then
+  git clone --depth 1 --branch "$branch" "$template" "$tmp/template"
+else
+  git clone --depth 1 "$template" "$tmp/template"
+fi
 
 [ -f "$tmp/template/flake.nix" ] || {
   echo "factory-reset: the template has no flake.nix" >&2

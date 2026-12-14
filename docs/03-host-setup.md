@@ -52,16 +52,30 @@ the flake.
 
 1. Clear the screen and print instructions for forking the template.
 2. Ask for the git URL of the user's fork.
-3. Ask where to clone it, defaulting to `~/repos/nix-flake`.
-4. Clone the fork, then run `generate-hw`, `generate-user` and
-   `create-new-system` with `--force` against the clone. `generate-hw` writes
+3. List the branches in the fork with `git ls-remote --heads` and ask which
+   branch to use, defaulting to the repository default on an empty answer. Any
+   listed name or free text is accepted, and an empty answer keeps the default.
+   Pass `--branch <name>` or set `OJUNY_BRANCH` to skip the prompt. A non-empty
+   branch is checked with `git check-ref-format --branch`; an invalid name stops
+   the script with exit 2. An unreachable fork URL lists no branches and does not
+   fail.
+4. Ask where to clone it, defaulting to `~/repos/nix-flake`.
+5. Clone the fork at the chosen branch, then run `generate-hw`, `generate-user`
+   and `create-new-system` with `--force` against the clone. `generate-hw` writes
    the discovered `facter.json` when `nixos-facter` is available, or
    `modules/facter.json` when no report exists.
-5. Ask whether to rebuild and reboot, rebuild only, or do neither. On rebuild,
+6. Ask whether to rebuild and reboot, rebuild only, or do neither. On rebuild,
    run `nixos-rebuild boot --flake <clone>#<host> --sudo` (D16).
 
 ## 4. Safety
 
+- One fork holds one branch per device. Each device clones the branch named in
+  the setup prompt, and `factory-reset --branch <name>` resets from a named
+  branch of the same fork, so machines share a fork without sharing a branch. A
+  second fork is not required.
+- A branch name is accepted only if `git check-ref-format --branch` accepts it;
+  an invalid name is refused before anything is cloned. An unreachable fork URL
+  produces an empty branch list rather than an error.
 - Never overwrite an existing `hardware.nix` or `user.nix` without an explicit
   confirmation flag.
 - Refuse to embed a plaintext password; store only the hash.

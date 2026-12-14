@@ -32,14 +32,17 @@ Fork the repository on GitHub, then run the setup app from the upstream flake:
 $ nix run github:ojuny-project/ojuny-template#setup
 ```
 
-The script asks for the git URL of your fork and a clone location, defaulting
-to `~/repos/nix-flake`. It then runs `generate-hw`, `generate-user` and
-`create-new-system`, which find the `system-hardware`, `users` and host modules
-by name and fall back to `modules/00-hardware.nix`, `modules/00-user.nix` and
-`modules/00-host.nix`. It adds the
-files to git, writes `~/.config/nix-settings-gui/config.json`, and asks whether
-to rebuild and reboot, rebuild only, or do neither. A rebuild pre-builds the
-compiled targets with `nix build`, then runs `nixos-rebuild boot`.
+The script asks for the git URL of your fork, lists the branches it finds in
+that fork, and asks which branch to use; an empty answer keeps the repository
+default. It then asks for a clone location, defaulting to `~/repos/nix-flake`.
+Pass `--branch <name>` after the app name or set `OJUNY_BRANCH` to skip the
+branch prompt. The branch name is checked with `git check-ref-format --branch`.
+It then runs `generate-hw`, `generate-user` and `create-new-system`, which find
+the `system-hardware`, `users` and host modules by name and fall back to
+`modules/00-hardware.nix`, `modules/00-user.nix` and `modules/00-host.nix`. It
+adds the files to git, writes `~/.config/nix-settings-gui/config.json`, and asks
+whether to rebuild and reboot, rebuild only, or do neither. A rebuild pre-builds
+the compiled targets with `nix build`, then runs `nixos-rebuild boot`.
 
 When the generated files are written, the script prints
 `Your Ojuny configuration is ready in <path>`.
@@ -70,8 +73,10 @@ rolling repository.
 
 ## Limits
 
-- One flake describes one host. A second machine needs a second fork or a
-  duplicated system directory.
+- One flake describes one host. Use one fork with one branch per device: the
+  setup script clones the branch you name, and `factory-reset --branch` resets
+  from a named branch, so each machine can track its own branch of the same
+  fork. A second fork or a duplicated system directory is not required.
 - Partitioning is manual. The template does not use disko, and the generated
   `hardware.nix` describes an existing layout.
 - Secure Boot is an optional post-install step for UEFI with systemd-boot. It

@@ -8,7 +8,11 @@ branch="${OJUNY_BRANCH:-}"
 while [ "$#" -gt 0 ]; do
   case "$1" in
   --branch | -b)
-    branch="${2:-}"
+    if [ "$#" -lt 2 ] || [ -z "$2" ]; then
+      echo "setup: --branch needs a value" >&2
+      exit 2
+    fi
+    branch="$2"
     shift 2
     ;;
   *)
@@ -17,6 +21,10 @@ while [ "$#" -gt 0 ]; do
     ;;
   esac
 done
+
+list_branches() {
+  git ls-remote --heads -- "$1" 2>/dev/null | sed 's#.*refs/heads/##' | sort -u || true
+}
 
 printf '\033[2J\033[H'
 
@@ -42,6 +50,23 @@ read -rp "Git URL of your fork: " fork_url || true
 if [ -z "${fork_url:-}" ]; then
   echo "setup: no URL given, aborting" >&2
   exit 1
+fi
+
+if [ -z "$branch" ]; then
+  branches="$(list_branches "$fork_url")"
+  if [ -n "$branches" ]; then
+    echo "Branches in your fork:"
+    while IFS= read -r listed_branch; do
+      printf '  %s\n' "$listed_branch"
+    done <<<"$branches"
+  fi
+  read -rp "Branch of your fork [repository default]: " branch_answer || true
+  branch="${branch_answer:-}"
+fi
+
+if [ -n "$branch" ] && ! git check-ref-format --branch "$branch" >/dev/null 2>&1; then
+  echo "setup: invalid branch: $branch" >&2
+  exit 2
 fi
 
 read -rp "Location to clone into [$default_clone_dir]: " clone_answer || true
