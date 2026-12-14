@@ -8,6 +8,7 @@ username="user"
 fullname="Primary account"
 disk=""
 firmware="efi"
+system="x86_64-linux"
 state_version="26.11"
 password=""
 hashed_password=""
@@ -30,6 +31,7 @@ Options:
   --full-name NAME     Account description
   --disk DEVICE        Target disk, preferably /dev/disk/by-id/...
   --firmware efi|bios  Target firmware (default: efi)
+  --system SYSTEM      Target system: x86_64-linux or aarch64-linux (default: x86_64-linux)
   --state-version VER  NixOS state version (default: 26.11)
   --password PASS      Account password (prompted when omitted)
   --hashed-password H  Pre-hashed account password
@@ -67,6 +69,10 @@ while [ "$#" -gt 0 ]; do
       ;;
     --firmware)
       firmware="${2:-}"
+      shift 2
+      ;;
+    --system)
+      system="${2:-}"
       shift 2
       ;;
     --state-version)
@@ -116,6 +122,13 @@ case "$firmware" in
   efi | bios) ;;
   *)
     echo "prepare-remote-repository: --firmware must be efi or bios" >&2
+    exit 2
+    ;;
+esac
+case "$system" in
+  x86_64-linux | aarch64-linux) ;;
+  *)
+    echo "prepare-remote-repository: --system must be x86_64-linux or aarch64-linux" >&2
     exit 2
     ;;
 esac
@@ -263,7 +276,7 @@ cat >"$hardware_file" <<EOF
 
       ojuny.network.deploy-rs.enable = lib.mkDefault true;
 
-      nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
+      nixpkgs.hostPlatform = lib.mkDefault "$system";
     };
 
   flake.modules.nixos.system-bootloader =

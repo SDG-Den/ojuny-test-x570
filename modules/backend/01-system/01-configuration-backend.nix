@@ -24,6 +24,7 @@
         else
           "${primaryHome}/${config.ojuny.repoPath}";
       system = pkgs.stdenv.hostPlatform.system;
+      platform = import ../../../packages/platform-package.nix { inherit inputs pkgs; };
       toolMode =
         name:
         if config.ojuny.binaries.${name} == "auto" then
@@ -52,7 +53,7 @@
         if toolMode name == "source" then source else binaryPackage name repo package;
       manualPackage =
         if config.ojuny.manual.source == "source" then
-          inputs.ojuny-manual.packages.${system}.default
+          platform.mk inputs.ojuny-manual "default"
         else if config.ojuny.manual.source == "tag" then
           inputs.ojuny-manual.lib.mkBinary {
             inherit system;
@@ -341,15 +342,15 @@
             );
 
         programs.nix-cleaner.package =
-          pick "cleaner" inputs.nix-cleaner.packages.${system}.default "nix-cleaner"
+          pick "cleaner" (platform.mk inputs.nix-cleaner "default") "nix-cleaner"
             "nix-cleaner";
 
         services.nix-cache-discovery.package =
-          pick "cacheDiscovery" inputs.nix-cache-discovery.packages.${system}.default "nix-cache-discovery"
+          pick "cacheDiscovery" (platform.mk inputs.nix-cache-discovery "default") "nix-cache-discovery"
             "nix-cache-discovery";
 
         services.nix-builder-discovery.package =
-          pick "builderDiscovery" inputs.nix-builder-discovery.packages.${system}.default "nix-builder-discovery"
+          pick "builderDiscovery" (platform.mk inputs.nix-builder-discovery "default") "nix-builder-discovery"
             "nix-builder-discovery";
 
         services.nix-builder-discovery.controlUsers =
@@ -359,34 +360,34 @@
           if primaryUserName != "" then primaryUserName else "user";
 
         services.nix-regedit.package =
-          pick "regedit" inputs.nix-regedit.packages.${system}.default "nix-regedit"
+          pick "regedit" (platform.mk inputs.nix-regedit "default") "nix-regedit"
             "nix-regedit";
 
         services.nix-settings-gui.package =
-          pick "settingsGui" inputs.nix-settings-gui.packages.${system}.default "nix-settings-gui"
+          pick "settingsGui" (platform.mk inputs.nix-settings-gui "default") "nix-settings-gui"
             "nix-settings-gui";
 
         services.ojuny-welcome.package =
-          pick "welcome" inputs.ojuny-welcome.packages.${system}.default "ojuny-welcome"
+          pick "welcome" (platform.mk inputs.ojuny-welcome "default") "ojuny-welcome"
             "ojuny-welcome";
 
         services.nix-shell-gui.package =
-          pick "shellGui" inputs.nix-shell-gui.packages.${system}.default "nix-shell-gui"
+          pick "shellGui" (platform.mk inputs.nix-shell-gui "default") "nix-shell-gui"
             "nix-shell-gui";
 
         services.simple-nix-update-gui.package =
-          pick "simpleUpdateGui" inputs.simple-nix-update-gui.packages.${system}.default
+          pick "simpleUpdateGui" (platform.mk inputs.simple-nix-update-gui "default")
             "simple-nix-update-gui"
             "simple-nix-update-gui";
 
         services.simple-nix-update-gui.daemonPackage =
-          pick "simpleUpdateGui" inputs.simple-nix-update-gui.packages.${system}.daemon
+          pick "simpleUpdateGui" (platform.mk inputs.simple-nix-update-gui "daemon")
             "simple-nix-update-gui"
             "simple-nix-update-gui-daemon";
 
         environment.systemPackages = [
-          (pick "cli" inputs.ojuny-cli.packages.${system}.ojuny-cli "ojuny-cli" "ojuny-cli")
-          (pick "cli" inputs.ojuny-cli.packages.${system}.ojuny-patches-cli "ojuny-cli" "ojuny-patches")
+          (pick "cli" (platform.mk inputs.ojuny-cli "ojuny-cli") "ojuny-cli" "ojuny-cli")
+          (pick "cli" (platform.mk inputs.ojuny-cli "ojuny-patches-cli") "ojuny-cli" "ojuny-patches")
           manualPackage
         ];
 

@@ -3,12 +3,15 @@
 {
   flake.modules.nixos.system-deploy-rs =
     { config, lib, pkgs, ... }:
+    let
+      platform = import ../../../packages/platform-package.nix { inherit inputs pkgs; };
+    in
     {
       config = lib.mkIf config.ojuny.network.deploy-rs.enable {
         environment.systemPackages = [
-          inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko
-          inputs.deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
-          inputs.nixos-anywhere.packages.${pkgs.stdenv.hostPlatform.system}.default
+          (platform.mk inputs.disko "disko")
+          (platform.mk inputs.deploy-rs "default")
+          (platform.mk inputs.nixos-anywhere "default")
           pkgs.git
           pkgs.openssh
         ];

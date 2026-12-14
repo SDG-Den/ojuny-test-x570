@@ -2,8 +2,9 @@
 
 ojuny-template is a forkable NixOS flake for a single machine. It is built on
 the ojuny-desktop modules and organizes the configuration as settings pages, so
-the nix-settings-gui menu can edit each option. The flake defines one
-`x86_64-linux` system.
+the nix-settings-gui menu can edit each option. The flake supports
+`x86_64-linux` and `aarch64-linux`; aarch64 package routing uses
+nixpkgs-fexwrapped.
 
 ## Status
 
@@ -20,7 +21,7 @@ tagged, so pin the repository by commit.
 - `git` on `PATH`.
 - `python3` is supplied by the setup app wrapper and does not need to be on
   `PATH`.
-- `x86_64-linux`. Other systems are unsupported.
+- `x86_64-linux` or `aarch64-linux`.
 - Disk and memory use are not measured. The pre-build step builds fourteen
   targets one at a time to limit peak memory.
 

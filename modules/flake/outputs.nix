@@ -9,7 +9,7 @@
       sshUser = "root";
       profiles.system = {
         user = "root";
-        path = inputs.deploy-rs.lib.x86_64-linux.activate.nixos configuration;
+        path = inputs.deploy-rs.lib.${configuration.pkgs.stdenv.hostPlatform.system}.activate.nixos configuration;
       };
     }) (builtins.removeAttrs self.nixosConfigurations [ "fixture" ]);
   };

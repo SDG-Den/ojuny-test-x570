@@ -10,15 +10,9 @@ Every target flake exposes one job per system: `hydraJobs.<system>.full`.
 
 ## Systems
 
-`x86_64-linux` only. The product flake declares
-`systems = [ "x86_64-linux" ]`, both `nixosConfigurations` (the fixture and
-`ojuny`) are created with `system = "x86_64-linux"`, and the boot and kernel
-packages are x86_64 hardware-specific. An `aarch64-linux` target would have no
-packages or systems to aggregate, so the target is explicitly x86-only.
-
-`ci/vmTests` is x86_64-only for the same reason. aarch64 VM coverage waits
-until the aarch64 builder is online; do not add an `aarch64-linux` job before
-then.
+The product flake declares `systems = [ "x86_64-linux" "aarch64-linux" ]`.
+Each CI target exposes both systems, and the test fixture is evaluated for the
+target system. The aarch64 jobs use the available aarch64 builder.
 
 ## Run locally
 
@@ -59,7 +53,7 @@ nix eval --option allow-import-from-derivation true --option pure-eval true \
   "git+file://$PWD?dir=ci/vmTests#hydraJobs" --apply builtins.attrNames
 ```
 
-The result is `[ "x86_64-linux" ]` for every target.
+The result is `[ "aarch64-linux" "x86_64-linux" ]` for every target.
 
 ## Lock file
 

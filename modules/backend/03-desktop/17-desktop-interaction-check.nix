@@ -6,7 +6,10 @@
       source = pkgs.lib.cleanSource ../../..;
       fixture =
         self.nixosConfigurations.fixture
-          or (import ../../../tests/fixture-system.nix { inherit self inputs; });
+          or (import ../../../tests/fixture-system.nix {
+            inherit self inputs;
+            system = pkgs.stdenv.hostPlatform.system;
+          });
       findRule =
         config: appId:
         builtins.head (

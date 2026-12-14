@@ -1,7 +1,11 @@
 { inputs, ... }:
 {
-  perSystem = { pkgs, system, ... }: {
-    packages = {
+  perSystem = { pkgs, system, ... }:
+    let
+      platform = import ../../packages/platform-package.nix { inherit inputs pkgs; };
+    in
+    {
+      packages = {
       prepare-repo = pkgs.writeShellApplication {
         name = "prepare-repo";
         runtimeInputs = [ pkgs.python3 ];
@@ -57,22 +61,22 @@
         '';
       };
 
-      nix-settings-gui = inputs.nix-settings-gui.packages.${system}.default;
-      ojuny-welcome = inputs.ojuny-welcome.packages.${system}.default;
-      nix-regedit = inputs.nix-regedit.packages.${system}.default;
-      nix-shell-gui = inputs.nix-shell-gui.packages.${system}.default;
-      nix-cache-discovery = inputs.nix-cache-discovery.packages.${system}.default;
-      nix-builder-discovery = inputs.nix-builder-discovery.packages.${system}.default;
-      nix-cleaner = inputs.nix-cleaner.packages.${system}.default;
-      simple-nix-update-gui = inputs.simple-nix-update-gui.packages.${system}.default;
-      simple-nix-update-gui-daemon = inputs.simple-nix-update-gui.packages.${system}.daemon;
-      mango = inputs.ojuny-desktop.inputs.mangowm.packages.${system}.mango;
-      dux = inputs.ojuny-desktop.inputs.dux-shell.packages.${system}.default;
-      dms-greeter = inputs.dux-greeter.packages.${system}.dms-greeter;
-      raven = inputs.raven.packages.${system}.raven;
-      ojuny-cli = inputs.ojuny-cli.packages.${system}.ojuny-cli;
-      ojuny-patches-cli = inputs.ojuny-cli.packages.${system}.ojuny-patches-cli;
-      ojuny-manual = inputs.ojuny-manual.packages.${system}.default;
+      nix-settings-gui = platform.mk inputs.nix-settings-gui "default";
+      ojuny-welcome = platform.mk inputs.ojuny-welcome "default";
+      nix-regedit = platform.mk inputs.nix-regedit "default";
+      nix-shell-gui = platform.mk inputs.nix-shell-gui "default";
+      nix-cache-discovery = platform.mk inputs.nix-cache-discovery "default";
+      nix-builder-discovery = platform.mk inputs.nix-builder-discovery "default";
+      nix-cleaner = platform.mk inputs.nix-cleaner "default";
+      simple-nix-update-gui = platform.mk inputs.simple-nix-update-gui "default";
+      simple-nix-update-gui-daemon = platform.mk inputs.simple-nix-update-gui "daemon";
+      mango = platform.mk inputs.ojuny-desktop.inputs.mangowm "mango";
+      dux = platform.mk inputs.ojuny-desktop.inputs.dux-shell "default";
+      dms-greeter = platform.mk inputs.dux-greeter "dms-greeter";
+      raven = platform.mk inputs.raven "raven";
+      ojuny-cli = platform.mk inputs.ojuny-cli "ojuny-cli";
+      ojuny-patches-cli = platform.mk inputs.ojuny-cli "ojuny-patches-cli";
+      ojuny-manual = platform.mk inputs.ojuny-manual "default";
     };
   };
 }

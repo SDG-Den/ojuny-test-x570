@@ -269,7 +269,8 @@
       duxFiles = tools.duxFiles or { };
       calendar = tools.calendar or { };
       gop = tools.gop or { };
-      dgop = inputs.ojuny-desktop.inputs.dux-gop.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      platform = import ../../../packages/platform-package.nix { inherit inputs pkgs; };
+      dgop = platform.mk inputs.ojuny-desktop.inputs.dux-gop "default";
 
       calendarPolicy = {
         timeFormat = calendar.timeFormat or "auto";
