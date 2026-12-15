@@ -1621,11 +1621,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797098855,
-        "narHash": "sha256-t64+yoAt2tL0PZsP3F3lXLMSsi/9lC6UlibX2M/10AY=",
+        "lastModified": 1797342376,
+        "narHash": "sha256-pkhLZHmRE3fNqWfhiD3ACGcVIUkxHsNW5v6pvrUoybQ=",
         "owner": "ojuny-project",
         "repo": "nix-cleaner",
-        "rev": "ddd0f3ecf0e7fc313e2fd5aea1f60ed654ea635b",
+        "rev": "df15e4ccb522717c3d229e79d18b93ac4a53e851",
         "type": "github"
       },
       "original": {
