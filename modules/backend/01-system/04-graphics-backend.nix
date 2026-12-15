@@ -286,8 +286,10 @@
 
         hardware.graphics.enable32Bit = lib.mkIf (!managed) (lib.mkDefault config.ojuny.gpu32Bit);
 
-        hardware.cpu.intel.updateMicrocode = true;
-        hardware.cpu.amd.updateMicrocode = true;
+        hardware.cpu.intel.updateMicrocode =
+          if pkgs.stdenv.hostPlatform.isx86 then true else lib.mkForce false;
+        hardware.cpu.amd.updateMicrocode =
+          if pkgs.stdenv.hostPlatform.isx86 then true else lib.mkForce false;
 
         # Intel media packages are derived from the Intel legacy switch.
         hardware.graphics.extraPackages = lib.mkIf (!managed && intelSelected) (
