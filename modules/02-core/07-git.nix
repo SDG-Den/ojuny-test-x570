@@ -31,7 +31,7 @@
 
         # Identity
         # @option widget = "text"; label = "Name"; group = "Identity"; groupOrder = 20; order = 10; description = "Name written to new commits. Empty means git asks on first commit."; applyCommand = "if [ -n %%val%% ]; then git config --global user.name %%val%%; else git config --global --unset user.name; fi";
-        programs.git.config.user.name = "";
+        programs.git.config.user.name = "SDG-Den";
 
         # @option widget = "text"; label = "Email"; group = "Identity"; groupOrder = 20; order = 20; description = "Email written to new commits. Empty means git asks on first commit."; applyCommand = "if [ -n %%val%% ]; then git config --global user.email %%val%%; else git config --global --unset user.email; fi";
         programs.git.config.user.email = "";
@@ -70,7 +70,7 @@
         ojuny.git.askpass = "ssh-askpass";
 
         # @option widget = "dropdown"; label = "Credential helper"; group = "Credentials"; groupOrder = 50; order = 20; description = "Where stored credentials live. Pick store to keep them in a file."; choices = [ "cache" "cache --timeout=3600" "store" "libsecret" "!gh auth git-credential" ]; applyCommand = "git config --global credential.helper %%val%%";
-        ojuny.git.credentialHelper = "cache";
+        ojuny.git.credentialHelper = "!gh auth git-credential";
 
         # @option widget = "text"; label = "Credential file"; group = "Credentials"; groupOrder = 50; order = 30; description = "File the store helper keeps credentials in."; visibleWhen.path = "ojuny.git.credentialHelper"; visibleWhen.equals = "store"; applyCommand = "if [ -n %%val%% ]; then git config --global credential.helper \"store --file=%%val%%\"; else git config --global credential.helper store; fi";
         ojuny.git.credentialFile = "";
