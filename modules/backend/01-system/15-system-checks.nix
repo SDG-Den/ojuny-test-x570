@@ -131,6 +131,8 @@
         if projects == null then
           throw "the development patch does not install the projects picker"
         else
+          assert fixture.config.systemd.user.services ? ojuny-projects-cache;
+          assert fixture.config.systemd.user.timers ? ojuny-projects-cache;
           pkgs.runCommand "check-projects-cache"
             {
               nativeBuildInputs = with pkgs; [
@@ -151,9 +153,11 @@
               chmod +x $TMPDIR/bin/dms
               export PATH=$TMPDIR/bin:$PATH
               ${projects}/bin/projects --refresh
-              test -s "$XDG_CACHE_HOME/ojuny/projects"
+              test -s "$XDG_CACHE_HOME/ojuny/projects.new"
+              test ! -e "$XDG_CACHE_HOME/ojuny/projects"
               rm -rf "$OJUNY_REPO_PATH"
               ${projects}/bin/projects
+              test -s "$XDG_CACHE_HOME/ojuny/projects"
               grep -q 'repos/one' $TMPDIR/menu
               touch $out
             '';
