@@ -102,6 +102,13 @@ rolling repository.
 - Six patches are pre-included in `modules/patches`: development, docker,
   flatpak, nixshell, remote desktop and virtualization. More can be installed
   with `ojuny-patches`; impermanence is available from the registry.
+- Local Nix build concurrency defaults to a hardware-derived `max-jobs` and
+  `cores` value from `facter.json` CPU threads and physical memory, with
+  conservative fallbacks when the report is missing. The template also caps
+  `nix-daemon.service` with derived `MemoryHigh`, `MemoryMax`, `MemorySwapMax`
+  and `CPUQuota` limits so an oversized build is contained in the build cgroup
+  instead of exhausting the desktop session. Explicit Max build jobs and Cores
+  per job settings on the Nix settings page override the derived values.
 - The System page selects the kernel. LTS is the default and comes from
   nixpkgs; latest and Zen also come from nixpkgs. CachyOS latest and LTS use
   the `nix-cachyos-kernel` input and its binary cache. Facter uses the kernel

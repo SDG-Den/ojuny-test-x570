@@ -5,11 +5,10 @@
     let
       source = pkgs.lib.cleanSource ../../..;
       localFixture =
-        self.nixosConfigurations.fixture
-          or (import ../../../tests/fixture-system.nix {
-            inherit self inputs;
-            system = pkgs.stdenv.hostPlatform.system;
-          });
+        self.nixosConfigurations.fixture or (import ../../../tests/fixture-system.nix {
+          inherit self inputs;
+          system = pkgs.stdenv.hostPlatform.system;
+        });
 
       oskToggleTest = pkgs.writeShellScriptBin "test-ojuny-osk-toggle" (
         builtins.readFile ../../../scripts/ojuny-osk-toggle.sh
@@ -110,6 +109,101 @@
           ${lib.optionalString (!(lib.elem "zswap" cfg.ojuny.derivedKernel.activeComponents)) (
             throw "the derived kernel does not provide zswap"
           )}
+          touch $out
+        '';
+
+      checks.build-resources =
+        let
+          lib = pkgs.lib;
+          synthetic = self.lib.build-resources {
+            hardware = {
+              cpu = [
+                {
+                  siblings = 16;
+                  cores = 8;
+                }
+              ];
+              memory = [
+                {
+                  resources = [
+                    {
+                      type = "phys_mem";
+                      range = 34359738368;
+                    }
+                  ];
+                }
+              ];
+            };
+          };
+          fallback = self.lib.build-resources null;
+          malformed = self.lib.build-resources {
+            hardware = {
+              cpu = "invalid";
+              memory = [ { resources = "invalid"; } ];
+            };
+          };
+          expect = name: condition: lib.optionalString (!condition) (throw "check-build-resources: ${name}");
+        in
+        pkgs.runCommand "check-build-resources" { } ''
+          ${expect "16-thread/32GiB threads" (synthetic.logicalThreads == 16)}
+          ${expect "16-thread/32GiB memory" (synthetic.memoryMiB == 32768)}
+          ${expect "16-thread/32GiB usable threads" (synthetic.usableThreads == 12)}
+          ${expect "16-thread/32GiB build memory" (synthetic.buildMemoryMiB == 24576)}
+          ${expect "16-thread/32GiB max jobs" (synthetic.maxJobs == 6)}
+          ${expect "16-thread/32GiB cores" (synthetic.cores == 2)}
+          ${expect "16-thread/32GiB memory high" (synthetic.memoryHighMiB == 19660)}
+          ${expect "16-thread/32GiB memory max" (synthetic.memoryMaxMiB == 24576)}
+          ${expect "16-thread/32GiB CPU quota" (synthetic.cpuQuotaPercent == 1200)}
+          ${expect "fallback threads" (fallback.logicalThreads == 4)}
+          ${expect "fallback memory" (fallback.memoryMiB == 8192)}
+          ${expect "fallback max jobs" (fallback.maxJobs == 1)}
+          ${expect "fallback cores" (fallback.cores == 3)}
+          ${expect "fallback memory high" (fallback.memoryHighMiB == 3276)}
+          ${expect "malformed fallback" (malformed.logicalThreads == 4 && malformed.memoryMiB == 8192)}
+          touch $out
+        '';
+
+      checks.nix-build-resource-overrides =
+        let
+          lib = pkgs.lib;
+          defaultCfg = localFixture.config;
+          overrideFixture = localFixture.extendModules {
+            modules = [
+              {
+                ojuny.nix.maxJobs = lib.mkForce "2";
+                ojuny.nix.cores = lib.mkForce 2;
+              }
+            ];
+          };
+          cfg = overrideFixture.config;
+          expect =
+            name: condition:
+            lib.optionalString (!condition) (throw "check-nix-build-resource-overrides: ${name}");
+        in
+        pkgs.runCommand "check-nix-build-resource-overrides" { } ''
+          ${expect "default max jobs" (defaultCfg.nix.settings.max-jobs == 1)}
+          ${expect "default cores" (defaultCfg.nix.settings.cores == 3)}
+          ${expect "default memory high" (
+            defaultCfg.systemd.services.nix-daemon.serviceConfig.MemoryHigh == "3276M"
+          )}
+          ${expect "default memory max" (
+            defaultCfg.systemd.services.nix-daemon.serviceConfig.MemoryMax == "4096M"
+          )}
+          ${expect "default memory swap max" (
+            defaultCfg.systemd.services.nix-daemon.serviceConfig.MemorySwapMax == "0"
+          )}
+          ${expect "default CPU quota" (
+            defaultCfg.systemd.services.nix-daemon.serviceConfig.CPUQuota == "300%"
+          )}
+          ${expect "default OOMPolicy" (
+            defaultCfg.systemd.services.nix-daemon.serviceConfig.OOMPolicy == "continue"
+          )}
+          ${expect "default OOMScoreAdjust" (
+            defaultCfg.systemd.services.nix-daemon.serviceConfig.OOMScoreAdjust == 500
+          )}
+          ${expect "override max jobs" (cfg.nix.settings.max-jobs == 2)}
+          ${expect "override cores" (cfg.nix.settings.cores == 2)}
+          ${expect "override memory max" (cfg.systemd.services.nix-daemon.serviceConfig.MemoryMax == "4096M")}
           touch $out
         '';
 

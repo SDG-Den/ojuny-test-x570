@@ -124,7 +124,12 @@ current working set for review.
   connected subnet (auto) when enabled; the fixed ranges field is hidden while
   auto is on and the scan interval defaults to 10 minutes. Enabling "Use only
   the LAN cache" hides the substituter list because the local daemon replaces
-  it and fetches upstream paths itself.
+  it and fetches upstream paths itself. Max build jobs and cores per job default
+  to values derived from `facter.json` CPU threads and physical memory, leaving
+  CPU and memory headroom for the desktop and Nix client evaluation; explicit
+  page values override the derived values. `nix-daemon.service` receives the
+  derived `MemoryHigh`, `MemoryMax`, `MemorySwapMax` and `CPUQuota` limits so a
+  build that exceeds its budget is contained in the build cgroup.
 - `12-audio.nix` `[menu]`. PipeWire audio server, clock and JACK compatibility.
   The backend installs the freedesktop sound theme and sets the system default
   `org.gnome.desktop.sound theme-name` to `freedesktop`, so the Sounds page
