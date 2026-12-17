@@ -12,6 +12,7 @@
   flake.modules.nixos.system-nixsettings = { config, pkgs, ... }: {
 
     imports = [
+      self.modules.nixos.system-nixsettings-resources
       inputs.nix-shell-gui.nixosModules.default
       inputs.nix-regedit.nixosModules.default
       inputs.nix-cache-discovery.nixosModules.default
@@ -81,7 +82,6 @@
 
     services.nix-connect.registration = {
       repository = "path:${config.environment.variables.OJUNY_REPO_PATH}";
-      branch = "main";
       host = config.networking.hostName;
     };
 
@@ -120,11 +120,11 @@
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
     ];
 
-    # @option widget = "dropdown"; label = "Max build jobs"; group = "Build"; groupOrder = 50; choices = [ "auto" "1" "2" "4" "8" "16" "32" ]; description = "Number of parallel build processes, or auto to use every CPU core."; order = 100;
-    nix.settings.max-jobs = "auto";
+    # @option widget = "dropdown"; label = "Max build jobs"; group = "Build"; groupOrder = 50; choices = [ "auto" "1" "2" "4" "8" "16" "32" ]; description = "Number of parallel build jobs; auto derives a CPU- and memory-bounded value from hardware. Explicit choices override the derived value."; order = 100;
+    ojuny.nix.maxJobs = "auto";
 
-    # @option widget = "spin"; label = "Cores per job"; group = "Build"; groupOrder = 50; description = "Cores each build uses; 0 means all of them."; min = 0; max = 128; order = 200;
-    nix.settings.cores = 0;
+    # @option widget = "spin"; label = "Cores per job"; group = "Build"; groupOrder = 50; description = "Cores each build uses; 0 derives the value from usable hardware threads. Explicit values override the derived value."; min = 0; max = 128; order = 200;
+    ojuny.nix.cores = 0;
 
     # @option widget = "switch"; label = "Sandbox builds"; group = "Build"; groupOrder = 50; description = "Run builds in isolated namespaces."; order = 300;
     nix.settings.sandbox = true;

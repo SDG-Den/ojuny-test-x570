@@ -21,19 +21,48 @@
         libxshmfence
       ];
 
-      stylixPackages = lib.optionals config.stylix.enable (
-        config.stylix.fonts.packages
-        ++ lib.optional (config.stylix.icons.package != null) config.stylix.icons.package
-        ++ lib.optional (config.stylix.cursor != null) config.stylix.cursor.package
-        ++ [ pkgs.adw-gtk3 ]
+      appimageFonts = lib.unique (
+        config.fonts.packages
+        ++ lib.optionals config.stylix.enable config.stylix.fonts.packages
       );
 
-      runtimePackages = lib.unique (
-        commonPackages ++ config.fonts.packages ++ stylixPackages ++ cfg.extraPackages
+      appimageIcons = lib.optionals config.stylix.enable (
+        lib.optional (config.stylix.icons.package != null) config.stylix.icons.package
+        ++ lib.optional (config.stylix.cursor != null) config.stylix.cursor.package
       );
+
+      appimageThemes = lib.optionals config.stylix.enable [ pkgs.adw-gtk3 ];
+
+      linkShareSubdir = subdir: packages: lib.concatMapStrings (package: ''
+        if [ -d ${lib.escapeShellArg "${toString package}/share/${subdir}"} ]; then
+          for entry in ${lib.escapeShellArg "${toString package}/share/${subdir}"}/*; do
+            [ -e "$entry" ] || continue
+            destination="$out/usr/share/${subdir}/$(basename "$entry")"
+            [ -e "$destination" ] || ln -s "$entry" "$destination"
+          done
+        fi
+      '') packages;
+
+      linkFontPackages = packages: lib.concatMapStrings (package: ''
+        if [ -d ${lib.escapeShellArg "${toString package}/share/fonts"} ]; then
+          ln -sfn ${lib.escapeShellArg "${toString package}/share/fonts"} "$out/usr/share/fonts/$(basename ${lib.escapeShellArg (toString package)})"
+        fi
+      '') packages;
+
+      appimageShareLinks = ''
+        mkdir -p "$out/usr/share/icons" "$out/usr/share/fonts" "$out/usr/share/themes"
+        ${linkShareSubdir "icons" appimageIcons}
+        ${linkFontPackages appimageFonts}
+        ${linkShareSubdir "themes" appimageThemes}
+      '';
+
+      runtimePackages = lib.unique (commonPackages ++ cfg.extraPackages);
 
       appimageRun = pkgs.appimage-run.override {
         extraPkgs = _: runtimePackages;
+        buildFHSEnv = args: pkgs.buildFHSEnv (args // {
+          extraBuildCommands = (args.extraBuildCommands or "") + appimageShareLinks;
+        });
       };
 
       cursorTheme =

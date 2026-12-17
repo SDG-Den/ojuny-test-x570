@@ -136,6 +136,7 @@ differs from the generator output.
 - `modules/backend/02-core/08-terminal-backend.nix`
 - `modules/backend/02-core/12-audio-backend.nix`
 - `modules/backend/02-core/13-browser-check.nix`
+- `modules/backend/02-core/14-nixsettings-resources.nix`
 - `modules/backend/02-core/terminal/config.zsh`
 - `modules/backend/02-core/terminal/functions.zsh`
 - `modules/backend/02-core/terminal/nixupdate.sh`

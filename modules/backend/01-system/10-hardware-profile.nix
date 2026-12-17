@@ -2,6 +2,66 @@
 let
   lib = inputs.nixpkgs.lib;
 
+  asList = value: if builtins.isList value then value else [ ];
+
+  parseReport =
+    report:
+    let
+      root = if builtins.isAttrs report then report else { };
+      hardware = if builtins.isAttrs (root.hardware or null) then root.hardware else { };
+      cpus = asList (hardware.cpu or [ ]);
+      memories = asList (hardware.memory or [ ]);
+      threadsList = lib.filter (n: builtins.isInt n && n > 0) (
+        map (cpu: if builtins.isAttrs cpu then cpu.siblings or cpu.cores or 0 else 0) cpus
+      );
+      threads =
+        if threadsList == [ ] then null else lib.foldl' (a: b: a + b) 0 threadsList;
+      memoryRanges = lib.concatMap (
+        memory:
+        if builtins.isAttrs memory then
+          map (resource: resource.range or 0) (
+            lib.filter (
+              resource: builtins.isAttrs resource && (resource.type or "") == "phys_mem"
+            ) (asList (memory.resources or [ ]))
+          )
+        else
+          [ ]
+      ) memories;
+      memoryBytes = lib.foldl' (
+        a: b: a + (if builtins.isInt b && b > 0 then b else 0)
+      ) 0 memoryRanges;
+      memoryMiB =
+        if memoryBytes > 0 then lib.max 1 (memoryBytes / (1024 * 1024)) else 8192;
+    in
+    {
+      logicalThreads = if threads != null then threads else 4;
+      inherit memoryMiB;
+    };
+
+  resourcesFor =
+    report:
+    let
+      facts = parseReport report;
+      cpuReserve = lib.max 1 (facts.logicalThreads / 4);
+      usableThreads = lib.max 1 (facts.logicalThreads - cpuReserve);
+      memoryReserve = lib.min (facts.memoryMiB / 2) (
+        lib.max 8192 (facts.memoryMiB / 4)
+      );
+      buildMemoryMiB = lib.max 1024 (facts.memoryMiB - memoryReserve);
+      maxJobs = lib.min 8 (
+        lib.min usableThreads (lib.max 1 (buildMemoryMiB / 4096))
+      );
+      cores = lib.max 1 (usableThreads / maxJobs);
+      memoryHighMiB = buildMemoryMiB * 80 / 100;
+    in
+    {
+      inherit (facts) logicalThreads memoryMiB;
+      inherit usableThreads buildMemoryMiB maxJobs cores memoryHighMiB;
+      memoryMaxMiB = buildMemoryMiB;
+      memorySwapMax = 0;
+      cpuQuotaPercent = usableThreads * 100;
+    };
+
   # Mirrored in scripts/regenerate-hardware.py.
   # tests/check-hardware-profile.py fails when the two tables differ.
   # Slugs checked against nixos-hardware 1b418b8f203e49a92f250f8babdd19af1b6f7a7f.
@@ -471,6 +531,7 @@ in
   flake.lib.hardware-gpu-profiles = gpuProfiles;
   flake.lib.hardware-gpu-profile-base = gpuProfileBase;
   flake.lib.hardware-gpu-detection = detection.gpu;
+  flake.lib.build-resources = resourcesFor;
 
   flake.modules.nixos.system-hardware-profile =
     { lib, ... }:
