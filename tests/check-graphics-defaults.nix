@@ -34,6 +34,14 @@ let
           type = lib.types.bool;
           default = false;
         };
+        nvidiaBranch = lib.mkOption {
+          type = lib.types.enum [
+            "production"
+            "legacy_390"
+            "legacy_470"
+          ];
+          default = "production";
+        };
         busIds = lib.mkOption {
           type = lib.types.attrs;
           default = {
@@ -153,6 +161,9 @@ let
     "GSK_RENDERER"
     "WEBKIT_DISABLE_COMPOSITING_MODE"
     "VK_DRIVER_FILES"
+    "WLR_RENDERER"
+    "QSG_RHI_BACKEND"
+    "QS_RENDER_THREAD"
   ];
   hasSoftwareEnv = config: builtins.all (name: envVar config name != null) softwareVars;
   hasSoftGL = config:
@@ -160,7 +171,9 @@ let
       vk = envVar config "VK_DRIVER_FILES";
     in
     envVar config "LIBGL_ALWAYS_SOFTWARE" == "1"
-    && envVar config "QSG_RENDER_LOOP" == "basic"
+    && envVar config "QSG_RHI_BACKEND" == "opengl"
+    && envVar config "QS_RENDER_THREAD" == "0"
+    && envVar config "WLR_RENDERER" == "pixman"
     && vk != null
     && lib.hasSuffix "/lvp_icd.x86_64.json" vk;
 
@@ -213,7 +226,7 @@ let
       ok = !pageProfile.hardware.graphics.enable && !pageProfile.hardware.enableRedistributableFirmware;
     }
     {
-      name = "software fallback must force Mesa, GTK, WebKit and Vulkan software rendering";
+      name = "software fallback must force Pixman, Dux Qt OpenGL software rendering, Mesa, GTK, WebKit and Vulkan software paths";
       ok = hasSoftwareEnv softwareNone && hasSoftGL softwareNone;
     }
     {
@@ -240,7 +253,9 @@ let
       name = "non-legacy Intel must keep the threaded hardware path";
       ok =
         envVar hardwareIntel "LIBGL_ALWAYS_SOFTWARE" == null
-        && envVar hardwareIntel "QSG_RENDER_LOOP" == "threaded";
+        && envVar hardwareIntel "WLR_RENDERER" == null
+        && envVar hardwareIntel "QSG_RHI_BACKEND" == null
+        && envVar hardwareIntel "QS_RENDER_THREAD" == "1";
     }
   ];
 

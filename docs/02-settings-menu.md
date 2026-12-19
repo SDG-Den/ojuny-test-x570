@@ -95,7 +95,9 @@ current working set for review.
 - `05-typography.nix` `[menu]`. Fonts, shell text rendering, icon themes and
   cursors. The default monospace family is `CaskaydiaCove Nerd Font Mono`, the
   registered monospace family in the Caskaydia Cove package; the sans and serif
-  defaults stay on `CaskaydiaCove Nerd Font`.
+  defaults stay on `CaskaydiaCove Nerd Font`. The global icon theme is Dux
+  Icons, built with Stylix's primary and background colors; its tile and glyph
+  color controls are visible only when `stylix.icons.dark = "dux-icons"`.
 - `05-compositor.nix` `[menu]` "Compositor looks". Gaps, borders, corner
   radius, mango blur, shadows, decoration, animations and app theming.
 - `05-shell.nix` `[menu]` "Shell looks". Interface shape and density, surface
@@ -200,7 +202,7 @@ current working set for review.
   default dashboard is the exported sysmon group layout: a single sysmon card
   with CPU, memory, disk, net and GPU metrics, and the weather widget set. The sysmon metrics are edited through the card
   settings, not through `@option` comments on the nested list.
-- `05-controlcenter.nix` `[menu]`. Control center widgets and layout.
+- `05-controlcenter.nix` `[menu]`. Control center widgets and multi-page layout. `page` selects the page and `controlCenterRows`/`controlCenterEditLayout` set the visible rows and edit-panel placement.
 - `06-menu.nix` `[menu]`. Nix managed application menu. The menu tree is a
   literal attribute set that the `menu` widget reads and writes as a whole.
   Settings has an Accessibility page with an Auto-popup toggle for wvkbd. The
@@ -231,8 +233,9 @@ current working set for review.
   Nautilus. `dfiles` is authoritative for `inode/directory`, the trash scheme
   and the remote schemes while it is selected. yazi remains the terminal TUI on
   the Terminal page and is not a directory handler.
-- `07-screenshot.nix` `[menu]`. satty, OCR, the capture wrappers and the
-  screenshot keybinds. The binds live in the always-active common mode.
+- `07-screenshot.nix` `[menu]`. DMS screenshot capture and annotation, OCR, the
+  capture menu and the screenshot keybinds. The binds live in the always-active
+  common mode.
 - `02-multimedia.nix` `[menu]`. Viewers (media player, image viewer) and tools
   (OBS, Audacity, GIMP, satty).
 - `03-office.nix` `[menu]`. Office suite, document tools, ArtCraft apps and
@@ -288,14 +291,20 @@ current working set for review.
 
 ### 06-utility
 
-- `00-dux-tools.nix` `[menu]`. dsearch, Dux Files, Dux Calendar and dgop.
-  Nix owns only policy keys for Dux Files and Dux Calendar. At activation it
-  merges those keys into each app's existing `ui-settings.json` and leaves every
-  other key, and every account outside the file, untouched. Dux Calendar owns
-  its initial view, so the page has no view control. Dux Calendar has no
-  dashboard view yet, so a dashboard tab remains open work.
-- `01-webapps.nix` `[menu]`. Chromium based web applications.
-- `02-plugins.nix` `[menu]`. Dux Modular Shell plugins that ship with this desktop.
+- `00-dsearch.nix` `[menu]`. dsearch file search indexer.
+- `01-dux-files.nix` `[menu]`. Dux Files policy keys. At activation it merges
+  those keys into `~/.config/dfiles/ui-settings.json` and leaves every other
+  key and account untouched.
+- `02-dux-calendar.nix` `[menu]`. Dux Calendar policy keys. At activation it
+  merges them into `~/.config/dankcal/ui-settings.json` and leaves every other
+  key and account untouched. Dux Calendar owns its initial view, so the page has
+  no view control. Dux Calendar has no dashboard view yet, so a dashboard tab
+  remains open work.
+- `03-dgop.nix` `[menu]`. dgop system resource HTTP API.
+- `04-dux-edit.nix` `[menu]`. Dux Edit text and document editor; enabled by
+  default and set as the default graphical text editor.
+- `05-webapps.nix` `[menu]`. Chromium based web applications.
+- `06-plugins.nix` `[menu]`. Dux Modular Shell plugins that ship with this desktop.
 
 ### 07-system
 

@@ -169,24 +169,24 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/00-dux-tools.nix'
+              test -f 'modules/06-utility/01-dux-files.nix'
               found=0
-              if grep -RFq -- 'comfortable' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'comfortable' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'comfortable' 'modules'; then found=1; fi
               if grep -RFq -- 'comfortable' 'tests'; then found=1; fi
               if grep -RFq -- 'comfortable' 'scripts'; then found=1; fi
               if grep -RFq -- 'comfortable' 'docs'; then found=1; fi
-              if grep -RFq -- 'tools' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'tools' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'tools' 'modules'; then found=1; fi
               if grep -RFq -- 'tools' 'tests'; then found=1; fi
               if grep -RFq -- 'tools' 'scripts'; then found=1; fi
               if grep -RFq -- 'tools' 'docs'; then found=1; fi
-              if grep -RFq -- 'duxFiles' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'duxFiles' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'modules'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'tests'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'scripts'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'docs'; then found=1; fi
-              if grep -RFq -- 'density' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'density' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'density' 'modules'; then found=1; fi
               if grep -RFq -- 'density' 'tests'; then found=1; fi
               if grep -RFq -- 'density' 'scripts'; then found=1; fi
@@ -213,19 +213,19 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/00-dux-tools.nix'
+              test -f 'modules/06-utility/01-dux-files.nix'
               found=0
-              if grep -RFq -- 'tools' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'tools' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'tools' 'modules'; then found=1; fi
               if grep -RFq -- 'tools' 'tests'; then found=1; fi
               if grep -RFq -- 'tools' 'scripts'; then found=1; fi
               if grep -RFq -- 'tools' 'docs'; then found=1; fi
-              if grep -RFq -- 'duxFiles' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'duxFiles' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'modules'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'tests'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'scripts'; then found=1; fi
               if grep -RFq -- 'duxFiles' 'docs'; then found=1; fi
-              if grep -RFq -- 'opener' 'modules/06-utility/00-dux-tools.nix'; then found=1; fi
+              if grep -RFq -- 'opener' 'modules/06-utility/01-dux-files.nix'; then found=1; fi
               if grep -RFq -- 'opener' 'modules'; then found=1; fi
               if grep -RFq -- 'opener' 'tests'; then found=1; fi
               if grep -RFq -- 'opener' 'scripts'; then found=1; fi
@@ -406,24 +406,24 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/01-webapps.nix'
+              test -f 'modules/06-utility/05-webapps.nix'
               found=0
-              if grep -RFq -- 'null' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'null' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'null' 'modules'; then found=1; fi
               if grep -RFq -- 'null' 'tests'; then found=1; fi
               if grep -RFq -- 'null' 'scripts'; then found=1; fi
               if grep -RFq -- 'null' 'docs'; then found=1; fi
-              if grep -RFq -- 'webapps' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'webapps' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'webapps' 'modules'; then found=1; fi
               if grep -RFq -- 'webapps' 'tests'; then found=1; fi
               if grep -RFq -- 'webapps' 'scripts'; then found=1; fi
               if grep -RFq -- 'webapps' 'docs'; then found=1; fi
-              if grep -RFq -- 'youtube' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'youtube' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'youtube' 'modules'; then found=1; fi
               if grep -RFq -- 'youtube' 'tests'; then found=1; fi
               if grep -RFq -- 'youtube' 'scripts'; then found=1; fi
               if grep -RFq -- 'youtube' 'docs'; then found=1; fi
-              if grep -RFq -- 'icon' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'icon' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'icon' 'modules'; then found=1; fi
               if grep -RFq -- 'icon' 'tests'; then found=1; fi
               if grep -RFq -- 'icon' 'scripts'; then found=1; fi
@@ -450,24 +450,24 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/01-webapps.nix'
+              test -f 'modules/06-utility/05-webapps.nix'
               found=0
-              if grep -RFq -- 'null' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'null' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'null' 'modules'; then found=1; fi
               if grep -RFq -- 'null' 'tests'; then found=1; fi
               if grep -RFq -- 'null' 'scripts'; then found=1; fi
               if grep -RFq -- 'null' 'docs'; then found=1; fi
-              if grep -RFq -- 'webapps' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'webapps' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'webapps' 'modules'; then found=1; fi
               if grep -RFq -- 'webapps' 'tests'; then found=1; fi
               if grep -RFq -- 'webapps' 'scripts'; then found=1; fi
               if grep -RFq -- 'webapps' 'docs'; then found=1; fi
-              if grep -RFq -- 'youtube' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'youtube' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'youtube' 'modules'; then found=1; fi
               if grep -RFq -- 'youtube' 'tests'; then found=1; fi
               if grep -RFq -- 'youtube' 'scripts'; then found=1; fi
               if grep -RFq -- 'youtube' 'docs'; then found=1; fi
-              if grep -RFq -- 'icon' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'icon' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'icon' 'modules'; then found=1; fi
               if grep -RFq -- 'icon' 'tests'; then found=1; fi
               if grep -RFq -- 'icon' 'scripts'; then found=1; fi
@@ -483,24 +483,24 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/01-webapps.nix'
+              test -f 'modules/06-utility/05-webapps.nix'
               found=0
-              if grep -RFq -- 'null' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'null' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'null' 'modules'; then found=1; fi
               if grep -RFq -- 'null' 'tests'; then found=1; fi
               if grep -RFq -- 'null' 'scripts'; then found=1; fi
               if grep -RFq -- 'null' 'docs'; then found=1; fi
-              if grep -RFq -- 'webapps' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'webapps' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'webapps' 'modules'; then found=1; fi
               if grep -RFq -- 'webapps' 'tests'; then found=1; fi
               if grep -RFq -- 'webapps' 'scripts'; then found=1; fi
               if grep -RFq -- 'webapps' 'docs'; then found=1; fi
-              if grep -RFq -- 'youtube' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'youtube' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'youtube' 'modules'; then found=1; fi
               if grep -RFq -- 'youtube' 'tests'; then found=1; fi
               if grep -RFq -- 'youtube' 'scripts'; then found=1; fi
               if grep -RFq -- 'youtube' 'docs'; then found=1; fi
-              if grep -RFq -- 'icon' 'modules/06-utility/01-webapps.nix'; then found=1; fi
+              if grep -RFq -- 'icon' 'modules/06-utility/05-webapps.nix'; then found=1; fi
               if grep -RFq -- 'icon' 'modules'; then found=1; fi
               if grep -RFq -- 'icon' 'tests'; then found=1; fi
               if grep -RFq -- 'icon' 'scripts'; then found=1; fi
@@ -560,24 +560,24 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/02-plugins.nix'
+              test -f 'modules/06-utility/06-plugins.nix'
               found=0
-              if grep -RFq -- ':e' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- ':e' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- ':e' 'modules'; then found=1; fi
               if grep -RFq -- ':e' 'tests'; then found=1; fi
               if grep -RFq -- ':e' 'scripts'; then found=1; fi
               if grep -RFq -- ':e' 'docs'; then found=1; fi
-              if grep -RFq -- 'dux' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- 'dux' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- 'dux' 'modules'; then found=1; fi
               if grep -RFq -- 'dux' 'tests'; then found=1; fi
               if grep -RFq -- 'dux' 'scripts'; then found=1; fi
               if grep -RFq -- 'dux' 'docs'; then found=1; fi
-              if grep -RFq -- 'plugins' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- 'plugins' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- 'plugins' 'modules'; then found=1; fi
               if grep -RFq -- 'plugins' 'tests'; then found=1; fi
               if grep -RFq -- 'plugins' 'scripts'; then found=1; fi
               if grep -RFq -- 'plugins' 'docs'; then found=1; fi
-              if grep -RFq -- 'emojiLauncher' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- 'emojiLauncher' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- 'emojiLauncher' 'modules'; then found=1; fi
               if grep -RFq -- 'emojiLauncher' 'tests'; then found=1; fi
               if grep -RFq -- 'emojiLauncher' 'scripts'; then found=1; fi
@@ -659,24 +659,24 @@
             }
             ''
               cd ${source}
-              test -f 'modules/06-utility/02-plugins.nix'
+              test -f 'modules/06-utility/06-plugins.nix'
               found=0
-              if grep -RFq -- ':e' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- ':e' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- ':e' 'modules'; then found=1; fi
               if grep -RFq -- ':e' 'tests'; then found=1; fi
               if grep -RFq -- ':e' 'scripts'; then found=1; fi
               if grep -RFq -- ':e' 'docs'; then found=1; fi
-              if grep -RFq -- 'dux' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- 'dux' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- 'dux' 'modules'; then found=1; fi
               if grep -RFq -- 'dux' 'tests'; then found=1; fi
               if grep -RFq -- 'dux' 'scripts'; then found=1; fi
               if grep -RFq -- 'dux' 'docs'; then found=1; fi
-              if grep -RFq -- 'plugins' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- 'plugins' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- 'plugins' 'modules'; then found=1; fi
               if grep -RFq -- 'plugins' 'tests'; then found=1; fi
               if grep -RFq -- 'plugins' 'scripts'; then found=1; fi
               if grep -RFq -- 'plugins' 'docs'; then found=1; fi
-              if grep -RFq -- 'emojiLauncher' 'modules/06-utility/02-plugins.nix'; then found=1; fi
+              if grep -RFq -- 'emojiLauncher' 'modules/06-utility/06-plugins.nix'; then found=1; fi
               if grep -RFq -- 'emojiLauncher' 'modules'; then found=1; fi
               if grep -RFq -- 'emojiLauncher' 'tests'; then found=1; fi
               if grep -RFq -- 'emojiLauncher' 'scripts'; then found=1; fi

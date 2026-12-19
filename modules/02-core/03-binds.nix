@@ -348,6 +348,31 @@
 
         # @option widget = "keybinds"; label = "Common binds"; group = "Binds"; groupOrder = 10; order = 20;
         desktop.ojuny.mango.binds.common = {
+        liveAnnotate = {
+          modifier = [
+            "SUPER"
+            "ALT"
+          ];
+          keys = [ "A" ];
+          dispatcher = "spawn";
+          args = "dms ipc call annotate toggle";
+          description = "Toggle live screen annotation";
+          group = "System";
+          subcat = "Live annotation";
+        };
+        liveAnnotatePassthrough = {
+          modifier = [
+            "SUPER"
+            "ALT"
+            "SHIFT"
+          ];
+          keys = [ "A" ];
+          dispatcher = "spawn";
+          args = "dms ipc call annotate passthrough";
+          description = "Toggle annotation click-through";
+          group = "System";
+          subcat = "Live annotation";
+        };
           keymodeDefault = {
             modifier = [ "SUPER" ];
             keys = [ "BackSpace" ];

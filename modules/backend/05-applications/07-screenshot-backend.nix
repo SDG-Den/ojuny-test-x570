@@ -27,7 +27,7 @@
     in
     {
       options.ojuny.apps.screenshot = {
-        enable = lib.mkEnableOption "screenshot editing with satty";
+        enable = lib.mkEnableOption "screenshot capture and DMS annotation";
 
         ocr.enable = lib.mkEnableOption "OCR text capture";
 
@@ -42,7 +42,6 @@
         environment.systemPackages = lib.mkIf cfg.enable (
           with pkgs;
           [
-            satty
             jq
             grim
             slurp
@@ -53,14 +52,6 @@
               name = "ojuny-screenshot-menu";
               runtimeInputs = [ coreutils ];
               text = builtins.readFile ../../../scripts/ojuny-screenshot-menu.sh;
-            })
-            (writeShellApplication {
-              name = "ojuny-screenshot-edit";
-              runtimeInputs = [
-                jq
-                satty
-              ];
-              text = builtins.readFile ../../../scripts/ojuny-screenshot-edit.sh;
             })
             (writeShellScriptBin "ojuny-capture-text" ''
               export PATH="${capturePath}:$PATH"

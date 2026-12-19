@@ -14,6 +14,12 @@
     # @option widget = "spin"; label = "Columns"; group = "Widgets"; groupOrder = 10; order = 5; hidden = true; min = 8; max = 8; unit = "columns"; description = "The control center layout is authored for eight columns. Keep this at eight so the tiles are not clamped and pushed down.";
     desktop.ojuny.dux.settings.controlCenterColumns = 8;
 
+    # @option widget = "spin"; label = "Visible rows"; group = "Pages"; groupOrder = 15; order = 5; min = 0; max = 64; description = "Rows shown per control center page. 0 lets DMS fit the page to the screen.";
+    desktop.ojuny.dux.settings.controlCenterRows = 0;
+
+    # @option widget = "dropdown"; label = "Edit layout"; group = "Pages"; groupOrder = 15; order = 10; choices = [ "docked" "sheet" ]; description = "Placement of the widget picker while editing the control center."; applyCommand = "dms ipc call settings set controlCenterEditLayout %%val%%";
+    desktop.ojuny.dux.settings.controlCenterEditLayout = "docked";
+
     # @option widget = "grid-configuration"; label = "Widget layout"; group = "Widgets"; groupOrder = 10; order = 10; gridColumns = 8;
     desktop.ojuny.dux.controlCenterWidgets = {
       user = {
@@ -173,6 +179,43 @@
         h = 1;
         small = true;
         group = "quickTiles";
+      };
+      audioOutput = {
+        enabled = true;
+        _order = 145;
+        page = 1;
+        col = 0;
+        row = 0;
+        w = 4;
+        h = 1;
+      };
+      audioInput = {
+        enabled = true;
+        _order = 155;
+        page = 1;
+        col = 4;
+        row = 0;
+        w = 4;
+        h = 1;
+      };
+      screenshot = {
+        enabled = true;
+        _order = 200;
+        page = 1;
+        col = 0;
+        row = 1;
+        w = 2;
+        h = 1;
+        small = true;
+      };
+      airplaneMode = {
+        enabled = true;
+        _order = 210;
+        page = 1;
+        col = 2;
+        row = 1;
+        w = 2;
+        h = 1;
       };
     };
 

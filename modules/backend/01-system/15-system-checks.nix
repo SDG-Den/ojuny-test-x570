@@ -243,8 +243,9 @@
               git init -q "$OJUNY_REPO_PATH/one"
               git -C "$OJUNY_REPO_PATH/one" -c user.email=check@example.invalid -c user.name=check commit -q --allow-empty -m init
               mkdir -p $TMPDIR/bin
-              printf '#!/bin/sh\ncat > $TMPDIR/menu\n' > $TMPDIR/bin/dms
+              printf '#!/bin/sh\ninput=""\nwhile [ "$#" -gt 0 ]; do\n  case "$1" in\n    --input) input="$2"; shift 2 ;;\n    *) shift ;;\n  esac\ndone\nif [ -n "$input" ]; then\n  cat "$input" > "$DMS_MENU"\nelse\n  cat > "$DMS_MENU"\nfi\n' > $TMPDIR/bin/dms
               chmod +x $TMPDIR/bin/dms
+              export DMS_MENU=$TMPDIR/menu
               export PATH=$TMPDIR/bin:$PATH
               ${projects}/bin/projects --refresh
               test -s "$XDG_CACHE_HOME/ojuny/projects.new"

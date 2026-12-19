@@ -63,7 +63,11 @@
       self.modules.nixos.applications-appimage
       self.modules.nixos.applications-appimage-raven
       self.modules.nixos.applications-appimage-wine
-      self.modules.nixos.desktop-dux-tools
+      self.modules.nixos.desktop-dsearch
+      self.modules.nixos.desktop-dux-files
+      self.modules.nixos.desktop-dux-calendar
+      self.modules.nixos.desktop-dgop
+      self.modules.nixos.desktop-dux-edit
       self.modules.nixos.applications-screenshot
       self.modules.nixos.applications-browser
       self.modules.nixos.applications-git
@@ -89,22 +93,16 @@
       self.modules.homeManager.applications-terminal-fastfetch
       self.modules.homeManager.desktop-screensaver
       self.modules.homeManager.applications-webapps
-      self.modules.homeManager.dux-tools
+      self.modules.homeManager.dux-dsearch
+      self.modules.homeManager.dux-files
+      self.modules.homeManager.dux-calendar
+      self.modules.homeManager.dux-dgop
       self.modules.homeManager.first-boot
     ];
 
     services.ojuny-welcome.enable = true;
 
-    ojuny.gpu = lib.mkForce "none";
+    ojuny.gpu = lib.mkForce "generic";
     ojuny.patches = lib.mkForce true;
-
-    ojuny.hardware.gpu.detected = lib.mkForce "unknown";
-    ojuny.hardware.gpu.managed = lib.mkForce false;
-    ojuny.hardware.gpu.source = lib.mkForce "unknown";
-    ojuny.hardware.gpu.legacyIntel = lib.mkForce false;
-    ojuny.hardware.detectedModel = lib.mkForce "";
-    ojuny.hardware.detectedProfile = lib.mkForce "unmatched";
-    ojuny.hardware.detectedState = lib.mkForce "unmatched";
-    hardware.facter.reportPath = lib.mkForce null;
   };
 }

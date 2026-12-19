@@ -106,7 +106,7 @@ in
     {
       xdg.enable = true;
       xdg.mimeApps.enable = true;
-      xdg.mimeApps.defaultApplications = lib.genAttrs textMimeTypes (_: "ojuny-editor.desktop");
+      xdg.mimeApps.defaultApplications = lib.genAttrs textMimeTypes (_: "dev.duxlabs.edit.desktop");
 
       home.packages = [
         (pkgs.writeShellScriptBin "ojuny-editor" ''

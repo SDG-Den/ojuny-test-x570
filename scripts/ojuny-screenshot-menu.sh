@@ -28,8 +28,8 @@ case "$action" in
   region) exec dms screenshot region ;;
   full) exec dms screenshot full ;;
   window) exec dms screenshot window ;;
-  edit-region) exec ojuny-screenshot-edit region ;;
-  edit-window) exec ojuny-screenshot-edit window ;;
+  edit-region) exec dms screenshot draw ;;
+  edit-window) exec dms screenshot window --annotate ;;
   scroll) exec dms screenshot scroll ;;
   text) exec ojuny-capture-text ;;
   qr) exec ojuny-capture-qr ;;

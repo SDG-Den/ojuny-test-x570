@@ -350,7 +350,10 @@
           pkgs.runCommand "check-flake-25-4" { } "touch $out";
         # INVENTORY: flake.26.1
         inventory-flake-26-1 =
-          assert builtins.attrNames self.deploy.nodes == [ "ojuny" ];
+          assert builtins.attrNames self.deploy.nodes == [
+            "ojuny"
+            "ojuny-aarch64"
+          ];
           pkgs.runCommand "check-flake-26-1" { } "touch $out";
         # INVENTORY: flake.26.2
         inventory-flake-26-2 =
@@ -384,6 +387,7 @@
             builtins.attrNames self.nixosConfigurations == [
               "fixture"
               "ojuny"
+              "ojuny-aarch64"
             ];
           pkgs.runCommand "check-flake-27-1" { } "touch $out";
         # INVENTORY: flake.27.2

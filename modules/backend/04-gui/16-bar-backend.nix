@@ -57,7 +57,7 @@
 
         assertions = [
           {
-            assertion = builtins.all (name: barConfigs ? ${name}) [
+            assertion = builtins.all (name: config.desktop.ojuny.dux.barConfigs ? ${name}) [
               "default"
               "taskbar"
               "status"
@@ -91,7 +91,7 @@
           };
         };
 
-        desktop.ojuny.dux.barConfigs = lib.mkOverride 500 barConfigs;
+        desktop.ojuny.dux.barConfigs = barConfigs;
 
       };
     };

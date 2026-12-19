@@ -72,9 +72,13 @@ differs from the generator output.
 
 ## `06-utility`
 
-- `modules/06-utility/00-dux-tools.nix`
-- `modules/06-utility/01-webapps.nix`
-- `modules/06-utility/02-plugins.nix`
+- `modules/06-utility/00-dsearch.nix`
+- `modules/06-utility/01-dux-files.nix`
+- `modules/06-utility/02-dux-calendar.nix`
+- `modules/06-utility/03-dgop.nix`
+- `modules/06-utility/04-dux-edit.nix`
+- `modules/06-utility/05-webapps.nix`
+- `modules/06-utility/06-plugins.nix`
 
 ## `07-system`
 
@@ -166,7 +170,10 @@ differs from the generator output.
 - `modules/backend/05-applications/08-appimage-wine-backend.nix`
 - `modules/backend/05-applications/12-mount-image.nix`
 - `modules/backend/05-applications/13-application-checks.nix`
-- `modules/backend/06-utility/00-dux-tools-backend.nix`
+- `modules/backend/06-utility/00-dsearch-backend.nix`
+- `modules/backend/06-utility/01-dux-files-backend.nix`
+- `modules/backend/06-utility/02-dux-calendar-backend.nix`
+- `modules/backend/06-utility/03-dgop-backend.nix`
 - `modules/backend/liveimg.nix`
 
 ## `modules/`

@@ -9,10 +9,17 @@
     }:
     let
       gpuTarget = config.ojuny.gpu;
-      managed = config.ojuny.hardware.gpu.managed;
+      generic = gpuTarget == "generic";
+      managed = !generic && config.ojuny.hardware.gpu.managed;
       legacyIntel = config.ojuny.gpuIntel.legacy || config.ojuny.hardware.gpu.legacyIntel;
       resolvedGpu = if gpuTarget == "auto" then config.ojuny.hardware.gpu.detected else gpuTarget;
-      gpu = if resolvedGpu == "auto" || resolvedGpu == "unknown" then "none" else resolvedGpu;
+      gpu =
+        if generic then
+          "generic"
+        else if resolvedGpu == "auto" || resolvedGpu == "unknown" then
+          "none"
+        else
+          resolvedGpu;
       effectiveBusIds =
         if gpuTarget == "auto" then config.ojuny.hardware.gpu.busIds else config.ojuny.gpuBusIds;
       nvidiaSelected = lib.elem gpu [
@@ -20,6 +27,11 @@
         "hybrid-intel-nvidia"
         "hybrid-amd-nvidia"
       ];
+      nvidiaBranch =
+        if config.ojuny.gpuNvidia.branch == "auto" then
+          config.ojuny.hardware.gpu.nvidiaBranch
+        else
+          config.ojuny.gpuNvidia.branch;
       nvidiaHybrid = lib.elem gpu [
         "hybrid-intel-nvidia"
         "hybrid-amd-nvidia"
@@ -34,15 +46,19 @@
         "hybrid-amd-nvidia"
         "hybrid-intel-amd"
       ];
-      nouveau = config.ojuny.gpuNvidia.branch == "nouveau";
+      nouveau = nvidiaBranch == "nouveau";
       nvidiaProprietary = nvidiaSelected && !nouveau;
       amdDriver = if config.ojuny.gpuAmd.legacy then "radeon" else "amdgpu";
 
       nvidiaPackage =
-        if config.ojuny.gpuNvidia.branch == "latest" then
+        if nvidiaBranch == "latest" then
           config.boot.kernelPackages.nvidiaPackages.latest
-        else if config.ojuny.gpuNvidia.branch == "legacy_580" then
+        else if nvidiaBranch == "legacy_580" then
           config.boot.kernelPackages.nvidiaPackages.legacy_580
+        else if nvidiaBranch == "legacy_470" then
+          config.boot.kernelPackages.nvidiaPackages.legacy_470
+        else if nvidiaBranch == "legacy_390" then
+          config.boot.kernelPackages.nvidiaPackages.legacy_390
         else
           config.boot.kernelPackages.nvidiaPackages.production;
 
@@ -112,8 +128,10 @@
         GSK_RENDERER = "cairo";
         WEBKIT_DISABLE_COMPOSITING_MODE = "1";
         VK_DRIVER_FILES = "${pkgs.mesa}/share/vulkan/icd.d/lvp_icd.x86_64.json";
+        WLR_RENDERER = "pixman";
         WLR_RENDERER_ALLOW_SOFTWARE = "1";
-        QSG_RENDER_LOOP = "basic";
+        QSG_RHI_BACKEND = "opengl";
+        QS_RENDER_THREAD = "0";
       };
 
       drivers =
@@ -161,10 +179,11 @@
           "hybrid-intel-nvidia"
           "hybrid-amd-nvidia"
           "hybrid-intel-amd"
+          "generic"
           "none"
         ];
         default = "auto";
-        description = "Graphics vendor and hybrid layout, or auto to read the facter report. Drives the kernel video drivers, vendor packages and VA-API backend.";
+        description = "Graphics vendor and hybrid layout, or auto to read the facter report. Generic uses Mesa and modesetting on unknown hardware without facter detection or software rendering. Drives the kernel video drivers, vendor packages and VA-API backend.";
       };
 
       options.ojuny.gpuManualEditable = lib.mkOption {
@@ -213,19 +232,22 @@
 
       options.ojuny.gpuNvidia.branch = lib.mkOption {
         type = lib.types.enum [
+          "auto"
           "production"
           "latest"
           "legacy_580"
+          "legacy_470"
+          "legacy_390"
           "nouveau"
         ];
-        default = "production";
-        description = "NVIDIA driver branch. Production is 595 and latest is 615. Legacy 580 covers Maxwell, Pascal and Volta. Nouveau uses the open-source Mesa stack.";
+        default = "auto";
+        description = "NVIDIA driver branch. Auto detects legacy Fermi and Kepler branches from the PCI device ID. Production is 595 and latest is 615. Legacy 580 covers Maxwell, Pascal and Volta, legacy 470 covers Kepler, legacy 390 covers Fermi. Nouveau uses Mesa and NVK.";
       };
 
       options.ojuny.gpuNvidia.open = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Use the open NVIDIA kernel modules. Ignored for legacy 580 and Nouveau.";
+        description = "Use the open NVIDIA kernel modules. Ignored for legacy branches and Nouveau.";
       };
 
       options.ojuny.gpuIntel.legacy = lib.mkOption {
@@ -271,9 +293,13 @@
 
       config = {
 
-        ojuny.hardware.gpu.detected = lib.mkDefault "unknown";
-        ojuny.hardware.gpu.managed = lib.mkDefault false;
-        ojuny.hardware.gpu.source = lib.mkDefault "unknown";
+        ojuny.hardware.gpu.detected = lib.mkIf generic (lib.mkForce "unknown");
+        ojuny.hardware.gpu.managed = lib.mkIf generic (lib.mkForce false);
+        ojuny.hardware.gpu.source = lib.mkIf generic (lib.mkForce "unknown");
+        ojuny.hardware.gpu.legacyIntel = lib.mkIf generic (lib.mkForce false);
+
+        hardware.facter.reportPath = lib.mkIf generic (lib.mkForce null);
+        hardware.graphics.enable = lib.mkIf (!managed && generic) (lib.mkDefault true);
 
         ojuny.hardware.gpu.busIds = lib.mkDefault {
           intel = "PCI:0:2:0";
@@ -292,18 +318,29 @@
           if pkgs.stdenv.hostPlatform.isx86 then true else lib.mkForce false;
 
         # Intel media packages are derived from the Intel legacy switch.
-        hardware.graphics.extraPackages = lib.mkIf (!managed && intelSelected) (
-          lib.mkDefault (
-            if legacyIntel then
-              [ pkgs.intel-vaapi-driver ]
-            else
-              [
-                pkgs.intel-media-driver
-                pkgs.vpl-gpu-rt
-                pkgs.intel-compute-runtime
-              ]
+        hardware.graphics.extraPackages = lib.mkMerge [
+          (
+            lib.mkIf (!managed && intelSelected) (
+              lib.mkDefault (
+                if legacyIntel then
+                  [ pkgs.intel-vaapi-driver ]
+                else
+                  [
+                    pkgs.intel-media-driver
+                    pkgs.vpl-gpu-rt
+                    pkgs.intel-compute-runtime
+                  ]
+              )
+            )
           )
-        );
+          (
+            lib.mkIf (!managed && generic) (lib.mkAfter [
+              pkgs.mesa
+              pkgs.libva
+              pkgs.vulkan-loader
+            ])
+          )
+        ];
 
         # Intel GuC is derived from the selected Intel path and the legacy switch.
         boot.kernelParams = lib.mkIf (
@@ -322,8 +359,9 @@
           !managed
           && (nvidiaProprietary || (config.ojuny.gpuCompute == "nvidia-datacenter" && !nvidiaSelected))
         ) (if nvidiaProprietary then nvidiaPackage else config.boot.kernelPackages.nvidiaPackages.dc);
+        hardware.nvidia.nvidiaSettings = lib.mkIf (!managed && nvidiaProprietary) false;
         hardware.nvidia.open = lib.mkIf (!managed && nvidiaProprietary) (
-          config.ojuny.gpuNvidia.open && config.ojuny.gpuNvidia.branch != "legacy_580"
+          config.ojuny.gpuNvidia.open && lib.elem nvidiaBranch [ "production" "latest" ]
         );
         hardware.nvidia.modesetting.enable = lib.mkIf (!managed && nvidiaProprietary) true;
 
@@ -346,7 +384,7 @@
           (lib.mkIf (gpu == "none") softwareRenderingEnv)
           (lib.mkIf (intelSelected && legacyIntel) softwareRenderingEnv)
           (lib.mkIf (gpu != "none" && !(intelSelected && legacyIntel)) {
-            QSG_RENDER_LOOP = "threaded";
+            QS_RENDER_THREAD = "1";
           })
           (lib.mkIf intelSelected {
             LIBVA_DRIVER_NAME = if legacyIntel then "i965" else "iHD";

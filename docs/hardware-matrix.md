@@ -60,7 +60,7 @@ Ojuny support contract, not a test report.
 | NVIDIA latest | Turing and newer | `nvidia`, branch `latest` | 615 driver. May break on new hardware. |
 | NVIDIA legacy 580 | Maxwell, Pascal and Volta, including the GTX 750 Ti | `nvidia`, branch `legacy_580` | Native Wayland. Recommended for these cards. |
 | NVIDIA Nouveau | Kepler and newer | `nvidia`, branch `nouveau` | Mesa and NVK. See the limits below. |
-| Software rendering | No usable GPU, VM | `none` | Desktop only. Not a gaming path. The session forces Mesa software GL, the Cairo GTK renderer and the lavapipe Vulkan driver. |
+| Software rendering | No usable GPU, VM | `none` | Desktop only. Not a gaming path. The session selects the Pixman Mango compositor renderer, Dux Qt runtime OpenGL software rendering on the GUI thread, Mesa software GL, the Cairo GTK renderer and the lavapipe Vulkan driver. |
 
 ## Hybrid targets
 

@@ -225,11 +225,12 @@
               config.ojuny.style.mangoBorderThickness
             else
               config.ojuny.style.borderThickness;
-          desktop.ojuny.dux.barConfigs.default.borderThickness =
+          desktop.ojuny.dux.barConfigs.default.borderThickness = lib.mkForce (
             if config.ojuny.style.customBorders then
               config.ojuny.style.barBorderThickness
             else
-              config.ojuny.style.borderThickness;
+              config.ojuny.style.borderThickness
+          );
           desktop.ojuny.dux.dockConfigs.dock.borderThickness =
             if config.ojuny.style.customBorders then
               config.ojuny.style.dockBorderThickness

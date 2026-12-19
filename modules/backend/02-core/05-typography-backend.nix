@@ -30,6 +30,19 @@
         ++ lib.optionals cfg.emoji [ "Noto Color Emoji" ];
     in
     {
+      options.ojuny.icons.dux = {
+        tileColor = lib.mkOption {
+          type = lib.types.str;
+          default = "#${config.lib.stylix.colors.base0D}";
+          description = "Tile color passed to the global Dux Icons theme build.";
+        };
+        glyphColor = lib.mkOption {
+          type = lib.types.str;
+          default = "#${config.lib.stylix.colors.base00}";
+          description = "Glyph color passed to the global Dux Icons theme build.";
+        };
+      };
+
       options.ojuny.fonts.fallbacks = lib.mkOption {
         type = lib.types.submodule {
           options = {

@@ -1,6 +1,11 @@
 {
   description = "Ojuny template - a NixOS config edited through nix-settings-gui";
 
+  nixConfig = {
+    extra-substituters = [ "https://nix-cache.duxlabs.dev" ];
+    extra-trusted-public-keys = [ "dux-1:lrBykuzHKu9F6WsCbK83C9/uOrfqUY1kflRZtrUcMF0=" ];
+  };
+
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
@@ -45,6 +50,16 @@
     dux-greeter = {
       url = "github:duxlabs-dev/dux-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    dux-edit = {
+      url = "github:duxlabs-dev/dux-edit";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    dux-icons = {
+      url = "github:duxlabs-dev/dux-icons";
+      flake = false;
     };
 
     stylix = {

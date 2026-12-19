@@ -20,8 +20,11 @@
       imports = [ self.modules.nixos.applications-screenshot-backend ];
 
       config = {
-        # @option widget = "switch"; label = "Screenshot editing"; group = "Screenshots"; description = "Install satty and the capture-and-annotate wrapper.";
+        # @option widget = "switch"; label = "Screenshot editing"; group = "Screenshots"; description = "Install screenshot capture and annotation support.";
         ojuny.apps.screenshot.enable = true;
+
+        # @option widget = "switch"; label = "Annotate by default"; group = "Screenshots"; description = "Open DMS annotation after a region capture.";
+        desktop.ojuny.dux.settings.screenshotAnnotate = true;
 
         # @option widget = "switch"; label = "OCR text capture"; group = "OCR"; groupOrder = 20; order = 10; description = "Install Tesseract and the capture-text command for region OCR.";
         ojuny.apps.screenshot.ocr.enable = true;
@@ -77,7 +80,7 @@
             ];
             keys = [ "PRINT" ];
             dispatcher = "spawn";
-            args = "ojuny-screenshot-edit region";
+            args = "dms screenshot draw";
             description = "Annotate region screenshot";
             group = "System";
             subcat = "Screenshots";
@@ -90,7 +93,7 @@
             ];
             keys = [ "PRINT" ];
             dispatcher = "spawn";
-            args = "ojuny-screenshot-edit window";
+            args = "dms screenshot window --annotate";
             description = "Annotate window screenshot";
             group = "System";
             subcat = "Screenshots";

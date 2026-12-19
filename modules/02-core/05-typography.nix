@@ -10,7 +10,15 @@
 { self, inputs, ... }: {
 
   flake.modules.nixos.desktop-style-typography =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
+    let
+      duxIconsTheme = import ../../packages/dux-icons-theme.nix {
+        inherit pkgs;
+        duxIconsSrc = inputs.dux-icons;
+        tileColor = config.ojuny.icons.dux.tileColor;
+        glyphColor = config.ojuny.icons.dux.glyphColor;
+      };
+    in
     {
       imports = [ self.modules.nixos.desktop-style-typography-backend ];
 
@@ -72,13 +80,19 @@
         stylix.icons.enable = true;
 
         # @option widget = "icon-theme"; label = "Icon theme (dark)"; packageOption = "stylix.icons.package"; variant = "dark"; group = "Icons and cursor"; groupOrder = 30; order = 20; applyCommand = "gsettings set org.gnome.desktop.interface icon-theme %%val%%";
-        stylix.icons.dark = "Papirus-Dark";
+        stylix.icons.dark = "dux-icons";
 
         # @option widget = "icon-theme"; label = "Icon theme (light)"; packageOption = "stylix.icons.package"; variant = "light"; group = "Icons and cursor"; groupOrder = 30; order = 30; applyCommand = "gsettings set org.gnome.desktop.interface icon-theme %%val%%";
-        stylix.icons.light = "Papirus-Light";
+        stylix.icons.light = "dux-icons";
 
         # @option widget = "package"; label = "Icon theme package"; group = "Icons and cursor"; hidden = true; groupOrder = 30; order = 40;
-        stylix.icons.package = pkgs.papirus-icon-theme;
+        stylix.icons.package = duxIconsTheme;
+
+        # @option widget = "color"; label = "Dux Icons tile color"; group = "Icons and cursor"; groupOrder = 30; order = 41; visibleWhen.path = "stylix.icons.dark"; visibleWhen.equals = "dux-icons"; description = "Tile color for the global Dux Icons theme build.";
+        ojuny.icons.dux.tileColor = "#${config.lib.stylix.colors.base0D}";
+
+        # @option widget = "color"; label = "Dux Icons glyph color"; group = "Icons and cursor"; groupOrder = 30; order = 42; visibleWhen.path = "stylix.icons.dark"; visibleWhen.equals = "dux-icons"; description = "Glyph color for the global Dux Icons theme build.";
+        ojuny.icons.dux.glyphColor = "#${config.lib.stylix.colors.base00}";
 
         # @option widget = "cursor-theme"; label = "Cursor theme"; packageOption = "stylix.cursor.package"; group = "Icons and cursor"; groupOrder = 30; order = 50; applyCommand = "gsettings set org.gnome.desktop.interface cursor-theme %%val%%; mmsg dispatch setoption,cursor_theme,%%val%%";
         stylix.cursor.name = "Bibata-Modern-Classic";
