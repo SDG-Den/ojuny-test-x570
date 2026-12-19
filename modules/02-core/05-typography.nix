@@ -10,7 +10,12 @@
 { self, inputs, ... }: {
 
   flake.modules.nixos.desktop-style-typography =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       duxIconsTheme = import ../../packages/dux-icons-theme.nix {
         inherit pkgs;
@@ -23,7 +28,11 @@
             pkgs.hicolor-icon-theme
           ]
           ++ lib.filter (
-            package: !(builtins.elem (package.name or "") [ "ojuny-appimage.desktop" "appimage-run" ])
+            package:
+            !(builtins.elem (package.name or "") [
+              "ojuny-appimage.desktop"
+              "appimage-run"
+            ])
           ) config.environment.systemPackages
         );
       };
@@ -100,13 +109,13 @@
         stylix.icons.enable = true;
 
         # @option widget = "icon-theme"; label = "Icon theme (dark)"; packageOption = "stylix.icons.package"; variant = "dark"; group = "Icons and cursor"; groupOrder = 30; order = 20; applyCommand = "gsettings set org.gnome.desktop.interface icon-theme %%val%%";
-        stylix.icons.dark = "dux-icons";
+        stylix.icons.dark = "Papirus-Dark";
 
         # @option widget = "icon-theme"; label = "Icon theme (light)"; packageOption = "stylix.icons.package"; variant = "light"; group = "Icons and cursor"; groupOrder = 30; order = 30; applyCommand = "gsettings set org.gnome.desktop.interface icon-theme %%val%%";
-        stylix.icons.light = "dux-icons";
+        stylix.icons.light = "Papirus-Light";
 
         # @option widget = "package"; label = "Icon theme package"; group = "Icons and cursor"; hidden = true; groupOrder = 30; order = 40;
-        stylix.icons.package = duxIconsTheme;
+        stylix.icons.package = pkgs.papirus-icon-theme;
 
         # @option widget = "color"; label = "Dux Icons tile color"; group = "Icons and cursor"; groupOrder = 30; order = 41; visibleWhen.path = "stylix.icons.dark"; visibleWhen.equals = "dux-icons"; description = "Tile color for the global Dux Icons theme build.";
         ojuny.icons.dux.tileColor = "#${config.lib.stylix.colors.base0D}";
