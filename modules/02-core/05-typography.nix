@@ -10,19 +10,39 @@
 { self, inputs, ... }: {
 
   flake.modules.nixos.desktop-style-typography =
-    { config, pkgs, ... }:
+    { config, lib, pkgs, ... }:
     let
       duxIconsTheme = import ../../packages/dux-icons-theme.nix {
         inherit pkgs;
         duxIconsSrc = inputs.dux-icons;
         tileColor = config.ojuny.icons.dux.tileColor;
         glyphColor = config.ojuny.icons.dux.glyphColor;
+        dataDirs = map (package: "${toString package}/share") (
+          [
+            pkgs.adwaita-icon-theme
+            pkgs.hicolor-icon-theme
+          ]
+          ++ lib.filter (
+            package: !(builtins.elem (package.name or "") [ "ojuny-appimage.desktop" "appimage-run" ])
+          ) config.environment.systemPackages
+        );
       };
     in
     {
       imports = [ self.modules.nixos.desktop-style-typography-backend ];
 
       config = {
+        nixpkgs.overlays = [
+          (final: prev: {
+            dux-icons-theme = duxIconsTheme;
+          })
+        ];
+
+        environment.systemPackages = [
+          pkgs.adwaita-icon-theme
+          pkgs.hicolor-icon-theme
+        ];
+
         # Fonts
         # @option widget = "font"; label = "Monospace font"; packageOption = "stylix.fonts.monospace.package"; monospace = true; group = "Fonts"; groupOrder = 20; order = 10; applyCommand = "gsettings set org.gnome.desktop.interface monospace-font-name %%val%%";
         stylix.fonts.monospace.name = "CaskaydiaCove Nerd Font Mono";

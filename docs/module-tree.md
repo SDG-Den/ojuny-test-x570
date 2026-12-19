@@ -174,6 +174,7 @@ differs from the generator output.
 - `modules/backend/06-utility/01-dux-files-backend.nix`
 - `modules/backend/06-utility/02-dux-calendar-backend.nix`
 - `modules/backend/06-utility/03-dgop-backend.nix`
+- `modules/backend/06-utility/04-dux-edit-backend.nix`
 - `modules/backend/liveimg.nix`
 
 ## `modules/`

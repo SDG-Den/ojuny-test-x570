@@ -47,8 +47,6 @@
 
           pulse.enable = true;
 
-          jack.enable = cfg.jack;
-
           wireplumber.enable = true;
 
           extraConfig.pipewire."10-ojuny-clock" = {
@@ -82,7 +80,7 @@
           alsa-utils
           pavucontrol
           sound-theme-freedesktop
-        ];
+        ] ++ lib.optionals cfg.jack [ pkgs.pipewire.jack ];
       };
     };
 

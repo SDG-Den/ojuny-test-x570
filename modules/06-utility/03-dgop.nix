@@ -1,9 +1,9 @@
 /*
   @menu
-  displayname = "dgop";
+  displayname = "System monitor";
   icon = "utilities-system-monitor-symbolic";
   order = 40;
-  description = "Dgop system resource API";
+  description = "System resource monitor";
   category = "06-Utility";
 */
 

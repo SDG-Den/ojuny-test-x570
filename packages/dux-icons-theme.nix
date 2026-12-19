@@ -1,4 +1,4 @@
-{ pkgs, duxIconsSrc, tileColor, glyphColor }:
+{ pkgs, duxIconsSrc, tileColor, glyphColor, dataDirs ? [ ] }:
 let
   duxIcons = pkgs.buildGoModule {
     pname = "dux-icons";
@@ -16,7 +16,14 @@ let
     };
   };
 in
-pkgs.runCommand "dux-icons-theme" { nativeBuildInputs = [ duxIcons ]; } ''
+pkgs.runCommand "dux-icons-theme" {
+  nativeBuildInputs = [ duxIcons ];
+  XDG_DATA_DIRS = pkgs.lib.concatStringsSep ":" (map toString dataDirs);
+} ''
+  export HOME="$TMPDIR/home"
+  export XDG_DATA_HOME="$TMPDIR/data"
+  export XDG_CACHE_HOME="$TMPDIR/cache"
+  mkdir -p "$HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
   mkdir -p "$out/share/icons"
   ${duxIcons}/bin/dux-icons --out "$out/share/icons/dux-icons" \
     --tile ${pkgs.lib.escapeShellArg tileColor} --glyph ${pkgs.lib.escapeShellArg glyphColor}

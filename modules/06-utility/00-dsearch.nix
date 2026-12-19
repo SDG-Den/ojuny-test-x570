@@ -1,9 +1,9 @@
 /*
   @menu
-  displayname = "Dsearch";
+  displayname = "File search";
   icon = "system-search-symbolic";
   order = 10;
-  description = "dsearch file search indexer";
+  description = "File search indexer";
   category = "06-Utility";
 */
 

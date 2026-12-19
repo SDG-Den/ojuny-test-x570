@@ -291,18 +291,20 @@ current working set for review.
 
 ### 06-utility
 
-- `00-dsearch.nix` `[menu]`. dsearch file search indexer.
-- `01-dux-files.nix` `[menu]`. Dux Files policy keys. At activation it merges
+- `00-dsearch.nix` `[menu]`. File search page for the dsearch file search indexer.
+- `01-dux-files.nix` `[menu]`. Files page policy keys. At activation it merges
   those keys into `~/.config/dfiles/ui-settings.json` and leaves every other
   key and account untouched.
-- `02-dux-calendar.nix` `[menu]`. Dux Calendar policy keys. At activation it
+- `02-dux-calendar.nix` `[menu]`. Calendar page policy keys. At activation it
   merges them into `~/.config/dankcal/ui-settings.json` and leaves every other
   key and account untouched. Dux Calendar owns its initial view, so the page has
   no view control. Dux Calendar has no dashboard view yet, so a dashboard tab
   remains open work.
-- `03-dgop.nix` `[menu]`. dgop system resource HTTP API.
-- `04-dux-edit.nix` `[menu]`. Dux Edit text and document editor; enabled by
-  default and set as the default graphical text editor.
+- `03-dgop.nix` `[menu]`. System monitor page for the dgop system resource HTTP API.
+- `04-dux-edit.nix` `[menu]`. Edit page for the Dux Edit text and document
+  editor; enabled by default and set as the default graphical text editor. At
+  activation it merges its settings into `~/.config/dux/edit/settings.json` and
+  leaves every other key untouched.
 - `05-webapps.nix` `[menu]`. Chromium based web applications.
 - `06-plugins.nix` `[menu]`. Dux Modular Shell plugins that ship with this desktop.
 

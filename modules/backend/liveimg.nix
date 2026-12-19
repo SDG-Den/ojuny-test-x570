@@ -82,6 +82,7 @@
 
     home-manager.sharedModules = [
       self.modules.homeManager.stylix-colors
+      self.modules.homeManager.stylix-opencode
       self.modules.homeManager.users-user-editor
       self.modules.homeManager.applications-browser
       self.modules.homeManager.applications-multimedia-player
@@ -97,6 +98,7 @@
       self.modules.homeManager.dux-files
       self.modules.homeManager.dux-calendar
       self.modules.homeManager.dux-dgop
+      self.modules.homeManager.dux-edit
       self.modules.homeManager.first-boot
     ];
 

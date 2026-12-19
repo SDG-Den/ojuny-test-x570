@@ -1,9 +1,9 @@
 /*
   @menu
-  displayname = "Dux Files";
+  displayname = "Files";
   icon = "system-file-manager-symbolic";
   order = 20;
-  description = "Dux Files file manager";
+  description = "File manager";
   category = "06-Utility";
 */
 

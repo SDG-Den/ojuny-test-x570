@@ -1,9 +1,9 @@
 /*
   @menu
-  displayname = "Dux Calendar";
+  displayname = "Calendar";
   icon = "x-office-calendar-symbolic";
   order = 30;
-  description = "Dux Calendar";
+  description = "Calendar and tasks";
   category = "06-Utility";
 */
 

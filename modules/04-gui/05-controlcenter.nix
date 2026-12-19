@@ -132,7 +132,7 @@
         enabled = true;
         _order = 140;
         col = 0;
-        row = 6;
+        row = 7;
         w = 8;
         h = 1;
         small = true;
@@ -182,40 +182,35 @@
       };
       audioOutput = {
         enabled = true;
-        _order = 145;
-        page = 1;
+        _order = 132;
         col = 0;
-        row = 0;
+        row = 6;
         w = 4;
         h = 1;
       };
       audioInput = {
         enabled = true;
-        _order = 155;
-        page = 1;
+        _order = 134;
         col = 4;
-        row = 0;
+        row = 6;
         w = 4;
         h = 1;
       };
       screenshot = {
         enabled = true;
-        _order = 200;
-        page = 1;
-        col = 0;
-        row = 1;
-        w = 2;
+        _order = 172;
+        group = "quickTiles";
+        w = 1;
         h = 1;
         small = true;
       };
       airplaneMode = {
         enabled = true;
-        _order = 210;
-        page = 1;
-        col = 2;
-        row = 1;
-        w = 2;
+        _order = 174;
+        group = "quickTiles";
+        w = 1;
         h = 1;
+        small = true;
       };
     };
 

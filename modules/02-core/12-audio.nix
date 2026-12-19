@@ -25,8 +25,8 @@
         # @option widget = "spin"; label = "Quantum"; group = "Audio"; groupOrder = 10; order = 30; min = 32; max = 2048; step = 32; visibleWhen.path = "ojuny.audio.enable"; visibleWhen.equals = true; description = "Default PipeWire buffer size in frames. 1024 is safe for desktop use; lower values reduce latency.";
         ojuny.audio.quantum = 1024;
 
-        # @option widget = "switch"; label = "JACK compatibility"; group = "Audio"; groupOrder = 20; order = 10; visibleWhen.path = "ojuny.audio.enable"; visibleWhen.equals = true; description = "Provide the PipeWire JACK emulation layer. Do not enable a separate jackd service.";
-        ojuny.audio.jack = true;
+          # @option widget = "switch"; label = "JACK compatibility"; group = "Audio"; groupOrder = 20; order = 10; visibleWhen.path = "ojuny.audio.enable"; visibleWhen.equals = true; description = "Install the pw-jack wrapper so JACK applications can run through PipeWire. Run JACK applications with pw-jack. Do not enable a separate jackd service.";
+          ojuny.audio.jack = false;
 
       };
     };
