@@ -89,9 +89,9 @@
             modules = [
               {
                 ojuny.kernel = inputs.nixpkgs.lib.mkOverride 49 "Derived Minimal (Experimental)";
-                boot.zswap.enable = true;
+                boot.zswap.enable = lib.mkForce true;
                 boot.zswap.shrinkerEnabled = false;
-                boot.zswap.maxPoolPercent = 30;
+                boot.zswap.maxPoolPercent = lib.mkForce 30;
                 swapDevices = lib.mkForce [ { device = "/dev/sdz"; } ];
               }
             ];
@@ -263,7 +263,7 @@
           fixture = localFixture.extendModules {
             modules = [
               {
-                ojuny.style.borderThickness = 4;
+                ojuny.style.borderThickness = lib.mkForce 4;
               }
             ];
           };

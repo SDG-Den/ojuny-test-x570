@@ -98,13 +98,4 @@
       };
     };
 
-  flake.modules.homeManager.stylix-opencode =
-    { config, lib, ... }:
-    {
-      config = lib.mkIf (config.stylix.targets.opencode.enable or false) {
-        programs.opencode.cli.theme = lib.mkDefault "stylix";
-        programs.opencode.tui = lib.mkForce { };
-      };
-    };
-
 }

@@ -82,7 +82,6 @@
 
     home-manager.sharedModules = [
       self.modules.homeManager.stylix-colors
-      self.modules.homeManager.stylix-opencode
       self.modules.homeManager.users-user-editor
       self.modules.homeManager.applications-browser
       self.modules.homeManager.applications-multimedia-player

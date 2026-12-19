@@ -150,7 +150,7 @@
           acceptThresholdPercent = lib.mkDefault 90;
 
           # @option widget = "slider"; label = "ZSwap pool size"; min = 1; max = 50; description = "maximum amount of RAM to use for zswap"; step = 1; unit = "%"; group = "zswap"; groupOrder = 30;
-          maxPoolPercent = lib.mkDefault 25;
+          maxPoolPercent = 25;
         };
 
         boot.kernel.sysfs.kernel.mm.transparent_hugepage.enabled = lib.mkDefault "madvise";
@@ -165,7 +165,7 @@
     { lib, ... }:
     {
       # @option widget = "spin"; label = "Boot generations"; group = "Boot"; groupOrder = 70; order = 10; description = "Maximum number of systemd-boot generations kept. A higher number may keep more kernels in the boot partition.";
-      boot.loader.systemd-boot.configurationLimit = lib.mkDefault 50;
+      boot.loader.systemd-boot.configurationLimit = 50;
     };
 
 }

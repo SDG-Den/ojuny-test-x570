@@ -77,7 +77,27 @@ def assignment_after(text, offset):
 
 
 WRAPPER_RE = re.compile(r"(lib\.mkMerge|lib\.optionalAttrs|\bmap\s|\bforEach\s)")
+VALUE_WRAPPER_RE = re.compile(
+    r"^[^=\n]+=\s*(lib\.mk(?:Default|Force|Override|If)\b|config\.|osConfig\.|inputs\.)"
+)
 DESCRIPTION_PAGES = {"09-osd.nix", "10-sounds.nix"}
+
+
+def annotated_assignment(lines, index):
+    cursor = index + 1
+    while cursor < len(lines):
+        stripped = lines[cursor].strip()
+        if not stripped or stripped.startswith(("#", "/*", "*")):
+            cursor += 1
+            continue
+        break
+    chunk = []
+    while cursor < len(lines):
+        chunk.append(lines[cursor])
+        cursor += 1
+        if ";" in chunk[-1]:
+            break
+    return "\n".join(chunk)
 
 
 def check(root):
@@ -92,6 +112,13 @@ def check(root):
                 if WRAPPER_RE.search(context):
                     errors.append(
                         "{}:{}: annotated option is inside a list or function-call wrapper; move it to a plain set".format(
+                            path, index + 1
+                        )
+                    )
+                assignment = annotated_assignment(lines, index)
+                if VALUE_WRAPPER_RE.search(assignment):
+                    errors.append(
+                        "{}:{}: annotated option value starts with a wrapper or expression; keep a bare attr".format(
                             path, index + 1
                         )
                     )

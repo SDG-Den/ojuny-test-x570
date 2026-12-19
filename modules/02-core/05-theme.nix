@@ -42,7 +42,7 @@
         ojuny.style.wallpaperPreset = "floyd";
 
         # @option widget = "switch"; label = "Include bundled wallpapers in cycling"; group = "Wallpaper"; groupOrder = 15; order = 20;
-        ojuny.style.wallpaperCycleIncludeBuiltins = lib.mkDefault true;
+        ojuny.style.wallpaperCycleIncludeBuiltins = true;
 
         desktop.ojuny.wallpaper.userDirectory = ./wallpapers;
 

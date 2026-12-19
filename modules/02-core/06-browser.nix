@@ -16,15 +16,6 @@
       pkgs,
       ...
     }:
-    let
-      browserDesktop =
-        {
-          firefox = "firefox.desktop";
-          chrome = "google-chrome.desktop";
-          brave = "brave-browser.desktop";
-        }
-        .${config.ojuny.browser.selected};
-    in
     {
 
       imports = [
@@ -109,28 +100,22 @@
         xdg.mime.enable = true;
 
         # @option widget = "switch"; label = "Set as default for HTML files"; group = "Default applications"; groupOrder = 50; order = 1; applyCommand = "v=$(xdg-settings get default-web-browser); [ -n \"$v\" ] && xdg-mime default \"$v\" text/html";
-        xdg.mime.defaultApplications."text/html" =
-          lib.mkIf config.ojuny.browser.defaults.html browserDesktop;
+        ojuny.browser.defaults.html = true;
 
         # @option widget = "switch"; label = "Set as default for HTTP links"; group = "Default applications"; order = 2; applyCommand = "v=$(xdg-settings get default-web-browser); [ -n \"$v\" ] && xdg-mime default \"$v\" x-scheme-handler/http";
-        xdg.mime.defaultApplications."x-scheme-handler/http" =
-          lib.mkIf config.ojuny.browser.defaults.http browserDesktop;
+        ojuny.browser.defaults.http = true;
 
         # @option widget = "switch"; label = "Set as default for HTTPS links"; group = "Default applications"; order = 3; applyCommand = "v=$(xdg-settings get default-web-browser); [ -n \"$v\" ] && xdg-mime default \"$v\" x-scheme-handler/https";
-        xdg.mime.defaultApplications."x-scheme-handler/https" =
-          lib.mkIf config.ojuny.browser.defaults.https browserDesktop;
+        ojuny.browser.defaults.https = true;
 
         # @option widget = "switch"; label = "Set as default for PDF documents"; group = "Default applications"; order = 4; applyCommand = "v=$(xdg-settings get default-web-browser); [ -n \"$v\" ] && xdg-mime default \"$v\" application/pdf";
-        xdg.mime.defaultApplications."application/pdf" =
-          lib.mkIf config.ojuny.browser.defaults.pdf browserDesktop;
+        ojuny.browser.defaults.pdf = true;
 
         # @option widget = "switch"; label = "Set as default for PNG images"; group = "Default applications"; order = 5; applyCommand = "v=$(xdg-settings get default-web-browser); [ -n \"$v\" ] && xdg-mime default \"$v\" image/png";
-        xdg.mime.defaultApplications."image/png" =
-          lib.mkIf config.ojuny.browser.defaults.png browserDesktop;
+        ojuny.browser.defaults.png = false;
 
         # @option widget = "switch"; label = "Set as default for Email links"; group = "Default applications"; order = 6; applyCommand = "v=$(xdg-settings get default-web-browser); [ -n \"$v\" ] && xdg-mime default \"$v\" x-scheme-handler/mailto";
-        xdg.mime.defaultApplications."x-scheme-handler/mailto" =
-          lib.mkIf config.ojuny.browser.defaults.mailto browserDesktop;
+        ojuny.browser.defaults.mailto = true;
       };
 
     };

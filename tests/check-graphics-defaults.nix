@@ -101,8 +101,8 @@ let
   pageDefault = evalPage [ ];
   pageProfile = evalPage [
     {
-      config.hardware.graphics.enable = false;
-      config.hardware.enableRedistributableFirmware = false;
+      config.hardware.graphics.enable = lib.mkForce false;
+      config.hardware.enableRedistributableFirmware = lib.mkForce false;
     }
   ];
   softwareNone = evalBackend "unknown" "unmatched" [ ];

@@ -15,6 +15,14 @@
         }
         .${config.ojuny.browser.selected};
 
+      browserDesktop =
+        {
+          firefox = "firefox.desktop";
+          chrome = "google-chrome.desktop";
+          brave = "brave-browser.desktop";
+        }
+        .${config.ojuny.browser.selected};
+
       enabledSearchEngines = lib.filterAttrs (
         _: engine: engine.enable
       ) config.ojuny.browser.searchEngines;
@@ -273,6 +281,13 @@
             "brave/policies/managed/ojuny.json".text = builtins.toJSON chromiumPolicy;
           })
         ];
+
+        xdg.mime.defaultApplications."text/html" = lib.mkIf config.ojuny.browser.defaults.html browserDesktop;
+        xdg.mime.defaultApplications."x-scheme-handler/http" = lib.mkIf config.ojuny.browser.defaults.http browserDesktop;
+        xdg.mime.defaultApplications."x-scheme-handler/https" = lib.mkIf config.ojuny.browser.defaults.https browserDesktop;
+        xdg.mime.defaultApplications."application/pdf" = lib.mkIf config.ojuny.browser.defaults.pdf browserDesktop;
+        xdg.mime.defaultApplications."image/png" = lib.mkIf config.ojuny.browser.defaults.png browserDesktop;
+        xdg.mime.defaultApplications."x-scheme-handler/mailto" = lib.mkIf config.ojuny.browser.defaults.mailto browserDesktop;
       };
     };
 
