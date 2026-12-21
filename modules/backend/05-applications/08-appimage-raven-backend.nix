@@ -335,22 +335,29 @@
     in
     {
       config = {
-        programs.raven.enable = lib.mkIf (cfg.engine == "raven") true;
+        assertions = [
+          {
+            assertion = cfg.engine != "raven" || pkgs.stdenv.hostPlatform.isx86_64;
+            message = "The Raven Windows engine is only supported on x86_64-linux.";
+          }
+        ];
 
-        programs.raven.package = lib.mkIf (cfg.engine == "raven" && (config.ojuny.raven.printers || config.ojuny.raven.vst3))
+        programs.raven.enable = lib.mkIf (cfg.engine == "raven" && pkgs.stdenv.hostPlatform.isx86_64) true;
+
+        programs.raven.package = lib.mkIf (cfg.engine == "raven" && pkgs.stdenv.hostPlatform.isx86_64 && (config.ojuny.raven.printers || config.ojuny.raven.vst3))
           (platform.mkOverride inputs.raven "raven" {
             withPrinters = config.ojuny.raven.printers;
             withVst3 = config.ojuny.raven.vst3;
           });
 
-        desktop.ojuny.mango.rules.window_rule = lib.mkIf (cfg.engine == "raven") [
+        desktop.ojuny.mango.rules.window_rule = lib.mkIf (cfg.engine == "raven" && pkgs.stdenv.hostPlatform.isx86_64) [
           {
             app_id = "ojuny-raven-report";
             is_floating = 1;
           }
         ];
 
-        environment.systemPackages = lib.mkIf (cfg.engine == "raven") [
+        environment.systemPackages = lib.mkIf (cfg.engine == "raven" && pkgs.stdenv.hostPlatform.isx86_64) [
           ravenRefresh
           ravenReport
           ravenRun
@@ -363,7 +370,7 @@
           ravenBatDesktop
         ];
 
-        system.activationScripts.ojuny-raven-refresh = lib.mkIf (cfg.engine == "raven") {
+        system.activationScripts.ojuny-raven-refresh = lib.mkIf (cfg.engine == "raven" && pkgs.stdenv.hostPlatform.isx86_64) {
           deps = [ "users" ];
           text = lib.concatMapStrings (user: ''
             if [ -d ${lib.escapeShellArg user.home} ]; then
@@ -372,7 +379,7 @@
           '') (lib.filter (user: user.isNormalUser && user.home != "/") (lib.attrValues config.users.users));
         };
 
-        xdg.mime.defaultApplications = lib.mkIf (cfg.engine == "raven") {
+        xdg.mime.defaultApplications = lib.mkIf (cfg.engine == "raven" && pkgs.stdenv.hostPlatform.isx86_64) {
           "application/x-ms-dos-executable" = lib.mkDefault "ojuny-raven.desktop";
           "application/vnd.microsoft.portable-executable" = lib.mkDefault "ojuny-raven.desktop";
           "application/x-msdownload" = lib.mkDefault "ojuny-raven.desktop";

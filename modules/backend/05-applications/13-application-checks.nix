@@ -48,30 +48,34 @@
             name: cfg: builtins.any (package: lib.getName package == name) cfg.environment.systemPackages;
         in
         pkgs.writeText "windows-engine.json" (
-          builtins.toJSON {
-            wine = {
-              exe = wine.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
-              msi = wine.config.xdg.mime.defaultApplications."application/x-msi" or null;
-              bat = wine.config.xdg.mime.defaultApplications."application/x-bat" or null;
-              hasWine = hasPackage "ojuny-wine" wine.config;
-              hasWinetricks = hasPackage "winetricks" wine.config;
-              hasRaven = hasPackage "ojuny-raven" wine.config;
-              ravenEnabled = wine.config.programs.raven.enable;
-              refresh = wine.config.system.activationScripts ? ojuny-wine-refresh;
-            };
-            raven = {
-              exe = raven.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
-              msi = raven.config.xdg.mime.defaultApplications."application/x-msi" or null;
-              bat = raven.config.xdg.mime.defaultApplications."application/x-bat" or null;
-              hasWine = hasPackage "ojuny-wine" raven.config;
-              hasRaven = hasPackage "ojuny-raven" raven.config;
-              ravenEnabled = raven.config.programs.raven.enable;
-              refresh = raven.config.system.activationScripts ? ojuny-raven-refresh;
-            };
-            none = {
-              exe = none.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
-            };
-          }
+          builtins.toJSON (
+            {
+              wine = {
+                exe = wine.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+                msi = wine.config.xdg.mime.defaultApplications."application/x-msi" or null;
+                bat = wine.config.xdg.mime.defaultApplications."application/x-bat" or null;
+                hasWine = hasPackage "ojuny-wine" wine.config;
+                hasWinetricks = hasPackage "winetricks" wine.config;
+                hasRaven = hasPackage "ojuny-raven" wine.config;
+                ravenEnabled = wine.config.programs.raven.enable;
+                refresh = wine.config.system.activationScripts ? ojuny-wine-refresh;
+              };
+              none = {
+                exe = none.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+              };
+            }
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
+              raven = {
+                exe = raven.config.xdg.mime.defaultApplications."application/x-ms-dos-executable" or null;
+                msi = raven.config.xdg.mime.defaultApplications."application/x-msi" or null;
+                bat = raven.config.xdg.mime.defaultApplications."application/x-bat" or null;
+                hasWine = hasPackage "ojuny-wine" raven.config;
+                hasRaven = hasPackage "ojuny-raven" raven.config;
+                ravenEnabled = raven.config.programs.raven.enable;
+                refresh = raven.config.system.activationScripts ? ojuny-raven-refresh;
+              };
+            }
+          )
         );
 
       mountImageMime =
@@ -235,15 +239,26 @@
               .wine.hasRaven == false and
               .wine.ravenEnabled == false and
               .wine.refresh == true and
-              .raven.exe == "ojuny-raven.desktop" and
-              .raven.msi == "ojuny-raven-msi.desktop" and
-              .raven.bat == "ojuny-raven-bat.desktop" and
-              .raven.hasWine == false and
-              .raven.hasRaven == true and
-              .raven.ravenEnabled == true and
-              .raven.refresh == true and
               .none.exe == null
             ' ${windowsEngine} >/dev/null
+            ${
+              if pkgs.stdenv.hostPlatform.isx86_64 then
+                ''
+                  jq -e '
+                    .raven.exe == "ojuny-raven.desktop" and
+                    .raven.msi == "ojuny-raven-msi.desktop" and
+                    .raven.bat == "ojuny-raven-bat.desktop" and
+                    .raven.hasWine == false and
+                    .raven.hasRaven == true and
+                    .raven.ravenEnabled == true and
+                    .raven.refresh == true
+                  ' ${windowsEngine} >/dev/null
+                ''
+              else
+                ''
+                  jq -e '.raven == null' ${windowsEngine} >/dev/null
+                ''
+            }
             touch $out
           '';
 

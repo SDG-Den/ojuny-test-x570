@@ -87,7 +87,7 @@
         # plymouthd holds it. Quit Plymouth with the last frame retained before
         # greetd starts sway; the retained splash stays visible until sway draws.
         systemd.services.greetd.preStart = lib.mkIf config.ojuny.plymouth.enable ''
-          ${lib.getExe' config.boot.plymouth.package "plymouth"} quit --retain-splash || true
+          ${pkgs.coreutils}/bin/timeout 5 ${lib.getExe' config.boot.plymouth.package "plymouth"} quit --retain-splash || true
         '';
 
         systemd.services.plymouth-quit.enable = lib.mkIf config.ojuny.plymouth.enable false;
@@ -98,7 +98,7 @@
           unitConfig.ConditionPathExists = "/run/plymouth/pid";
           serviceConfig = {
             Type = "oneshot";
-            ExecStart = "-${lib.getExe' config.boot.plymouth.package "plymouth"} quit --retain-splash";
+            ExecStart = "-${pkgs.coreutils}/bin/timeout 5 ${lib.getExe' config.boot.plymouth.package "plymouth"} quit --retain-splash";
           };
         };
 

@@ -1,5 +1,13 @@
 { inputs, ... }:
 {
+  flake.legacyPackages = inputs.nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (
+    system:
+    import inputs.nixpkgs {
+      inherit system;
+      overlays = [ inputs.nixpkgs-fexwrapped.overlays.default ];
+    }
+  );
+
   perSystem = { pkgs, system, ... }:
     let
       platform = import ../../packages/platform-package.nix { inherit inputs pkgs; };

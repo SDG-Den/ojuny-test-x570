@@ -18,6 +18,12 @@
       autoRotateFixture = fixture.extendModules {
         modules = [ { services.nix-settings-gui.monitors."eDP-1".autoRotation = lib.mkForce true; } ];
       };
+      steamFixture = fixture.extendModules {
+        modules = [ { programs.steam.enable = lib.mkForce true; } ];
+      };
+      steamOffFixture = steamFixture.extendModules {
+        modules = [ { ojuny.steam.theme = lib.mkForce false; } ];
+      };
       payload = pkgs.writeText "desktop-interaction-eval.json" (
         builtins.toJSON {
           quakeRule = findRule fixture.config "org.ojuny.quake";
@@ -43,11 +49,8 @@
           displayAll = fixture.config.desktop.ojuny.mango.binds.common.displayAll;
           steamTheme = fixture.config.ojuny.steam.theme;
           steamThemeName = fixture.config.ojuny.steam.themeName;
-          steamPackage = fixture.config.programs.steam.package.pname or "";
-          steamOffPackage =
-            (fixture.extendModules {
-              modules = [ { ojuny.steam.theme = lib.mkForce false; } ];
-            }).config.programs.steam.package.pname or "";
+          steamPackage = steamFixture.config.programs.steam.package.pname or "";
+          steamOffPackage = steamOffFixture.config.programs.steam.package.pname or "";
           autoRotateExec =
             autoRotateFixture.config.systemd.user.services.ojuny-auto-rotate.serviceConfig.ExecStart;
           autoRotateSensor = autoRotateFixture.config.hardware.sensor.iio.enable;

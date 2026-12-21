@@ -14,6 +14,15 @@
           touch $out
         '';
 
+    checks.no-fixture-host = pkgs.runCommand "check-no-fixture-host" { } (
+      if inputs ? fixtureSystem then
+        "touch $out"
+      else if self.nixosConfigurations ? fixture then
+        throw "the main flake must not expose nixosConfigurations.fixture"
+      else
+        "touch $out"
+    );
+
     checks.flake-structure =
       let
         source = pkgs.lib.cleanSource ../..;

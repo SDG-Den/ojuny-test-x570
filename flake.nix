@@ -167,7 +167,7 @@
   outputs =
     inputs@{ ... }:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } (
-      { self, ... }: {
+      { ... }: {
         imports = [
           (inputs.import-tree ./modules)
           inputs.flake-parts.flakeModules.modules
@@ -175,17 +175,6 @@
         ];
 
         systems = [ "x86_64-linux" "aarch64-linux" ];
-
-        perSystem =
-          { pkgs, ... }:
-          {
-            checks.no-fixture-host = pkgs.runCommand "check-no-fixture-host" { } (
-              if self.nixosConfigurations ? fixture then
-                throw "the main flake must not expose nixosConfigurations.fixture"
-              else
-                "touch $out"
-            );
-          };
       }
     );
 }
