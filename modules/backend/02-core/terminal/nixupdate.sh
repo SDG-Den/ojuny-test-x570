@@ -7,11 +7,7 @@ flakepath="$OJUNY_REPO_PATH"
 sudo echo "rebuilding configuration $(hostname) using path $flakepath"
 git -C $flakepath pull
 
-if which nom; then
-    sudo nixos-rebuild switch --flake $flakepath#$(hostname) |& nom
-else
-    sudo nixos-rebuild switch --flake $flakepath#$(hostname)
-fi
+sudo ojuny rebuild
 
 if mmsg get cursorpos; then
     dms kill

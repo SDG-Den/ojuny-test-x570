@@ -37,7 +37,7 @@
       services.nix-settings-gui.integration.splashEndCmd = "ojuny-login-splash-stop";
 
       # @option widget = "text"; label = "Rebuild command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command the GUI runs in the rebuild terminal. The user config overrides it.";
-      services.nix-settings-gui.integration.rebuildCommand = "ojuny rebuild";
+      services.nix-settings-gui.integration.rebuildCommand = "sudo ojuny rebuild";
 
       # @option widget = "text"; label = "Reload command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command the rebuild wrapper runs after a successful build. The user config overrides it.";
       services.nix-settings-gui.integration.reloadCommand = "/run/current-system/sw/bin/ojuny-config --links-only && dms kill && mmsg dispatch spawn_shell,dms run --session";

@@ -280,7 +280,7 @@
       "setup.rebuild" = {
         icon = "restart_alt";
         label = "Rebuild System";
-        action = "ghostty -e zsh -c sudo nixos-rebuild switch --flake $OJUNY_REPO_PATH#$(hostname)";
+        action = "ghostty -e zsh -c sudo ojuny rebuild";
         title = "Rebuild System";
       };
       "setup.dev-link" = {
