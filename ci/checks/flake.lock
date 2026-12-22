@@ -2477,11 +2477,11 @@
         "tinted-theming": "tinted-theming_3"
       },
       "locked": {
-        "lastModified": 1797940853,
-        "narHash": "sha256-PXwGkDGbQ3toJx8FpMpltMQjEaF2cwo5kB7D/Ykqx+M=",
+        "lastModified": 1797941387,
+        "narHash": "sha256-VNZkfuOahnADOYek/BoFkpoo2Q90Q+Nm3u3iYuOKzu4=",
         "owner": "ojuny-project",
         "repo": "ojuny-welcome",
-        "rev": "503c6c9b36595a57dd4579d57801285ee944659c",
+        "rev": "b2544a679c6d444b06dd974a56c6516e56c835d2",
         "type": "github"
       },
       "original": {
