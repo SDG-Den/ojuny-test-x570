@@ -257,6 +257,33 @@
               touch $out
             '';
 
+      checks.vscodium-desktop =
+        let
+          lib = pkgs.lib;
+          fixture = localFixture.extendModules {
+            modules = [
+              {
+                ojuny.patches = lib.mkForce true;
+                ojuny.patch.development.enable = lib.mkForce true;
+              }
+            ];
+          };
+          vscodium = fixture.config.home-manager.users.user.programs.vscodium.package;
+        in
+        assert
+          fixture.config.home-manager.users.user.programs.vscodium.profiles.nix.userSettings."terminal.integrated.defaultProfile.linux"
+          == "zsh";
+        pkgs.runCommand "check-vscodium-desktop"
+          {
+            nativeBuildInputs = with pkgs; [ gnugrep ];
+          }
+          ''
+            test -x ${vscodium}/bin/codium
+            test -f ${vscodium}/share/applications/codium.desktop
+            grep -q 'Exec=${vscodium}/bin/codium' ${vscodium}/share/applications/codium.desktop
+            touch $out
+          '';
+
       checks.border-thickness =
         let
           lib = pkgs.lib;

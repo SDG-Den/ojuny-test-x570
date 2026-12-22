@@ -1,13 +1,22 @@
 { self, inputs, ... }: {
 
   flake.modules.nixos.desktop-gestures-backend =
-    { config, lib, ... }:
+    { config, lib, pkgs, ... }:
 
     let
       # mango stores booleans as the integers 0 and 1, so this is exposed as a
       # switch under ojuny.mango.* and written back as 0/1 below.
       flagDefaults = {
         gesture_live = true;
+      };
+
+      # add pinch control script
+      pinchControl = pkgs.writeShellApplication {
+        name = "ojuny-pinchcontrol";
+        runtimeInputs = [
+          pkgs.coreutils
+        ];
+        text = builtins.readFile ./pinch.sh;
       };
 
       # Every mango swipe gesture: 3- or 4-finger, four directions — 8 total.
@@ -68,6 +77,34 @@
           dispatcher = "toggleoverview";
           args = "0";
           description = "4-finger up";
+          enableDefault = false;
+        };
+        "3-finger pinch-in" = {
+          keys = [ "inward" "3" ];
+          dispatcher = "spawn_shell";
+          args = "ojuny-pinchcontrol in 3";
+          description = "3-finger pinch-in";
+          enableDefault = false;
+        };
+        "3-finger pinch-out" = {
+          keys = [ "outward" "3" ];
+          dispatcher = "spawn_shell";
+          args = "ojuny-pinchcontrol out 3";
+          description = "3-finger pinch-out";
+          enableDefault = false;
+        };
+        "4-finger pinch-in" = {
+          keys = [ "inward" "4" ];
+          dispatcher = "spawn_shell";
+          args = "ojuny-pinchcontrol in 4";
+          description = "4-finger pinch-in";
+          enableDefault = false;
+        };
+        "4-finger pinch-out" = {
+          keys = [ "outward" "4" ];
+          dispatcher = "spawn_shell";
+          args = "ojuny-pinchcontrol out 4";
+          description = "4-finger pinch-out";
           enableDefault = false;
         };
       };
@@ -135,6 +172,7 @@
               description = gestureDefaults.${name}.description;
             })
             (lib.filterAttrs (name: _: config.ojuny.mango.gesture.${name}.enable) gestureDefaults);
+        environment.systemPackages = [ pinchControl ];
 
       };
     };

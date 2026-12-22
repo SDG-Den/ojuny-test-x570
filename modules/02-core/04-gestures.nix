@@ -59,6 +59,30 @@
             dispatcher = "toggleoverview";
             args = "0";
           };
+          "3-finger pinch-in" = {
+            enable = true;
+            dispatcher = "spawn_shell";
+            args = "ojuny-pinchcontrol in 3";
+
+          };
+          "3-finger pinch-out" = {
+            enable = true;
+            dispatcher = "spawn_shell";
+            args = "ojuny-pinchcontrol out 3";
+
+          };
+          "4-finger pinch-in" = {
+            enable = true;
+            dispatcher = "spawn_shell";
+            args = "ojuny-pinchcontrol in 4";
+
+          };
+          "4-finger pinch-out" = {
+            enable = true;
+            dispatcher = "spawn_shell";
+            args = "ojuny-pinchcontrol out 4";
+
+          };
         };
 
         # Swipe tuning
