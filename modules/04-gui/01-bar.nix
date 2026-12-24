@@ -17,7 +17,7 @@
 
       config = {
 
-        # @option widget = "dropdown"; label = "Preset"; order = 1; choices = [ "default" "taskbar" "status" "sidebar-left" "sidebar-right" "caelestia" "goth" "simple-island" "simple-bar" "custom" "none" ]; description = "Active bar preset. Apply with Save and Rebuild.";
+        # @option widget = "bar-presets"; label = "Preset"; order = 1; choices = [ "default" "taskbar" "status" "sidebar-left" "sidebar-right" "caelestia" "goth" "simple-island" "simple-bar" "custom" "none" ]; description = "Active bar preset. Apply with Save and Rebuild.";
         ojuny.dux.barPreset = "default";
 
         # @option widget = "bar"; label = "Custom bar"; visibleWhen.path = "ojuny.dux.barPreset"; visibleWhen.equals = "custom";
