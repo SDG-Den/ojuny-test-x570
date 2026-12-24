@@ -11,8 +11,8 @@
       adwaitaForSteam = pkgs.fetchFromGitHub {
         owner = "tkashkin";
         repo = "Adwaita-for-Steam";
-        rev = "e119cbdcdec6cd868a9c4afa47e6a5d6d348f342";
-        hash = "sha256-BflUVdtuAEDhtoEkF9w0JntaKVUNud3prxMGDST+Tkk=";
+        rev = "8af0dd93048dca6609e7a05ff9cd8083531be9c4";
+        hash = "sha256-6d6LGoA2DACvMQAmN3T5Qy/fFCsKq7jGv90trTLgiQw=";
       };
 
       steamTheme = pkgs.writeShellApplication {

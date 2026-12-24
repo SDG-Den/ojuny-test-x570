@@ -13,11 +13,12 @@
         else
           null;
       resources = self.lib.build-resources report;
+      maxJobs = toString config.ojuny.nix.maxJobs;
     in
     {
       options.ojuny.nix = {
         maxJobs = lib.mkOption {
-          type = lib.types.str;
+          type = lib.types.either lib.types.str lib.types.ints.positive;
           default = "auto";
           description = "Maximum concurrent build jobs: auto derives a CPU- and memory-bounded value from hardware; explicit positive integers override it.";
         };
@@ -31,17 +32,12 @@
       config = {
         assertions = [
           {
-            assertion =
-              config.ojuny.nix.maxJobs == "auto" || builtins.match "[1-9][0-9]*" config.ojuny.nix.maxJobs != null;
-            message = "ojuny.nix.maxJobs must be \"auto\" or a positive integer string";
+            assertion = maxJobs == "auto" || builtins.match "[1-9][0-9]*" maxJobs != null;
+            message = "ojuny.nix.maxJobs must be \"auto\" or a positive integer";
           }
         ];
 
-        nix.settings.max-jobs =
-          if config.ojuny.nix.maxJobs == "auto" then
-            resources.maxJobs
-          else
-            lib.toInt config.ojuny.nix.maxJobs;
+        nix.settings.max-jobs = if maxJobs == "auto" then resources.maxJobs else lib.toInt maxJobs;
         nix.settings.cores =
           if config.ojuny.nix.cores == 0 then resources.cores else config.ojuny.nix.cores;
 

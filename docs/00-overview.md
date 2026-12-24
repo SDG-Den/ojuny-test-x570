@@ -76,8 +76,8 @@ Binding for the rest of the spec.
 - `raven` (optional experimental Windows runtime; `ojuny-project/raven` on the
   `nix-flake` branch until the packaging is upstreamed)
 - `simple-nix-update-gui` (update GUI, state daemon, tray)
-- `stylix` (provides the base16 theme presets through its `tinted-schemes`
-  input)
+- `stylix` (provides the base16 theme presets through the `tinted-theming`
+  input pinned by `nix-settings-gui`)
 - `nixos-hardware` (x86_64 laptop and desktop profiles; one profile per
   machine, selected automatically from `facter.json` or manually on the
   Hardware report page)

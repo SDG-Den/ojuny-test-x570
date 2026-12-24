@@ -16,7 +16,7 @@
           config.ojuny.accessibility.highContrastPalette
         else
           config.ojuny.style.palette;
-      schemePath = "${inputs.stylix.inputs.tinted-schemes}/base16/${schemeName}.yaml";
+      schemePath = "${inputs.nix-settings-gui.inputs.tinted-theming}/base16/${schemeName}.yaml";
     in
     {
       options.ojuny.style = {
