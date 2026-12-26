@@ -192,7 +192,7 @@
         ojuny.mango.flag.drag_tile_to_tile = true;
 
         # @option widget = "spin"; label = "Drag-to-tile corner"; group = "Dragging"; min = 0; max = 4; description = "0 none, 1-3 corner, 4 auto-detect."; advanced = true; applyCommand = "mmsg dispatch setoption,drag_corner,%%val%%";
-        desktop.ojuny.mango.global.drag_corner = 0;
+        desktop.ojuny.mango.global.drag_corner = 4;
 
         # @option widget = "switch"; label = "Warp cursor while dragging"; group = "Dragging"; hidden = true; applyCommand = "mmsg dispatch setoption,drag_warp_cursor,$(case %%val%% in true) echo 1;; *) echo 0;; esac)";
         ojuny.mango.flag.drag_warp_cursor = true;
