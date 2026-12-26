@@ -29,6 +29,7 @@
 
       fileManagerMimeTypes = [
         "inode/directory"
+        "inode/mount-point"
         "x-scheme-handler/trash"
         "x-scheme-handler/sftp"
         "x-scheme-handler/smb"

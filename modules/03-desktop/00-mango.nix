@@ -10,7 +10,6 @@
     desktop.ojuny.enable = true;
 
     xdg.portal.extraPortals = [
-      pkgs.xdg-desktop-portal-generic
       (import ../../packages/ojuny-remote-portal.nix { inherit pkgs; })
     ];
 
