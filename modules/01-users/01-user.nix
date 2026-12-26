@@ -30,6 +30,7 @@
             "wheel"
             "video"
             "input"
+            "uinput"
           ];
           hashedPassword = "$y$j9T$E8EmnxzkCLsphRMZbqKW/1$estItGAST4R1l5OTZaSUJLWUYvlAEGVLRTGar5d0osC";
           openssh.authorizedKeys.keys = [ ];

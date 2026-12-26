@@ -21,26 +21,16 @@
       enabled = config.desktop.ojuny.dux.plugins.dankKDEConnect.enable;
     in
     {
-      # The switch lives on the DMS plugins page. Valent and the DMS KDE
-      # Connect plugin share one state.
-      programs.kdeconnect.enable = enabled;
+      # kcd is the phone connect daemon; keep the KDE Connect package off.
+      programs.kdeconnect.enable = false;
 
-      # themed fork of KDE Connect used by stylix; parity with dendrite desktop-svc.nix.
-      programs.kdeconnect.package = lib.mkDefault pkgs.valent;
+      # kcd remote input creates virtual input devices through uinput.
+      hardware.uinput.enable = lib.mkIf enabled true;
 
-      # valent's sftp plugin mounts the device under /run/user/<uid>/gvfs and runs
-      # `ssh-add` to register the device key, so gvfs and a reachable agent are required.
-      services.gvfs.enable = true;
-      programs.ssh.startAgent = true;
-      environment.etc."environment.d/50-ssh-agent.conf".text = ''
-        SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent
-      '';
+      # kcd's sftp plugin mounts the phone with sshfs.
+      environment.systemPackages = lib.mkIf enabled [ pkgs.sshfs-fuse ];
 
-      # KDE Connect is the one default open port. nixpkgs opens TCP/UDP
-      # 1714-1764 on every interface, so replace that with source-scoped rules.
-      networking.firewall.allowedTCPPortRanges = lib.mkIf enabled (lib.mkForce [ ]);
-      networking.firewall.allowedUDPPortRanges = lib.mkIf enabled (lib.mkForce [ ]);
-
+      # kcd uses UDP/TCP 1716 and TCP 1739-1764. Keep only source-scoped rules.
       networking.firewall.extraCommands = lib.mkIf (enabled && config.networking.firewall.enable) ''
         for source in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16; do
           iptables -w -A nixos-fw -s "$source" -p tcp --dport 1714:1764 -j nixos-fw-accept
@@ -52,6 +42,73 @@
         done
       '';
 
+    };
+
+  flake.modules.homeManager.applications-kdeconnect =
+    {
+      lib,
+      osConfig ? { },
+      pkgs,
+      ...
+    }:
+    let
+      enabled = (osConfig.desktop.ojuny.dux.plugins or { }).dankKDEConnect.enable or false;
+      kcd = pkgs.buildGoModule {
+        pname = "kcd";
+        version = "e24fe0d";
+        src = inputs.kcd;
+        vendorHash = "sha256-is7t5CaZA6HRaRzyGXTtgne/n7N2G0ffOTpj7mZGq6k=";
+        subPackages = [ "cmd/kcd" ];
+        env.CGO_ENABLED = "0";
+        ldflags = [
+          "-s"
+          "-w"
+          "-X main.version=e24fe0d"
+        ];
+      };
+      kcdPath = lib.makeBinPath [
+        pkgs.coreutils
+        pkgs.openssh
+        pkgs.sshfs-fuse
+        pkgs.wl-clipboard
+        pkgs.wtype
+        pkgs.xdg-utils
+        pkgs.ydotool
+      ];
+    in
+    {
+      xdg.configFile."kcd/kcd.toml" = lib.mkIf enabled {
+        text = ''
+          device_name = "${(osConfig.networking or { }).hostName or "ojuny"}"
+
+          [mousepad]
+          backend = "auto"
+
+          [presenter]
+          backend = "auto"
+
+          [sftp]
+          backend = "auto"
+          auto_open = true
+        '';
+      };
+
+      home.packages = lib.mkIf enabled [ kcd ];
+
+      systemd.user.services.kcd = lib.mkIf enabled {
+        Unit = {
+          Description = "Headless KDE Connect daemon";
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+        };
+        Service = {
+          ExecStart = "${kcd}/bin/kcd daemon";
+          Environment = "PATH=${kcdPath}:/run/current-system/sw/bin:/run/wrappers/bin";
+          Restart = "on-failure";
+          RestartSec = "2";
+        };
+        Install.WantedBy = [ "default.target" ];
+      };
     };
 
 }
