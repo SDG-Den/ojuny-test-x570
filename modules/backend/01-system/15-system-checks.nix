@@ -226,6 +226,7 @@
           throw "the development patch does not install the projects picker"
         else
           assert fixture.config.systemd.user.services ? ojuny-projects-cache;
+          assert fixture.config.systemd.user.services ? ojuny-projects-watch;
           assert fixture.config.systemd.user.timers ? ojuny-projects-cache;
           pkgs.runCommand "check-projects-cache"
             {
