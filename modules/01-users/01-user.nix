@@ -29,6 +29,7 @@
             "networkmanager"
             "video"
             "input"
+            "uinput"
             "docker"
             "wheel"
           ];

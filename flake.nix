@@ -162,6 +162,16 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    kcd = {
+      url = "github:bethropolis/kcd/e24fe0d7c710c6b5b5c61bb87ff496999205072e";
+      flake = false;
+    };
+
+    dux-plugins = {
+      url = "github:duxlabs-dev/dux-plugins/6ce8fb82a0df080cc927eef9140e2711b64ef6ea";
+      flake = false;
+    };
+
     desktop-scratchpad = {
       url = "github:ojuny-project/desktop-scratchpad";
     };

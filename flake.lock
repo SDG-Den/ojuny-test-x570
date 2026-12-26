@@ -532,6 +532,23 @@
         "type": "github"
       }
     },
+    "dux-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798297970,
+        "narHash": "sha256-emVMIwkuw3NTWsFNYoRDrhbk3EiHcpkCewvLXVcz5CE=",
+        "owner": "duxlabs-dev",
+        "repo": "dux-plugins",
+        "rev": "6ce8fb82a0df080cc927eef9140e2711b64ef6ea",
+        "type": "github"
+      },
+      "original": {
+        "owner": "duxlabs-dev",
+        "repo": "dux-plugins",
+        "rev": "6ce8fb82a0df080cc927eef9140e2711b64ef6ea",
+        "type": "github"
+      }
+    },
     "dux-qt-base": {
       "inputs": {
         "nixpkgs": [
@@ -1498,6 +1515,23 @@
         "type": "github"
       }
     },
+    "kcd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798173893,
+        "narHash": "sha256-JcPRy6jbEii7TSvVN8PPm80VCGeQ54/hFYGwky1Do94=",
+        "owner": "bethropolis",
+        "repo": "kcd",
+        "rev": "e24fe0d7c710c6b5b5c61bb87ff496999205072e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bethropolis",
+        "repo": "kcd",
+        "rev": "e24fe0d7c710c6b5b5c61bb87ff496999205072e",
+        "type": "github"
+      }
+    },
     "lanzaboote": {
       "inputs": {
         "crane": "crane",
@@ -2446,11 +2480,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798290722,
-        "narHash": "sha256-F/0QgefGQvtSqAZof4AUs1SKcR7eRz4xShcuXK9vkwU=",
+        "lastModified": 1798310273,
+        "narHash": "sha256-tLuA4cO5qzqkQoBmrGV5oMjtjg+dAH6SnqbHBwDnB2g=",
         "owner": "ojuny-project",
         "repo": "ojuny-patches",
-        "rev": "617e6a244f6deedc8b0d1b3743dc7dceab875a6b",
+        "rev": "5f1f5c07fa29edb7a803f3037ee449fb4a2cc99b",
         "type": "github"
       },
       "original": {
@@ -2558,10 +2592,12 @@
         "dux-edit": "dux-edit",
         "dux-greeter": "dux-greeter",
         "dux-icons": "dux-icons",
+        "dux-plugins": "dux-plugins",
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "kcd": "kcd",
         "lanzaboote": "lanzaboote",
         "nix-builder-discovery": "nix-builder-discovery",
         "nix-cache-discovery": "nix-cache-discovery",

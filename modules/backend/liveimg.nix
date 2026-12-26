@@ -1,4 +1,9 @@
-{ self, inputs, lib, ... }:
+{
+  self,
+  inputs,
+  lib,
+  ...
+}:
 {
   flake.modules.nixos.liveimg-base = {
     imports = [
@@ -84,6 +89,7 @@
       self.modules.homeManager.stylix-colors
       self.modules.homeManager.users-user-editor
       self.modules.homeManager.applications-browser
+      self.modules.homeManager.applications-kdeconnect
       self.modules.homeManager.applications-multimedia-player
       self.modules.homeManager.applications-obsidian
       self.modules.homeManager.applications-vesktop
