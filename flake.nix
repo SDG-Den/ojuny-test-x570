@@ -176,6 +176,10 @@
       url = "github:ojuny-project/desktop-scratchpad";
     };
 
+    zen-browser = {
+      url = "github:youwen5/zen-browser-flake";
+    };
+
   };
 
   outputs =
