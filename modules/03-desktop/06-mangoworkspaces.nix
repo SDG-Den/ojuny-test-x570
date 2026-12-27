@@ -53,7 +53,7 @@
         ojuny.mango.flag.tag_carousel = false;
 
         # @option widget = "layout"; label = "Default Layout"; group = "Workspaces"; groupOrder = 5; order = 20; choices = [ "tile" "dwindle" "scroller" "monocle" "deck" "grid" "fair" "vertical_scroller" "vertical_tile" "vertical_fair" "vertical_grid" "vertical_deck" "right_tile" "center_tile" ]; description = "Layout used by tags without an explicit per-workspace row.";
-        ojuny.workspaces.defaultLayout = "scroller";
+        ojuny.workspaces.defaultLayout = "fair";
 
         # @option widget = "switch"; label = "Overflow layout"; group = "Overflow layout"; groupOrder = 15; order = 5; description = "Switch the active workspace to the overflow layout when it holds the configured number of tiled windows. The previous layout is restored when the count drops below it.";
         ojuny.workspaces.overflow.enable = false;

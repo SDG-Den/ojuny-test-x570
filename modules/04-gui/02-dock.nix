@@ -52,20 +52,12 @@
         # Dock
         # @option widget = "dock"; label = "Dock";
         desktop.ojuny.dux.dockConfigs.dock = {
-          widgets = {
-            dockLauncher = {
-              enabled = true;
-              _order = 10;
-            };
-            appsDock = {
-              enabled = true;
-              _order = 20;
-            };
-            dockTrash = {
-              enabled = true;
-              _order = 30;
-            };
-          };
+          enabled = false;
+          _order = 10;
+          enabled = true;
+          _order = 20;
+          enabled = true;
+          _order = 30;
           enabled = true;
           name = "Dock";
           _order = 10;
