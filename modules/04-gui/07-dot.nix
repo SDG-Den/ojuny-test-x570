@@ -19,7 +19,7 @@
 
         # Dot
         # @option widget = "switch"; label = "Show the dot"; group = "Dot"; groupOrder = 10; order = 10; description = "Enable the free-floating dot. The selected bar is not changed.";
-        ojuny.dux.dot.enabled = false;
+        ojuny.dux.dot.enabled = true;
 
         # @option widget = "slider"; label = "Size"; group = "Dot"; groupOrder = 10; order = 30; min = 24; max = 160; step = 1; unit = "px"; description = "Diameter of the dot.";
         ojuny.dux.dot.islandFreeSize = 48;
@@ -73,16 +73,16 @@
         ojuny.dux.dot.islandSharedRouting = "normal";
 
         # @option widget = "switch"; label = "Always open launcher here"; group = "Dot behaviour"; groupOrder = 15; visibleWhen.path = "ojuny.dux.dot.islandSharedRouting"; visibleWhen.notEquals = "always"; order = 20; description = "Route launcher shortcuts to the dot even when a bar provides a launcher. Off follows the shared shortcuts rule.";
-        ojuny.dux.dot.routeLauncher = false;
+        ojuny.dux.dot.routeLauncher = true;
 
         # @option widget = "switch"; label = "Always open control center here"; group = "Dot behaviour"; groupOrder = 15; visibleWhen.path = "ojuny.dux.dot.islandSharedRouting"; visibleWhen.notEquals = "always"; order = 30; description = "Route control center shortcuts to the dot even when a bar provides a control center. Off follows the shared shortcuts rule.";
-        ojuny.dux.dot.routeControlCenter = false;
+        ojuny.dux.dot.routeControlCenter = true;
 
         # @option widget = "switch"; label = "Always open notification center here"; group = "Dot behaviour"; groupOrder = 15; visibleWhen.path = "ojuny.dux.dot.islandSharedRouting"; visibleWhen.notEquals = "always"; order = 40; description = "Route notification center shortcuts to the dot even when a bar provides a notification center. Off follows the shared shortcuts rule.";
-        ojuny.dux.dot.routeNotificationCenter = false;
+        ojuny.dux.dot.routeNotificationCenter = true;
 
         # @option widget = "switch"; label = "Always open clipboard here"; group = "Dot behaviour"; groupOrder = 15; visibleWhen.path = "ojuny.dux.dot.islandSharedRouting"; visibleWhen.notEquals = "always"; order = 50; description = "Route clipboard shortcuts to the dot even when a bar provides a clipboard. Off follows the shared shortcuts rule.";
-        ojuny.dux.dot.routeClipboard = false;
+        ojuny.dux.dot.routeClipboard = true;
 
         # @option widget = "switch"; label = "Always open power menu here"; group = "Dot behaviour"; groupOrder = 15; visibleWhen.path = "ojuny.dux.dot.islandSharedRouting"; visibleWhen.notEquals = "always"; order = 60; description = "Route power menu shortcuts to the dot even when a bar provides a power menu. Off follows the shared shortcuts rule.";
         ojuny.dux.dot.routePowerMenu = false;
