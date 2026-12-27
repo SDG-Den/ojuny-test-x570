@@ -33,13 +33,13 @@
         stylix.polarity = "dark";
 
         # @option widget = "theme"; label = "Color palette"; group = "Theme"; description = "A base16 scheme."; groupOrder = 10; order = 40;
-        ojuny.style.palette = "everforest-dark-hard";
+        ojuny.style.palette = "da-one-ocean";
 
         # @option widget = "slider"; label = "Popup opacity"; group = "Theme"; groupOrder = 10; order = 50; min = 0.0; max = 1.0; step = 0.05; description = "Opacity of Dux Modular Shell popups and overlays."; applyCommand = "dms ipc call settings set popupTransparency %%val%%";
         stylix.opacity.popups = 1.0;
 
         # @option widget = "wallpaper"; wallpaperDir = "./wallpapers"; presetSource = "ojuny-desktop"; presetOption = "desktop.ojuny.wallpaper"; label = "Wallpaper"; group = "Wallpaper"; nullable = true; groupOrder = 15; order = 10; applyCommand = "case %%val%% in */*) dms ipc call wallpaper set %%val%% ;; esac";
-        ojuny.style.wallpaperPreset = "floyd";
+        ojuny.style.wallpaperPreset = "abstract";
 
         # @option widget = "switch"; label = "Include bundled wallpapers in cycling"; group = "Wallpaper"; groupOrder = 15; order = 20;
         ojuny.style.wallpaperCycleIncludeBuiltins = true;
