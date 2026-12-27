@@ -38,7 +38,7 @@ in
 
       config = {
         # @option widget = "switch"; label = "Zen Browser"; group = "Zen Browser"; description = "Install Zen Browser.";
-        ojuny.patch.zen-browser.enable = false;
+        ojuny.patch.zen-browser.enable = true;
 
         # @option widget = "switch"; label = "Default browser"; group = "Zen Browser"; visibleWhen.path = "ojuny.patch.zen-browser.enable"; visibleWhen.equals = true; description = "Register Zen for web, PDF, and mail links.";
         ojuny.patch.zen-browser.defaultBrowser = true;
