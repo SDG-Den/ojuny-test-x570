@@ -53,13 +53,13 @@
         ojuny.mango.flag.tag_carousel = false;
 
         # @option widget = "layout"; label = "Default Layout"; group = "Workspaces"; groupOrder = 5; order = 20; choices = [ "tile" "dwindle" "scroller" "monocle" "deck" "grid" "fair" "vertical_scroller" "vertical_tile" "vertical_fair" "vertical_grid" "vertical_deck" "right_tile" "center_tile" ]; description = "Layout used by tags without an explicit per-workspace row.";
-        ojuny.workspaces.defaultLayout = "deck";
+        ojuny.workspaces.defaultLayout = "tile";
 
         # @option widget = "switch"; label = "Overflow layout"; group = "Overflow layout"; groupOrder = 15; order = 5; description = "Switch the active workspace to the overflow layout when it holds the configured number of tiled windows. The previous layout is restored when the count drops below it.";
-        ojuny.workspaces.overflow.enable = false;
+        ojuny.workspaces.overflow.enable = true;
 
         # @option widget = "spin"; label = "Overflow after this many windows"; group = "Overflow layout"; groupOrder = 15; order = 10; min = 1; max = 99; unit = "windows"; visibleWhen.path = "ojuny.workspaces.overflow.enable"; visibleWhen.equals = true; description = "Switch the active workspace to the overflow layout when it holds at least this many tiled windows. Floating windows are not counted.";
-        ojuny.workspaces.overflow.windowCount = 4;
+        ojuny.workspaces.overflow.windowCount = 5;
 
         # @option widget = "layout"; label = "Overflow layout"; group = "Overflow layout"; groupOrder = 15; order = 20; choices = [ "tile" "dwindle" "scroller" "monocle" "deck" "grid" "fair" "vertical_scroller" "vertical_tile" "vertical_fair" "vertical_grid" "vertical_deck" "right_tile" "center_tile" ]; visibleWhen.path = "ojuny.workspaces.overflow.enable"; visibleWhen.equals = true; description = "Layout used when a workspace reaches the overflow window count. The previous layout is restored when the count drops below it.";
         ojuny.workspaces.overflow.layout = "monocle";

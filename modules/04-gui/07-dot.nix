@@ -19,7 +19,7 @@
 
         # Dot
         # @option widget = "switch"; label = "Show the dot"; group = "Dot"; groupOrder = 10; order = 10; description = "Enable the free-floating dot. The selected bar is not changed.";
-        ojuny.dux.dot.enabled = true;
+        ojuny.dux.dot.enabled = false;
 
         # @option widget = "slider"; label = "Size"; group = "Dot"; groupOrder = 10; order = 30; min = 24; max = 160; step = 1; unit = "px"; description = "Diameter of the dot.";
         ojuny.dux.dot.islandFreeSize = 48;
