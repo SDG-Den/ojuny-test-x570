@@ -11,5 +11,5 @@ sudo ojuny rebuild
 
 if mmsg get cursorpos; then
     dms kill
-    mmsg dispatch spawn_shell,dms run --session
+    mmsg dispatch spawn_shell,dms run
 fi

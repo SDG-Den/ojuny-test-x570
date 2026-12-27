@@ -75,6 +75,12 @@
         pkgs.xdg-utils
         pkgs.ydotool
       ];
+      kcdCleanupMounts = pkgs.writeShellScript "kcd-cleanup-sftp-mounts" ''
+        shopt -s nullglob
+        for mount in "''${XDG_RUNTIME_DIR}"/kcd/mnt/kcd-sftp-*; do
+          fusermount3 -uz "$mount" >/dev/null 2>&1 || true
+        done
+      '';
     in
     {
       xdg.configFile."kcd/kcd.toml" = lib.mkIf enabled {
@@ -102,8 +108,9 @@
           PartOf = [ "graphical-session.target" ];
         };
         Service = {
+          ExecStartPre = "${kcdCleanupMounts}";
           ExecStart = "${kcd}/bin/kcd daemon";
-          Environment = "PATH=${kcdPath}:/run/current-system/sw/bin:/run/wrappers/bin";
+          Environment = "PATH=${kcdPath}:/run/wrappers/bin:/run/current-system/sw/bin";
           Restart = "on-failure";
           RestartSec = "2";
         };

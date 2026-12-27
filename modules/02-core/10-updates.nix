@@ -40,7 +40,7 @@
       services.nix-settings-gui.integration.rebuildCommand = "sudo ojuny rebuild";
 
       # @option widget = "text"; label = "Reload command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default command the rebuild wrapper runs after a successful build. The user config overrides it.";
-      services.nix-settings-gui.integration.reloadCommand = "/run/current-system/sw/bin/ojuny-config --links-only && dms kill && mmsg dispatch spawn_shell,dms run --session";
+      services.nix-settings-gui.integration.reloadCommand = "dms kill && mmsg dispatch spawn_shell,dms run";
 
       # @option widget = "text"; label = "Terminal command"; group = "Nix Settings GUI"; groupOrder = 90; advanced = true; description = "Default terminal for the rebuild window. The user config overrides it.";
       services.nix-settings-gui.integration.terminalCommand = "ghostty -e zsh -c";

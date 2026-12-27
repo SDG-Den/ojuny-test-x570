@@ -114,12 +114,12 @@
           # @table-item label = "reloaddux";
           reloaddux = {
             enable = true;
-            value = "/run/current-system/sw/bin/ojuny-config --links-only && dms kill && mmsg dispatch spawn_shell,dms run --session";
+            value = "dms kill && mmsg dispatch spawn_shell,dms run";
           };
           # @table-item label = "reloaddms";
           reloaddms = {
             enable = true;
-            value = "/run/current-system/sw/bin/ojuny-config --links-only && dms kill && mmsg dispatch spawn_shell,dms run --session";
+            value = "dms kill && mmsg dispatch spawn_shell,dms run";
           };
           # @table-item label = "find";
           find = {
