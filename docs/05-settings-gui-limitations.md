@@ -124,7 +124,9 @@ disabled default, imports the backends, and links the Home Manager backend:
 ```
 
 The backend module declares the options and keeps annotated option assignments
-in its `config = { ... }` set, next to any gated install logic:
+in its plain `config = { ... }` set. Keep that set unmerged (do not add
+`// lib.optionalAttrs` around `config`) and keep annotated assignments out of
+any `lib.mkIf` body; gate unannotated install logic with `lib.mkIf`:
 
 ```nix
 { config, lib, pkgs, options, ... }:
@@ -161,16 +163,17 @@ into a list or `lib.mkMerge`.
 ## Checklist before submitting a patch or module
 
 1. Every `@option` above an option assignment sits in that option's backend
-   `config = { ... }` set, directly above the assignment. The wrapper holds
-   only the enable annotation and assignment.
+   plain `config = { ... }` set, directly above the assignment. The wrapper
+   holds only the enable annotation and assignment.
 2. The wrapper imports the NixOS backend and links the Home Manager backend;
    the backend bindings are named `<name>-backend`.
-3. No `@option` appears inside `lib.mkMerge`, a list literal, `map`, `forEach`
-   or `lib.optionalAttrs`.
-4. Install logic that must be conditional uses `lib.mkIf` inside a backend
-   module.
-5. Search the file for `mkMerge` before submitting. If it appears, check that
-   no annotated option is inside it.
+3. No `@option` appears inside a `lib.mkIf` body, `lib.mkMerge`, a list
+   literal, `map`, `forEach` or `lib.optionalAttrs`, and the backend `config`
+   set is not merged with `//`.
+4. Install logic that must be conditional uses `lib.mkIf` on unannotated
+   assignments or conditionally imports the backend.
+5. Search the file for `mkIf`, `mkMerge` and `} //` before submitting. If any
+   appears around annotated options, fix the shape.
 6. Open the settings page and confirm the control renders with its label,
    group, order and `visibleWhen` gate.
 

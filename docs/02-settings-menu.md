@@ -409,7 +409,8 @@ current working set for review.
   `flake.modules.nixos.<name>-backend` and
   `flake.modules.homeManager.<name>-backend` modules with
   `options = { ... };` and `config = { ... };` sections. Option assignments and
-  `@option` annotations live in backend `config`, not in the wrapper.
+  `@option` annotations live in the backend's plain `config` set, not in the
+  wrapper or inside a `lib.mkIf` body.
 - The template pre-includes six patches: `patch-development`, `patch-docker`,
   `patch-flatpak`, `patch-nixshell`, `patch-remote-desktop` and
   `patch-virtualization`. All six have counterparts in the `ojuny-patches`
