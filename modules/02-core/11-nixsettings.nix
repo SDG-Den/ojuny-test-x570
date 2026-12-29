@@ -30,6 +30,9 @@
     # @option widget = "list"; label = "Trusted users"; group = "Access"; groupOrder = 20; order = 100; description = "Users allowed to use the Nix daemon and add substituters.";
     nix.settings.trusted-users = [ "@wheel" ];
 
+    # @option widget = "switch"; label = "Use GitHub CLI token"; group = "Access"; groupOrder = 20; order = 110; description = "Refresh a private Nix access-tokens file from gh auth token so Nix GitHub flake requests use your GitHub login and the authenticated API rate limit. Run gh auth login to sign in.";
+    ojuny.nix.githubAuth = true;
+
     # @option widget = "list"; label = "Experimental features"; group = "Features"; groupOrder = 30; order = 100; description = "nix-command and flakes are required by this flake.";
     nix.settings.experimental-features = [
       "nix-command"

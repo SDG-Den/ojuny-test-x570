@@ -86,6 +86,7 @@ else
   echo "==> cloning $fork_url"
   git clone "$fork_url" "$CLONE_DIR"
 fi
+CLONE_DIR="$(cd "$CLONE_DIR" && pwd)"
 
 export OJUNY_ROOT="$CLONE_DIR"
 cd "$CLONE_DIR"
@@ -232,12 +233,31 @@ echo
 echo "==> create-new-system: host wiring"
 create-new-system --force --state-version="$system_state_version"
 
+helper="$CLONE_DIR/scripts/flake_structure.py"
+host="$(python3 "$helper" --root "$CLONE_DIR" current-host)"
+users_file="$(python3 "$helper" --root "$CLONE_DIR" --non-interactive path --module users --fallback modules/00-user.nix 2>/dev/null || true)"
+username=""
+login_shell=""
+if [ -n "$users_file" ] && [ -f "$users_file" ]; then
+  username="$(sed -n 's/.*ojuny\.primaryUser = "\([^"]*\)".*/\1/p' "$users_file" | head -n1 || true)"
+  login_shell="$(sed -n 's/.*shell = pkgs\.\([A-Za-z0-9_-]*\);.*/\1/p' "$users_file" | head -n1 || true)"
+fi
+username="${username:-${USER:-$(id -un)}}"
+login_shell="${login_shell:-${SHELL:-zsh}}"
+login_shell="${login_shell##*/}"
+
+echo
+echo "==> seed-home"
+nix run "$CLONE_DIR#seed-home" -- \
+  --home "$HOME" \
+  --flake-path "$CLONE_DIR" \
+  --username "$username" \
+  --hostname "${host:-$(uname -n)}" \
+  --shell "$login_shell"
+
 echo
 echo "==> git add (so the flake sees the generated files)"
 git add -A
-
-helper="$CLONE_DIR/scripts/flake_structure.py"
-host="$(python3 "$helper" --root "$CLONE_DIR" current-host)"
 
 echo
 echo "Your Ojuny configuration is ready in $CLONE_DIR"

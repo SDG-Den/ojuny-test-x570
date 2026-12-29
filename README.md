@@ -41,9 +41,12 @@ branch prompt. The branch name is checked with `git check-ref-format --branch`.
 It then runs `generate-hw`, `generate-user` and `create-new-system`, which find
 the `system-hardware`, `users` and host modules by name and fall back to
 `modules/00-hardware.nix`, `modules/00-user.nix` and `modules/00-host.nix`. It
-adds the files to git, writes `~/.config/nix-settings-gui/config.json`, and asks
-whether to rebuild and reboot, rebuild only, or do neither. A rebuild pre-builds
-the compiled targets with `nix build`, then runs `nixos-rebuild boot`.
+runs the template's own `seed-home` app, which writes
+`~/.config/nix-settings-gui/config.json` with the flake path, terminal command
+and `sudo ojuny rebuild`; it has no `reload_dms_on_rebuild` key. It adds the
+files to git and asks whether to rebuild and reboot, rebuild only, or do
+neither. A rebuild pre-builds the compiled targets with `nix build`, then runs
+`nixos-rebuild boot`.
 
 When the generated files are written, the script prints
 `Your Ojuny configuration is ready in <path>`.

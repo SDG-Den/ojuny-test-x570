@@ -62,6 +62,7 @@ template's shape needs the template's own applications.
 | --- | --- | --- |
 | `prepare-repo` | Prepare a clone in place: write the user, host, configuration and imports. | The matching ISO writes the user, host and configuration modules with its bundled shape. |
 | `regenerate-hardware` | Write the hardware and bootloader modules for the target. | The matching ISO runs `nixos-generate-config` and writes the hardware and bootloader modules with its bundled shape. |
+| `seed-home` | Seed `~/.config/nix-settings-gui/config.json` for the installed user. | No config is written. |
 | `ojuny-bootorder` | Save, restore or install the firmware boot order. | The matching ISO uses its bundled `ojuny-bootorder` helper. |
 
 `prepare-repo` accepts `--root`, `--username`, `--fullname`,
@@ -75,6 +76,14 @@ store template into an empty root.
 `--boot-device` and `--extra-boot-config`. A `/home` filesystem mounted below
 `--target-root` is recorded as `fileSystems."/home"`. When that device differs
 from the root device, its btrfs subvolume option is left unchanged.
+
+`seed-home` is optional for a template. This template exposes it and the setup
+route runs it after generation. It accepts required `--home`, `--flake-path`,
+`--username`, `--hostname` and `--shell` arguments, creates
+`<home>/.config/nix-settings-gui/config.json` and writes `flake_path`, a
+`terminal_command` using the given shell (or `bash`), and
+`rebuild_command = "sudo ojuny rebuild"`. It does not write
+`reload_dms_on_rebuild` or legacy reload keys and does not chown.
 
 `ojuny-bootorder` uses the installer's existing environment contract:
 `OJUNY_BOOTORDER_MODE`, `OJUNY_BOOT_MOUNT`, `OJUNY_RECOVERY_ENABLED` and

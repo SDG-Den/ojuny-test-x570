@@ -25,6 +25,11 @@
         program = "${config.packages.prepare-repo}/bin/prepare-repo";
       };
 
+      apps.seed-home = {
+        type = "app";
+        program = "${config.packages.seed-home}/bin/seed-home";
+      };
+
       apps.regenerate-hardware = {
         type = "app";
         program = "${config.packages.regenerate-hardware}/bin/regenerate-hardware";
@@ -153,6 +158,7 @@
                 ];
                 text = builtins.readFile ../../scripts/create-new-system.sh;
               })
+              config.packages.seed-home
             ];
             text = builtins.readFile ../../scripts/setup.sh;
           }

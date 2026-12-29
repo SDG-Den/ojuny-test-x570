@@ -129,6 +129,10 @@ the flake.
   can manage accounts and per-user home-manager settings in the GUI. The
   generated `system-hardware` module has no `@menu` header and never appears
   (D5, D6a).
+- After user and host generation, setup runs the template's `seed-home` app to
+  write `~/.config/nix-settings-gui/config.json` with `flake_path`,
+  `terminal_command` and `rebuild_command`. The config has no
+  `reload_dms_on_rebuild` key.
 - The `system-facter` page is the Hardware profile page. It has the profile
   dropdown, read-only detected model, profile and state controls, and the
   effective GPU layout and source. The generated `system-hardware-quirks`
