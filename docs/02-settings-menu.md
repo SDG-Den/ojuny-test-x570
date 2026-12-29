@@ -403,6 +403,13 @@ current working set for review.
 
 - `00-patches.nix` `[no menu]`. Imports every `patch-*` module under
   `modules/patches/` while `ojuny.patches` is enabled.
+- Patch modules follow the default shape in `templates/_patch.nix`: a
+  `flake.modules.nixos.patch-<name>` wrapper with the enable toggle, annotation,
+  conditional backend imports and Home Manager shared-modules link, plus
+  `flake.modules.nixos.<name>-backend` and
+  `flake.modules.homeManager.<name>-backend` modules with
+  `options = { ... };` and `config = { ... };` sections. Option assignments and
+  `@option` annotations live in backend `config`, not in the wrapper.
 - The template pre-includes six patches: `patch-development`, `patch-docker`,
   `patch-flatpak`, `patch-nixshell`, `patch-remote-desktop` and
   `patch-virtualization`. All six have counterparts in the `ojuny-patches`

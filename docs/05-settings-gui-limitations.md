@@ -89,51 +89,89 @@ attribute sets has the same failure mode.
 
 ## The patch-authoring pattern
 
-Use two modules when a patch has both GUI options and gated install logic.
+Use the default patch shape from `templates/_patch.nix`: a wrapper module plus
+NixOS and Home Manager backend modules.
 
-The front module declares the options and the annotated defaults:
+The wrapper module declares only the enable option, its `@option` annotation and
+disabled default, imports the backends, and links the Home Manager backend:
 
 ```nix
-{ ... }:
+{ self, ... }:
 {
-  options.ojuny.patch.example.enable = lib.mkEnableOption "example";
+  flake.modules.nixos.patch-example =
+    args@{ config, lib, pkgs, options, ... }:
+    {
+      options = {
+        ojuny.patch.example.enable = lib.mkEnableOption "the Example patch";
+      };
+
+      imports = [
+        (lib.mkIf (
+          config.ojuny.patch.example.enable && (config.ojuny.patches or true)
+        ) (self.modules.nixos.example-backend args))
+      ];
+
+      config = {
+        # @option widget = "switch"; label = "Example patch"; group = "Patches"; description = "Enable the Example patch.";
+        ojuny.patch.example.enable = false;
+
+        home-manager.sharedModules = lib.mkIf (
+          config.ojuny.patch.example.enable && (config.ojuny.patches or true)
+        ) [ self.modules.homeManager.example-backend ];
+      };
+    };
+}
+```
+
+The backend module declares the options and keeps annotated option assignments
+in its `config = { ... }` set, next to any gated install logic:
+
+```nix
+{ config, lib, pkgs, options, ... }:
+let
+  cfg = config.ojuny.patch.example;
+  active = cfg.enable && (config.ojuny.patches or true);
+in
+{
+  options = {
+    ojuny.patch.example.extra = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable the extra service.";
+    };
+  };
 
   config = {
-    # @option widget = "switch"; label = "Enable example";
-    ojuny.patch.example.enable = false;
-
-    # @option widget = "switch"; label = "Extra service";
+    # @option widget = "switch"; label = "Extra service"; group = "Example";
     ojuny.patch.example.extra = false;
+
+    services.example.enable = lib.mkIf active true;
   };
 }
 ```
 
-The backend module contains only gated install logic and no annotated options:
+Add a matching `flake.modules.homeManager.<name>-backend` module when the patch
+needs Home Manager configuration. Keep non-enable option declarations,
+assignments and annotations out of the wrapper `config`.
 
-```nix
-{ config, lib, ... }:
-{
-  config = lib.mkIf config.ojuny.patch.example.enable {
-    services.example.enable = true;
-    services.example.extra = config.ojuny.patch.example.extra;
-  };
-}
-```
-
-If the gated logic must be conditional per option, use a second `lib.mkIf`
-inside the backend module. Do not collect the gated logic into a list.
+If the gated logic must be conditional per option, use `lib.mkIf` on the
+assignment inside the backend `config` set. Do not collect annotated assignments
+into a list or `lib.mkMerge`.
 
 ## Checklist before submitting a patch or module
 
-1. Every `@option` comment sits directly above an assignment in a plain
-   `config = { ... }` set or a `lib.mkIf`-wrapped set.
-2. No `@option` appears inside `lib.mkMerge`, a list literal, `map`, `forEach`
+1. Every `@option` above an option assignment sits in that option's backend
+   `config = { ... }` set, directly above the assignment. The wrapper holds
+   only the enable annotation and assignment.
+2. The wrapper imports the NixOS backend and links the Home Manager backend;
+   the backend bindings are named `<name>-backend`.
+3. No `@option` appears inside `lib.mkMerge`, a list literal, `map`, `forEach`
    or `lib.optionalAttrs`.
-3. Install logic that must be conditional lives in a backend module behind
-   `lib.mkIf`.
-4. Search the file for `mkMerge` before submitting. If it appears, check that
+4. Install logic that must be conditional uses `lib.mkIf` inside a backend
+   module.
+5. Search the file for `mkMerge` before submitting. If it appears, check that
    no annotated option is inside it.
-5. Open the settings page and confirm the control renders with its label,
+6. Open the settings page and confirm the control renders with its label,
    group, order and `visibleWhen` gate.
 
 ## Other limits
