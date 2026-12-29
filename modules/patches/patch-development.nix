@@ -225,331 +225,331 @@
       );
 
       projects = pkgs.writeShellScriptBin "projects" ''
-        export PATH=${
-          lib.makeBinPath (
-            with pkgs;
-            [
-              findutils
-              coreutils
-              git
-              gnugrep
-              inotify-tools
-              jq
-              util-linux
-              xdg-utils
-            ]
-          )
-        }:"$PATH"
+                export PATH=${
+                  lib.makeBinPath (
+                    with pkgs;
+                    [
+                      findutils
+                      coreutils
+                      git
+                      gnugrep
+                      inotify-tools
+                      jq
+                      util-linux
+                      xdg-utils
+                    ]
+                  )
+                }:"$PATH"
 
-        CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/ojuny"
-        MAX_SCAN_AGE=3600
+                CACHE_DIR="''${XDG_CACHE_HOME:-$HOME/.cache}/ojuny"
+                MAX_SCAN_AGE=3600
 
-        if [ ${lib.boolToString searchRootNeedsEnv} = true ]; then
-          : "''${OJUNY_REPO_PATH:?projects: OJUNY_REPO_PATH is not set}"
-        fi
+                if [ ${lib.boolToString searchRootNeedsEnv} = true ]; then
+                  : "''${OJUNY_REPO_PATH:?projects: OJUNY_REPO_PATH is not set}"
+                fi
 
-        MODE="menu"
-        FORCE=0
-        if [ "''${1:-}" = "--refresh" ]; then
-          MODE="refresh"
-          [ "''${2:-}" = "--force" ] && FORCE=1
-          DIR="${cfg.projects.searchRoot}"
-        elif [ "''${1:-}" = "--watch" ]; then
-          MODE="watch"
-          DIR="${cfg.projects.searchRoot}"
-        else
-          if ! command -v dms >/dev/null 2>&1; then
-            echo "projects: dms is required for the project picker; install DankMaterialShell or use ojuny-devshell-new for a project shell" >&2
-            exit 1
+                MODE="menu"
+                FORCE=0
+                if [ "''${1:-}" = "--refresh" ]; then
+                  MODE="refresh"
+                  [ "''${2:-}" = "--force" ] && FORCE=1
+                  DIR="${cfg.projects.searchRoot}"
+                elif [ "''${1:-}" = "--watch" ]; then
+                  MODE="watch"
+                  DIR="${cfg.projects.searchRoot}"
+                else
+                  if ! command -v dms >/dev/null 2>&1; then
+                    echo "projects: dms is required for the project picker; install DankMaterialShell or use ojuny-devshell-new for a project shell" >&2
+                    exit 1
+                  fi
+                  DIR="''${1:-${cfg.projects.searchRoot}}"
+                fi
+
+                RESOLVED_DIR="$(readlink -m "$DIR" 2>/dev/null)" || {
+                  echo "projects: search root not found: $DIR" >&2
+                  exit 1
+                }
+                DIR="$RESOLVED_DIR"
+
+                DEFAULT_DIR="$(readlink -m "${cfg.projects.searchRoot}" 2>/dev/null)"
+                if [ "$DIR" = "$DEFAULT_DIR" ]; then
+                  CACHE_BASE="projects"
+                else
+                  CACHE_BASE="projects-$(printf '%s' "$DIR" | cksum | cut -d' ' -f1)"
+                fi
+                ACTIVE_FILE="$CACHE_DIR/$CACHE_BASE"
+                PENDING_FILE="$CACHE_DIR/$CACHE_BASE.new"
+                PENDING_TMP="$CACHE_DIR/$CACHE_BASE.new.tmp"
+
+                scan_repos() {
+                  find "$DIR" -maxdepth 5 -name .git -type d -prune -printf '%h\n' 2>/dev/null | sort -u | xargs -r -d '\n' readlink -f | sort -u
+                }
+
+                row_for_repo() {
+                  local repo="$1" branch subject display
+                  branch=$(git -C "$repo" rev-parse --abbrev-ref HEAD 2>/dev/null) || branch="no-git"
+                  subject=$(git -C "$repo" log -1 --format='%h %s' 2>/dev/null | cut -c1-72) || subject=""
+                  [ -n "$subject" ] || subject="no commits"
+                  display="''${repo#"$DIR"/}"
+                  [ "$display" != "$repo" ] || display="$(basename "$repo")"
+                  printf '%s\0display\x1f%s  [%s]  %s\n' "$repo" "$display" "$branch" "$subject"
+                }
+
+                latest_list() {
+                  if [ -f "$PENDING_FILE" ]; then
+                    printf '%s\n' "$PENDING_FILE"
+                  else
+                    printf '%s\n' "$ACTIVE_FILE"
+                  fi
+                }
+
+                needs_scan() {
+                  local latest
+                  latest="$(latest_list)"
+                  [ -f "$latest" ] || return 0
+                  if [ -s "$latest" ] && ! grep -aq $'display\x1f' "$latest"; then
+                    return 0
+                  fi
+                  if [ -n "$(find "$DIR" -maxdepth 2 -newer "$latest" -print -quit 2>/dev/null)" ]; then
+                    return 0
+                  fi
+                  now="$(date +%s)"
+                  scanned="$(stat -c %Y "$latest" 2>/dev/null || printf 0)"
+                  [ $((now - scanned)) -ge "$MAX_SCAN_AGE" ]
+                }
+
+                generate_pending() {
+                  mkdir -p "$CACHE_DIR"
+                  local repo
+                  if scan_repos > "$PENDING_TMP.paths" 2>/dev/null; then
+                    while IFS= read -r repo; do
+                      [ -n "$repo" ] || continue
+                      row_for_repo "$repo"
+                    done < "$PENDING_TMP.paths" > "$PENDING_TMP"
+                    rm -f "$PENDING_TMP.paths"
+                    mv "$PENDING_TMP" "$PENDING_FILE"
+                  else
+                    rm -f "$PENDING_TMP" "$PENDING_TMP.paths"
+                    return 1
+                  fi
+                }
+
+                publish_pending() {
+                  [ -f "$PENDING_FILE" ] || return 0
+                  mv -f "$PENDING_FILE" "$ACTIVE_FILE"
+                }
+
+                refresh_cache() {
+                  local force="''${1:-0}"
+                  mkdir -p "$CACHE_DIR"
+                  (
+                    if [ "$force" = 1 ]; then
+                      flock -w 60 9 || exit 0
+                    else
+                      flock -n 9 || exit 0
+                    fi
+                    if [ "$force" = 0 ]; then
+                      needs_scan || exit 0
+                    fi
+                    generate_pending
+                  ) 9>"$CACHE_DIR/projects.lock"
+                }
+
+                if [ "$MODE" = "refresh" ]; then
+                  refresh_cache "$FORCE"
+                  exit 0
+                fi
+
+                if [ "$MODE" = "watch" ]; then
+                  while true; do
+                    mapfile -t watch_dirs < <(find "$DIR" -maxdepth 2 -type d ! -name .git 2>/dev/null)
+                    if [ "''${#watch_dirs[@]}" -eq 0 ]; then
+                      sleep 5
+                      continue
+                    fi
+                    events="$(inotifywait -q -e create,delete,moved_to,moved_from --format '%e|%w|%f' "''${watch_dirs[@]}" 2>/dev/null)" || {
+                      sleep 1
+                      continue
+                    }
+                    relevant=0
+                    while IFS='|' read -r flags watchdir name; do
+                      [ -n "$flags" ] || continue
+                      case "$flags" in
+                        *ISDIR*) ;;
+                        *) [ "$name" = ".git" ] || continue ;;
+                      esac
+                      watchdir="''${watchdir%/}"
+                      if [ "$name" != ".git" ] && [ -d "$watchdir/.git" ]; then
+                        continue
+                      fi
+                      relevant=1
+                      break
+                    done <<< "$events"
+                    if [ "$relevant" = 1 ]; then
+                      sleep 1
+                      refresh_cache 1
+                    fi
+                  done
+                fi
+
+                publish_pending || true
+
+                if [ ! -f "$ACTIVE_FILE" ]; then
+                  ( refresh_cache >/dev/null 2>&1 & ) || true
+                  printf '%s\n' "Building project list, retry in a moment" \
+                    | dms dmenu --prompt "Project" --lines 1 --no-custom >/dev/null
+                  exit 0
+                fi
+
+                if [ ! -s "$ACTIVE_FILE" ]; then
+                  printf '%s\n' "No git repositories under $DIR" \
+                    | dms dmenu --prompt "Project" --lines 1 --no-custom >/dev/null
+                  exit 0
+                fi
+
+                ITEMS_DIR="$(mktemp -d "''${TMPDIR:-/tmp}/ojuny-projects.XXXXXX")"
+                trap 'rm -rf "$ITEMS_DIR"' EXIT
+
+                pick() {
+                  local attempt rc
+                  for attempt in 1 2 3 4 5; do
+                    sleep 0.2
+                    "$@"
+                    rc=$?
+                    if [ "$rc" = 0 ] || [ "$rc" = 1 ]; then
+                      return "$rc"
+                    fi
+                  done
+                  return 2
+                }
+
+                if [ -n "''${2:-}" ]; then
+                  SELECTED=$(tr '\0' '\n' < "$ACTIVE_FILE" | grep -E -- "$2" | grep '^/' | head -n 1)
+                else
+                  SELECTED=$(pick dms dmenu --input "$ACTIVE_FILE" --prompt "Project" --lines 12 --format s)
+                fi
+
+                if [ -z "$SELECTED" ]; then
+                  exit 0
+                fi
+
+                editor=${lib.escapeShellArg cfg.projects.editorCommand}
+                terminal=${lib.escapeShellArg cfg.projects.terminalCommand}
+                assistant=${lib.escapeShellArg cfg.projects.assistantCommand}
+
+                obsidian_available() {
+                  command -v obsidian >/dev/null 2>&1 && return 0
+                  [ -n "$(xdg-mime query default x-scheme-handler/obsidian 2>/dev/null)" ]
+                }
+
+                vault_root() {
+                  local nested
+                  if [ -d "$SELECTED/.obsidian" ]; then
+                    printf '%s\n' "$SELECTED"
+                    return 0
+                  fi
+                  nested=$(find "$SELECTED" -maxdepth 3 -type d -name .obsidian -print -quit 2>/dev/null)
+                  [ -n "$nested" ] || return 1
+                  dirname "$nested"
+                }
+
+                actions=("Open in editor" "Open terminal")
+                if [ ${lib.boolToString projectsAgent} = true ] && command -v "$assistant" >/dev/null 2>&1; then
+                  actions+=("Start agent")
+                fi
+                vault=""
+                if detected_vault=$(vault_root) && obsidian_available; then
+                  vault="$detected_vault"
+                  actions+=("Open Obsidian vault")
+                fi
+                actions+=("Cancel")
+
+                printf '%s\n' "''${actions[@]}" > "$ITEMS_DIR/actions"
+                ACTION=$(pick dms dmenu --input "$ITEMS_DIR/actions" --prompt "$(basename "$SELECTED")" --lines 6 --no-custom)
+
+                if [ -z "$ACTION" ] || [ "$ACTION" = "Cancel" ]; then
+                  exit 0
+                fi
+
+                has_devshell() {
+                  [ -f "$SELECTED/flake.nix" ] || [ -f "$SELECTED/shell.nix" ]
+                }
+
+                run_in_terminal() {
+                  local dir="$1"
+                  shift
+                  if [ "$(basename "$terminal")" = "ghostty" ] || [ "$(basename "$terminal")" = "ojuny-ghostty" ]; then
+                    ( cd "$dir" && "$terminal" --working-directory="$dir" -e "$@" )
+                  else
+                    ( cd "$dir" && "$terminal" -e "$@" )
+                  fi
+                }
+
+                show_devshell_evaluation() {
+                  has_devshell || return 0
+                  run_in_terminal "$SELECTED" nix develop -c true
+                }
+
+                devshell_has() {
+                  has_devshell || return 1
+                  ( cd "$SELECTED" && nix develop -c sh -c 'command -v "$1" >/dev/null 2>&1' _ "$1" >/dev/null 2>&1 )
+                }
+
+                run_in_devshell() {
+                  local command="$1"
+                  shift
+                  if devshell_has "$command"; then
+                    ( cd "$SELECTED" && nix develop -c "$command" "$@" )
+                    return
+                  fi
+                  ( cd "$SELECTED" && "$command" "$@" )
+                }
+
+                case "$ACTION" in
+                  "Open in editor")
+                    show_devshell_evaluation
+                    if [ -f "$SELECTED/meson.build" ]; then
+                      DB_DIR="$HOME/.cache/clangd/$(basename "$SELECTED")"
+                      mkdir -p "$DB_DIR"
+                      if has_devshell; then
+                        ( cd "$SELECTED" && nix develop -c zsh -c "meson setup \"$DB_DIR\" \"$SELECTED\" >/dev/null 2>&1 || true; $editor -n \"$SELECTED\"" )
+                      else
+                        ( cd "$SELECTED" && zsh -c "meson setup \"$DB_DIR\" \"$SELECTED\" >/dev/null 2>&1 || true; $editor -n \"$SELECTED\"" )
+                      fi
+                    else
+                      run_in_devshell "$editor" -n "$SELECTED"
+                    fi
+                    ;;
+                  "Open terminal")
+                    if [ "$(basename "$terminal")" = "ghostty" ] || [ "$(basename "$terminal")" = "ojuny-ghostty" ]; then
+                      run_in_devshell "$terminal" --working-directory="$SELECTED"
+                    else
+                      run_in_devshell "$terminal"
+                    fi
+                    ;;
+                  "Start agent")
+                    agent_args=("$assistant")
+                    if [ "$(basename "$assistant")" = "opencode" ]; then
+                      agent_args+=("$SELECTED")
+                    fi
+                    run_in_terminal "$SELECTED" sh -c '
+        repo="$1"
+        assistant="$2"
+        shift 2
+        cd "$repo" || exit 1
+        if [ -f flake.nix ] || [ -f shell.nix ]; then
+          if nix develop -c sh -c "command -v \"\$1\" >/dev/null 2>&1" _ "$assistant"; then
+            exec nix develop -c "$assistant" "$@"
           fi
-          DIR="''${1:-${cfg.projects.searchRoot}}"
         fi
-
-        RESOLVED_DIR="$(readlink -m "$DIR" 2>/dev/null)" || {
-          echo "projects: search root not found: $DIR" >&2
-          exit 1
-        }
-        DIR="$RESOLVED_DIR"
-
-        DEFAULT_DIR="$(readlink -m "${cfg.projects.searchRoot}" 2>/dev/null)"
-        if [ "$DIR" = "$DEFAULT_DIR" ]; then
-          CACHE_BASE="projects"
-        else
-          CACHE_BASE="projects-$(printf '%s' "$DIR" | cksum | cut -d' ' -f1)"
-        fi
-        ACTIVE_FILE="$CACHE_DIR/$CACHE_BASE"
-        PENDING_FILE="$CACHE_DIR/$CACHE_BASE.new"
-        PENDING_TMP="$CACHE_DIR/$CACHE_BASE.new.tmp"
-
-        scan_repos() {
-          find "$DIR" -maxdepth 5 -name .git -type d -prune -printf '%h\n' 2>/dev/null | sort -u | xargs -r -d '\n' readlink -f | sort -u
-        }
-
-        row_for_repo() {
-          local repo="$1" branch subject display
-          branch=$(git -C "$repo" rev-parse --abbrev-ref HEAD 2>/dev/null) || branch="no-git"
-          subject=$(git -C "$repo" log -1 --format='%h %s' 2>/dev/null | cut -c1-72) || subject=""
-          [ -n "$subject" ] || subject="no commits"
-          display="''${repo#"$DIR"/}"
-          [ "$display" != "$repo" ] || display="$(basename "$repo")"
-          printf '%s\0display\x1f%s  [%s]  %s\n' "$repo" "$display" "$branch" "$subject"
-        }
-
-        latest_list() {
-          if [ -f "$PENDING_FILE" ]; then
-            printf '%s\n' "$PENDING_FILE"
-          else
-            printf '%s\n' "$ACTIVE_FILE"
-          fi
-        }
-
-        needs_scan() {
-          local latest
-          latest="$(latest_list)"
-          [ -f "$latest" ] || return 0
-          if [ -s "$latest" ] && ! grep -aq $'display\x1f' "$latest"; then
-            return 0
-          fi
-          if [ -n "$(find "$DIR" -maxdepth 2 -newer "$latest" -print -quit 2>/dev/null)" ]; then
-            return 0
-          fi
-          now="$(date +%s)"
-          scanned="$(stat -c %Y "$latest" 2>/dev/null || printf 0)"
-          [ $((now - scanned)) -ge "$MAX_SCAN_AGE" ]
-        }
-
-        generate_pending() {
-          mkdir -p "$CACHE_DIR"
-          local repo
-          if scan_repos > "$PENDING_TMP.paths" 2>/dev/null; then
-            while IFS= read -r repo; do
-              [ -n "$repo" ] || continue
-              row_for_repo "$repo"
-            done < "$PENDING_TMP.paths" > "$PENDING_TMP"
-            rm -f "$PENDING_TMP.paths"
-            mv "$PENDING_TMP" "$PENDING_FILE"
-          else
-            rm -f "$PENDING_TMP" "$PENDING_TMP.paths"
-            return 1
-          fi
-        }
-
-        publish_pending() {
-          [ -f "$PENDING_FILE" ] || return 0
-          mv -f "$PENDING_FILE" "$ACTIVE_FILE"
-        }
-
-        refresh_cache() {
-          local force="''${1:-0}"
-          mkdir -p "$CACHE_DIR"
-          (
-            if [ "$force" = 1 ]; then
-              flock -w 60 9 || exit 0
-            else
-              flock -n 9 || exit 0
-            fi
-            if [ "$force" = 0 ]; then
-              needs_scan || exit 0
-            fi
-            generate_pending
-          ) 9>"$CACHE_DIR/projects.lock"
-        }
-
-        if [ "$MODE" = "refresh" ]; then
-          refresh_cache "$FORCE"
-          exit 0
-        fi
-
-        if [ "$MODE" = "watch" ]; then
-          while true; do
-            mapfile -t watch_dirs < <(find "$DIR" -maxdepth 2 -type d ! -name .git 2>/dev/null)
-            if [ "''${#watch_dirs[@]}" -eq 0 ]; then
-              sleep 5
-              continue
-            fi
-            events="$(inotifywait -q -e create,delete,moved_to,moved_from --format '%e|%w|%f' "''${watch_dirs[@]}" 2>/dev/null)" || {
-              sleep 1
-              continue
-            }
-            relevant=0
-            while IFS='|' read -r flags watchdir name; do
-              [ -n "$flags" ] || continue
-              case "$flags" in
-                *ISDIR*) ;;
-                *) [ "$name" = ".git" ] || continue ;;
-              esac
-              watchdir="''${watchdir%/}"
-              if [ "$name" != ".git" ] && [ -d "$watchdir/.git" ]; then
-                continue
-              fi
-              relevant=1
-              break
-            done <<< "$events"
-            if [ "$relevant" = 1 ]; then
-              sleep 1
-              refresh_cache 1
-            fi
-          done
-        fi
-
-        publish_pending || true
-
-        if [ ! -f "$ACTIVE_FILE" ]; then
-          ( refresh_cache >/dev/null 2>&1 & ) || true
-          printf '%s\n' "Building project list, retry in a moment" \
-            | dms dmenu --prompt "Project" --lines 1 --no-custom >/dev/null
-          exit 0
-        fi
-
-        if [ ! -s "$ACTIVE_FILE" ]; then
-          printf '%s\n' "No git repositories under $DIR" \
-            | dms dmenu --prompt "Project" --lines 1 --no-custom >/dev/null
-          exit 0
-        fi
-
-        ITEMS_DIR="$(mktemp -d "''${TMPDIR:-/tmp}/ojuny-projects.XXXXXX")"
-        trap 'rm -rf "$ITEMS_DIR"' EXIT
-
-        pick() {
-          local attempt rc
-          for attempt in 1 2 3 4 5; do
-            sleep 0.2
-            "$@"
-            rc=$?
-            if [ "$rc" = 0 ] || [ "$rc" = 1 ]; then
-              return "$rc"
-            fi
-          done
-          return 2
-        }
-
-        if [ -n "''${2:-}" ]; then
-          SELECTED=$(tr '\0' '\n' < "$ACTIVE_FILE" | grep -E -- "$2" | grep '^/' | head -n 1)
-        else
-          SELECTED=$(pick dms dmenu --input "$ACTIVE_FILE" --prompt "Project" --lines 12 --format s)
-        fi
-
-        if [ -z "$SELECTED" ]; then
-          exit 0
-        fi
-
-        editor=${lib.escapeShellArg cfg.projects.editorCommand}
-        terminal=${lib.escapeShellArg cfg.projects.terminalCommand}
-        assistant=${lib.escapeShellArg cfg.projects.assistantCommand}
-
-        obsidian_available() {
-          command -v obsidian >/dev/null 2>&1 && return 0
-          [ -n "$(xdg-mime query default x-scheme-handler/obsidian 2>/dev/null)" ]
-        }
-
-        vault_root() {
-          local nested
-          if [ -d "$SELECTED/.obsidian" ]; then
-            printf '%s\n' "$SELECTED"
-            return 0
-          fi
-          nested=$(find "$SELECTED" -maxdepth 3 -type d -name .obsidian -print -quit 2>/dev/null)
-          [ -n "$nested" ] || return 1
-          dirname "$nested"
-        }
-
-        actions=("Open in editor" "Open terminal")
-        if [ ${lib.boolToString projectsAgent} = true ] && command -v "$assistant" >/dev/null 2>&1; then
-          actions+=("Start agent")
-        fi
-        vault=""
-        if detected_vault=$(vault_root) && obsidian_available; then
-          vault="$detected_vault"
-          actions+=("Open Obsidian vault")
-        fi
-        actions+=("Cancel")
-
-        printf '%s\n' "''${actions[@]}" > "$ITEMS_DIR/actions"
-        ACTION=$(pick dms dmenu --input "$ITEMS_DIR/actions" --prompt "$(basename "$SELECTED")" --lines 6 --no-custom)
-
-        if [ -z "$ACTION" ] || [ "$ACTION" = "Cancel" ]; then
-          exit 0
-        fi
-
-        has_devshell() {
-          [ -f "$SELECTED/flake.nix" ] || [ -f "$SELECTED/shell.nix" ]
-        }
-
-        run_in_terminal() {
-          local dir="$1"
-          shift
-          if [ "$(basename "$terminal")" = "ghostty" ] || [ "$(basename "$terminal")" = "ojuny-ghostty" ]; then
-            ( cd "$dir" && "$terminal" --working-directory="$dir" -e "$@" )
-          else
-            ( cd "$dir" && "$terminal" -e "$@" )
-          fi
-        }
-
-        show_devshell_evaluation() {
-          has_devshell || return 0
-          run_in_terminal "$SELECTED" nix develop -c true
-        }
-
-        devshell_has() {
-          has_devshell || return 1
-          ( cd "$SELECTED" && nix develop -c sh -c 'command -v "$1" >/dev/null 2>&1' _ "$1" >/dev/null 2>&1 )
-        }
-
-        run_in_devshell() {
-          local command="$1"
-          shift
-          if devshell_has "$command"; then
-            ( cd "$SELECTED" && nix develop -c "$command" "$@" )
-            return
-          fi
-          ( cd "$SELECTED" && "$command" "$@" )
-        }
-
-        case "$ACTION" in
-          "Open in editor")
-            show_devshell_evaluation
-            if [ -f "$SELECTED/meson.build" ]; then
-              DB_DIR="$HOME/.cache/clangd/$(basename "$SELECTED")"
-              mkdir -p "$DB_DIR"
-              if has_devshell; then
-                ( cd "$SELECTED" && nix develop -c zsh -c "meson setup \"$DB_DIR\" \"$SELECTED\" >/dev/null 2>&1 || true; $editor -n \"$SELECTED\"" )
-              else
-                ( cd "$SELECTED" && zsh -c "meson setup \"$DB_DIR\" \"$SELECTED\" >/dev/null 2>&1 || true; $editor -n \"$SELECTED\"" )
-              fi
-            else
-              run_in_devshell "$editor" -n "$SELECTED"
-            fi
-            ;;
-          "Open terminal")
-            if [ "$(basename "$terminal")" = "ghostty" ] || [ "$(basename "$terminal")" = "ojuny-ghostty" ]; then
-              run_in_devshell "$terminal" --working-directory="$SELECTED"
-            else
-              run_in_devshell "$terminal"
-            fi
-            ;;
-          "Start agent")
-            agent_args=("$assistant")
-            if [ "$(basename "$assistant")" = "opencode" ]; then
-              agent_args+=("$SELECTED")
-            fi
-            run_in_terminal "$SELECTED" sh -c '
-repo="$1"
-assistant="$2"
-shift 2
-cd "$repo" || exit 1
-if [ -f flake.nix ] || [ -f shell.nix ]; then
-  if nix develop -c sh -c "command -v \"\$1\" >/dev/null 2>&1" _ "$assistant"; then
-    exec nix develop -c "$assistant" "$@"
-  fi
-fi
-exec "$assistant" "$@"
-' _ "$SELECTED" "$assistant" "''${agent_args[@]:1}"
-            ;;
-          "Open Obsidian vault")
-            vault_uri="obsidian://open?path=$(printf '%s' "$vault" | jq -sRr 'split("/") | map(@uri) | join("/")')"
-            xdg-open "$vault_uri" >/dev/null 2>&1 &
-            ;;
-        esac
+        exec "$assistant" "$@"
+        ' _ "$SELECTED" "$assistant" "''${agent_args[@]:1}"
+                    ;;
+                  "Open Obsidian vault")
+                    vault_uri="obsidian://open?path=$(printf '%s' "$vault" | jq -sRr 'split("/") | map(@uri) | join("/")')"
+                    xdg-open "$vault_uri" >/dev/null 2>&1 &
+                    ;;
+                esac
       '';
 
       scaffold = pkgs.writeShellScriptBin "ojuny-devshell-new" ''
@@ -801,50 +801,39 @@ exec "$assistant" "$@"
           # @table-item label = "Nix";
           nix = {
             enable = true;
-          };
-          # @table-item label = "Python";
+          }; # @table-item label = "Python";
           python = {
             enable = true;
-          };
-          # @table-item label = "Rust";
+          }; # @table-item label = "Rust";
           rust = {
             enable = true;
-          };
-          # @table-item label = "C";
+          }; # @table-item label = "C";
           c = {
             enable = true;
-          };
-          # @table-item label = "C++";
+          }; # @table-item label = "C++";
           cpp = {
             enable = true;
-          };
-          # @table-item label = "Go";
+          }; # @table-item label = "Go";
           go = {
-            enable = false;
-          };
-          # @table-item label = "TypeScript";
+            enable = true;
+          }; # @table-item label = "TypeScript";
           typescript = {
-            enable = false;
-          };
-          # @table-item label = "Lua";
+            enable = true;
+          }; # @table-item label = "Lua";
           lua = {
             enable = false;
-          };
-          # @table-item label = "Bash";
+          }; # @table-item label = "Bash";
           bash = {
             enable = true;
-          };
-          # @table-item label = "YAML";
+          }; # @table-item label = "YAML";
           yaml = {
-            enable = false;
-          };
-          # @table-item label = "JSON";
+            enable = true;
+          }; # @table-item label = "JSON";
           json = {
-            enable = false;
-          };
-          # @table-item label = "Markdown";
+            enable = true;
+          }; # @table-item label = "Markdown";
           markdown = {
-            enable = false;
+            enable = true;
           };
         };
 
@@ -925,9 +914,11 @@ exec "$assistant" "$@"
             description = "Refresh the project picker cache";
             wantedBy = [ "default.target" ];
             after = [ "graphical-session.target" ];
-            environment = lib.optionalAttrs (searchRootNeedsEnv && config.environment.variables ? OJUNY_REPO_PATH) {
-              OJUNY_REPO_PATH = config.environment.variables.OJUNY_REPO_PATH;
-            };
+            environment =
+              lib.optionalAttrs (searchRootNeedsEnv && config.environment.variables ? OJUNY_REPO_PATH)
+                {
+                  OJUNY_REPO_PATH = config.environment.variables.OJUNY_REPO_PATH;
+                };
             serviceConfig = {
               Type = "oneshot";
               ExecStart = "${projects}/bin/projects --refresh";
@@ -940,9 +931,11 @@ exec "$assistant" "$@"
             description = "Watch the project search root for repository changes";
             wantedBy = [ "default.target" ];
             after = [ "graphical-session.target" ];
-            environment = lib.optionalAttrs (searchRootNeedsEnv && config.environment.variables ? OJUNY_REPO_PATH) {
-              OJUNY_REPO_PATH = config.environment.variables.OJUNY_REPO_PATH;
-            };
+            environment =
+              lib.optionalAttrs (searchRootNeedsEnv && config.environment.variables ? OJUNY_REPO_PATH)
+                {
+                  OJUNY_REPO_PATH = config.environment.variables.OJUNY_REPO_PATH;
+                };
             serviceConfig = {
               Type = "simple";
               ExecStart = "${projects}/bin/projects --watch";
@@ -1253,10 +1246,9 @@ exec "$assistant" "$@"
       config = {
         programs.vscodium = lib.mkIf active (
           lib.mkIf cfg.editors.vscodium.enable {
-          enable = true;
+            enable = true;
 
-          package =
-            pkgs.symlinkJoin {
+            package = pkgs.symlinkJoin {
               name = "vscodium-default-nix";
               paths = [ pkgs.vscodium ];
               nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
@@ -1279,78 +1271,81 @@ exec "$assistant" "$@"
               '';
             };
 
-          profiles.nix = {
-            extensions = vscodiumExtensions;
+            profiles.nix = {
+              extensions = vscodiumExtensions;
 
-            userSettings = lib.mkMerge [
-              (lib.mkIf (languageEnabled "nix") {
-                "nix.serverSettings" = {
-                  nixd = {
-                    nixpkgs.expr = "(builtins.getFlake \"${flakeRef}\").inputs.nixpkgs { }";
-                    formatting.command = [ "nixfmt" ];
-                    options.ojuny.expr = "(builtins.head (builtins.attrValues (builtins.getFlake \"${flakeRef}\").nixosConfigurations)).options";
+              userSettings = lib.mkMerge [
+                (lib.mkIf (languageEnabled "nix") {
+                  "nix.serverSettings" = {
+                    nixd = {
+                      nixpkgs.expr = "(builtins.getFlake \"${flakeRef}\").inputs.nixpkgs { }";
+                      formatting.command = [ "nixfmt" ];
+                      options.ojuny.expr = "(builtins.head (builtins.attrValues (builtins.getFlake \"${flakeRef}\").nixosConfigurations)).options";
+                    };
                   };
-                };
-                "nix.enableLanguageServer" = true;
-                "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
-                "[nix]" = {
-                  editor.insertSpaces = true;
-                  editor.tabSize = 2;
-                };
-              })
-              (lib.mkIf (languageEnabled "c" || languageEnabled "cpp") {
-                "clangd.path" = "${pkgs.clang-tools}/bin/clangd";
-                "clangd.checkUpdates" = false;
-                "clangd.arguments" = [
-                  "--background-index"
-                  "--clang-tidy"
-                  "--completion-style=detailed"
-                  "--header-insertion=iwyu"
-                  "--compile-commands-dir=\${userHome}/.cache/clangd/\${workspaceFolderBasename}"
-                ];
-                "mesonbuild.configureOnOpen" = false;
-                "mesonbuild.downloadLanguageServer" = false;
-                "[c]" = {
-                  editor.insertSpaces = true;
-                  editor.tabSize = 4;
-                };
-                "[cpp]" = {
-                  editor.insertSpaces = true;
-                  editor.tabSize = 4;
-                };
-                "[cuda]" = {
-                  editor.insertSpaces = true;
-                  editor.tabSize = 4;
-                };
-              })
-              {
-                "terminal.integrated.defaultProfile.linux" = "zsh";
-                "terminal.integrated.profiles.linux" = {
-                  zsh = {
-                    path = "${pkgs.zsh}/bin/zsh";
-                    args = [ "-l" ];
+                  "nix.enableLanguageServer" = true;
+                  "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
+                  "[nix]" = {
+                    editor.insertSpaces = true;
+                    editor.tabSize = 2;
                   };
-                };
-              }
-            ];
-          };
-        });
+                })
+                (lib.mkIf (languageEnabled "c" || languageEnabled "cpp") {
+                  "clangd.path" = "${pkgs.clang-tools}/bin/clangd";
+                  "clangd.checkUpdates" = false;
+                  "clangd.arguments" = [
+                    "--background-index"
+                    "--clang-tidy"
+                    "--completion-style=detailed"
+                    "--header-insertion=iwyu"
+                    "--compile-commands-dir=\${userHome}/.cache/clangd/\${workspaceFolderBasename}"
+                  ];
+                  "mesonbuild.configureOnOpen" = false;
+                  "mesonbuild.downloadLanguageServer" = false;
+                  "[c]" = {
+                    editor.insertSpaces = true;
+                    editor.tabSize = 4;
+                  };
+                  "[cpp]" = {
+                    editor.insertSpaces = true;
+                    editor.tabSize = 4;
+                  };
+                  "[cuda]" = {
+                    editor.insertSpaces = true;
+                    editor.tabSize = 4;
+                  };
+                })
+                {
+                  "terminal.integrated.defaultProfile.linux" = "zsh";
+                  "terminal.integrated.profiles.linux" = {
+                    zsh = {
+                      path = "${pkgs.zsh}/bin/zsh";
+                      args = [ "-l" ];
+                    };
+                  };
+                }
+              ];
+            };
+          }
+        );
 
         stylix.targets.vscodium.profileNames = lib.mkIf active (
           lib.mkIf cfg.editors.vscodium.enable [ "nix" ]
         );
 
-        home.file = lib.mkIf active (lib.mkMerge [
-          (lib.mkIf (languageEnabled "c" || languageEnabled "cpp") {
-            ".clangd".text = ''
-              CompileFlags:
-                Add: [-Wall, -Wextra]
-            '';
-          })
-          (lib.mkIf (cfg.defaultAgent != "none") {
-            ".config/ojuny/default-agent".text = cfg.defaultAgent + "\n";
-          })
-        ]);
+        home.file = lib.mkIf active (
+          lib.mkMerge [
+            (lib.mkIf (languageEnabled "c" || languageEnabled "cpp") {
+              ".clangd".text = ''
+                CompileFlags:
+                  Add: [-Wall, -Wextra]
+              '';
+            })
+            (lib.mkIf (cfg.defaultAgent != "none") {
+              ".config/ojuny/default-agent".text = cfg.defaultAgent + "\n";
+            })
+          ]
+        );
 
         home.packages = lib.mkIf active (
           lib.optionals (cfg.defaultAgent != "none" && enabledAgentNames != [ ]) [ agent ]
