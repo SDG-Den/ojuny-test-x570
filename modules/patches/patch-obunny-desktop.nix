@@ -18,7 +18,8 @@ let
       { }
     else
       (inputs.obunny-desktop.nixosModules.obunny-desktop-base
-        or inputs.obunny-desktop.nixosModules.default);
+        or inputs.obunny-desktop.nixosModules.default
+      );
 in
 {
   flake.modules.nixos.patch-obunny-desktop =
@@ -37,7 +38,13 @@ in
     };
 
   flake.modules.nixos.obunny-desktop-backend =
-    { config, lib, pkgs, options, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      options,
+      ...
+    }:
     let
       cfg = config.ojuny.patch.obunny-desktop;
       enabled = cfg.enable && (config.ojuny.patches or true);
@@ -216,7 +223,7 @@ in
         ojuny.patch.obunny-desktop.gnomeApps = true;
 
         # @option widget = "switch"; label = "Terminal"; group = "Applications"; groupOrder = 20; order = 15; visibleWhen.path = "ojuny.patch.obunny-desktop.enable"; visibleWhen.equals = true; description = "Add the Ghostty terminal to the Obunny drawer application set.";
-        ojuny.patch.obunny-desktop.terminal = false;
+        ojuny.patch.obunny-desktop.terminal = true;
 
         # @option widget = "table-list"; label = "Extra applications"; group = "Applications"; groupOrder = 20; order = 20; columns = [ "package" "desktop" "icon" "category" ]; columnTypes = [ "str" "str" "str" "dropdown" ]; choices = [ "stop" "session" "learn" "view" "tools" "edit" "play" "other" ]; addLabel = "Add application"; visibleWhen.path = "ojuny.patch.obunny-desktop.enable"; visibleWhen.equals = true; description = "Applications added to the Obunny drawer. package is a nixpkgs attribute path such as firefox or gnome.nautilus; desktop is the desktop entry file name; icon is the icon name used by the tile generator; category selects the color role.";
         ojuny.patch.obunny-desktop.apps = [ ];
