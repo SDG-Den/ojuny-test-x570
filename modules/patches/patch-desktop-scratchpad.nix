@@ -18,37 +18,19 @@ in
   flake.modules.nixos.patch-desktop-scratchpad =
     { config, lib, ... }:
     {
-      options.ojuny.patch.desktop-scratchpad = {
-        enable = lib.mkEnableOption "Desktop Scratchpad";
-
-        modifier = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ "ALT" ];
-          description = "Mango modifier keys that summon Desktop Scratchpad.";
-        };
-
-        keys = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ "grave" ];
-          description = "Mango key names that summon Desktop Scratchpad.";
-        };
+      options = {
+        ojuny.patch.desktop-scratchpad.enable = lib.mkEnableOption "Desktop Scratchpad";
       };
 
-      imports = [ self.modules.nixos.scratchpad-backend ];
+      imports = [ self.modules.nixos.desktop-scratchpad-backend ];
 
       config = {
         # @option widget = "switch"; label = "Desktop Scratchpad"; group = "Desktop Scratchpad"; description = "Install Desktop Scratchpad and summon it as a Mango named scratchpad.";
         ojuny.patch.desktop-scratchpad.enable = true;
-
-        # @option widget = "list"; label = "Modifiers"; group = "Keybind"; itemLabel = "Modifier"; addLabel = "Add modifier"; visibleWhen.path = "ojuny.patch.desktop-scratchpad.enable"; visibleWhen.equals = true; description = "Mango modifier keys that summon Desktop Scratchpad.";
-        ojuny.patch.desktop-scratchpad.modifier = [ "ALT" ];
-
-        # @option widget = "list"; label = "Keys"; group = "Keybind"; itemLabel = "Key"; addLabel = "Add key"; visibleWhen.path = "ojuny.patch.desktop-scratchpad.enable"; visibleWhen.equals = true; description = "Mango key names that summon Desktop Scratchpad.";
-        ojuny.patch.desktop-scratchpad.keys = [ "grave" ];
       };
     };
 
-  flake.modules.nixos.scratchpad-backend =
+  flake.modules.nixos.desktop-scratchpad-backend =
     {
       config,
       lib,
@@ -165,7 +147,29 @@ in
       };
     in
     {
+      options = {
+        ojuny.patch.desktop-scratchpad = {
+          modifier = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ "ALT" ];
+            description = "Mango modifier keys that summon Desktop Scratchpad.";
+          };
+
+          keys = lib.mkOption {
+            type = lib.types.listOf lib.types.str;
+            default = [ "grave" ];
+            description = "Mango key names that summon Desktop Scratchpad.";
+          };
+        };
+      };
+
       config = lib.mkIf active {
+        # @option widget = "list"; label = "Modifiers"; group = "Keybind"; itemLabel = "Modifier"; addLabel = "Add modifier"; visibleWhen.path = "ojuny.patch.desktop-scratchpad.enable"; visibleWhen.equals = true; description = "Mango modifier keys that summon Desktop Scratchpad.";
+        ojuny.patch.desktop-scratchpad.modifier = [ "ALT" ];
+
+        # @option widget = "list"; label = "Keys"; group = "Keybind"; itemLabel = "Key"; addLabel = "Add key"; visibleWhen.path = "ojuny.patch.desktop-scratchpad.enable"; visibleWhen.equals = true; description = "Mango key names that summon Desktop Scratchpad.";
+        ojuny.patch.desktop-scratchpad.keys = [ "grave" ];
+
         assertions = [
           {
             assertion = hasScratchpad;

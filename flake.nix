@@ -176,6 +176,13 @@
       url = "github:ojuny-project/desktop-scratchpad";
     };
 
+    obunny-desktop = {
+      url = "github:ojuny-project/obunny-desktop";
+    };
+    ojuny-pro-desktop = {
+      url = "github:ojuny-project/ojuny-pro-desktop";
+    };
+
   };
 
   outputs =

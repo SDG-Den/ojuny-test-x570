@@ -37,7 +37,7 @@
 
       config = {
         # @option widget = "switch"; label = "Virtualization patch"; group = "Patches"; description = "Enable the virtualization patch.";
-        ojuny.patch.virt.enable = false;
+        ojuny.patch.virt.enable = true;
       };
     };
 
@@ -78,7 +78,6 @@
         virtualisation.libvirtd.qemu.vhostUserPackages = [
           pkgs.virtiofsd
         ];
-
 
         # @option widget = "switch"; label = "SPICE USB redirection"; group = "Libvirt"; visibleWhen.path = "virtualisation.libvirtd.enable"; visibleWhen.equals = true; description = "Redirect USB devices into SPICE guests from virt-manager.";
         virtualisation.spiceUSBRedirection.enable = false;
