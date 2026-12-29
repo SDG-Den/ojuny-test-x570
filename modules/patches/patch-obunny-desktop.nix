@@ -101,7 +101,7 @@ in
       };
     in
     {
-      imports = [ obunnyModule ];
+      
 
       options = {
         ojuny.patch.obunny-desktop = {
@@ -210,6 +210,9 @@ in
       };
 
       config = {
+
+        imports = [ obunnyModule ];
+
         # @option widget = "switch"; label = "GDM greeter"; group = "Desktop"; groupOrder = 10; order = 10; visibleWhen.path = "ojuny.patch.obunny-desktop.enable"; visibleWhen.equals = true; description = "Enable the Obunny GDM greeter and display manager. Off by default so the mainline Ojuny greeter stays in use.";
         ojuny.patch.obunny-desktop.greeter = false;
 
