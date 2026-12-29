@@ -14,38 +14,8 @@
   flake.modules.nixos.patch-ojuny-agent =
     { config, lib, ... }:
     {
-      options.ojuny.patch.ojuny-agent = {
-        enable = lib.mkEnableOption "the ojuny agent patch";
-        runtimeActions = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Allow the maintenance agent to ask for mutating ojuny commands. Off by default; the default profile is flake-only.";
-        };
-        assistDefault = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Open ojuny-assist instead of ojuny-agent when the ojuny-agent launcher starts OpenCode.";
-        };
-        model = lib.mkOption {
-          type = lib.types.str;
-          default = "opencode/deepseek-v4.1-flash-free";
-          description = "OpenCode model used by both agents, as provider/model.";
-        };
-        askExternalDirectories = lib.mkOption {
-          type = lib.types.bool;
-          default = true;
-          description = "Ask before accessing external directories instead of denying them.";
-        };
-        buildPrompt = lib.mkOption {
-          type = lib.types.str;
-          default = "";
-          description = "Custom system prompt for the OpenCode build agent. Empty uses the built-in prompt.";
-        };
-        planPrompt = lib.mkOption {
-          type = lib.types.str;
-          default = "";
-          description = "Custom system prompt for the OpenCode plan agent. Empty uses the built-in prompt.";
-        };
+      options = {
+        ojuny.patch.ojuny-agent.enable = lib.mkEnableOption "the ojuny agent patch";
       };
 
       imports = [ self.modules.nixos.ojuny-agent-backend ];
@@ -54,6 +24,64 @@
         # @option widget = "switch"; label = "Ojuny agent"; group = "Agents"; description = "Install the path-scoped maintenance agent, the read-only assistant, and the flake-safe CLI. Requires the development patch and its OpenCode agent.";
         ojuny.patch.ojuny-agent.enable = true;
 
+        home-manager.sharedModules = lib.mkIf (
+          config.ojuny.patch.ojuny-agent.enable && (config.ojuny.patches or true)
+        ) [ self.modules.homeManager.ojuny-agent-backend ];
+      };
+    };
+
+  flake.modules.nixos.ojuny-agent-backend =
+    { config, lib, ... }:
+    let
+      cfg = config.ojuny.patch.ojuny-agent;
+      active = cfg.enable && (config.ojuny.patches or true);
+      development =
+        config.ojuny.patch.development or {
+          enable = false;
+          agents = {
+            opencode = {
+              enable = false;
+            };
+          };
+        };
+    in
+    {
+      options = {
+        ojuny.patch.ojuny-agent = {
+          runtimeActions = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Allow the maintenance agent to ask for mutating ojuny commands. Off by default; the default profile is flake-only.";
+          };
+          assistDefault = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Open ojuny-assist instead of ojuny-agent when the ojuny-agent launcher starts OpenCode.";
+          };
+          model = lib.mkOption {
+            type = lib.types.str;
+            default = "opencode/deepseek-v4.1-flash-free";
+            description = "OpenCode model used by both agents, as provider/model.";
+          };
+          askExternalDirectories = lib.mkOption {
+            type = lib.types.bool;
+            default = true;
+            description = "Ask before accessing external directories instead of denying them.";
+          };
+          buildPrompt = lib.mkOption {
+            type = lib.types.str;
+            default = "";
+            description = "Custom system prompt for the OpenCode build agent. Empty uses the built-in prompt.";
+          };
+          planPrompt = lib.mkOption {
+            type = lib.types.str;
+            default = "";
+            description = "Custom system prompt for the OpenCode plan agent. Empty uses the built-in prompt.";
+          };
+        };
+      };
+
+      config = {
         # @option widget = "switch"; label = "Allow runtime actions"; group = "Agents"; visibleWhen.path = "ojuny.patch.ojuny-agent.enable"; visibleWhen.equals = true; description = "Allow the maintenance agent to ask for mutating ojuny commands. Every request still needs approval, and sudo, rebuilds, and package changes stay denied.";
         ojuny.patch.ojuny-agent.runtimeActions = true;
 
@@ -1133,30 +1161,7 @@
 
         '';
 
-        home-manager.sharedModules = lib.mkIf (
-          config.ojuny.patch.ojuny-agent.enable && (config.ojuny.patches or true)
-        ) [ self.modules.homeManager.ojuny-agent-backend ];
-      };
-    };
-
-  flake.modules.nixos.ojuny-agent-backend =
-    { config, lib, ... }:
-    let
-      cfg = config.ojuny.patch.ojuny-agent;
-      active = cfg.enable && (config.ojuny.patches or true);
-      development =
-        config.ojuny.patch.development or {
-          enable = false;
-          agents = {
-            opencode = {
-              enable = false;
-            };
-          };
-        };
-    in
-    {
-      config = lib.mkIf active {
-        assertions = [
+        assertions = lib.mkIf active [
           {
             assertion = development.enable;
             message = "patch-ojuny-agent requires patch-development. Set ojuny.patch.development.enable = true.";
@@ -1415,12 +1420,7 @@
         (allow "grep" "*")
         (allow "glob" "*")
         (allow "question" "*")
-        (
-          if (cfg.askExternalDirectories or false) then
-            ask "external_directory" "*"
-          else
-            deny "external_directory" "*"
-        )
+        (if (cfg.askExternalDirectories or false) then ask "external_directory" "*" else deny "external_directory" "*")
         (ask "external_directory" "${flakeRoot}/*")
       ];
 
@@ -2751,6 +2751,8 @@
           '';
     in
     {
+      options = { };
+
       config = lib.mkIf active {
         home.packages = [
           cli
@@ -2780,13 +2782,11 @@
                 system = assistPrompt;
                 permissions = assistPermissions;
               };
-            }
-            // lib.optionalAttrs ((cfg.buildPrompt or "") != "") {
+            } // lib.optionalAttrs ((cfg.buildPrompt or "") != "") {
               build = {
                 system = cfg.buildPrompt;
               };
-            }
-            // lib.optionalAttrs ((cfg.planPrompt or "") != "") {
+            } // lib.optionalAttrs ((cfg.planPrompt or "") != "") {
               plan = {
                 system = cfg.planPrompt;
               };

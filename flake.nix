@@ -178,9 +178,17 @@
 
     obunny-desktop = {
       url = "github:ojuny-project/obunny-desktop";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.stylix.follows = "stylix";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.wvkbd.follows = "wvkbd";
     };
     ojuny-pro-desktop = {
       url = "github:ojuny-project/ojuny-pro-desktop";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.stylix.follows = "stylix";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.home-manager.follows = "home-manager";
     };
 
   };
