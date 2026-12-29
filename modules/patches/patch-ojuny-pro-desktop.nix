@@ -18,7 +18,8 @@ let
       { }
     else
       (inputs.ojuny-pro-desktop.nixosModules.ojuny-pro-desktop-base
-        or inputs.ojuny-pro-desktop.nixosModules.default);
+        or inputs.ojuny-pro-desktop.nixosModules.default
+      );
 in
 {
   flake.modules.nixos.patch-ojuny-pro-desktop =
@@ -89,7 +90,7 @@ in
         ojuny.patch.ojuny-pro-desktop.wallpaper = "default";
 
         # @option widget = "switch"; label = "Stylix theming"; group = "Desktop"; visibleWhen.path = "ojuny.patch.ojuny-pro-desktop.enable"; visibleWhen.equals = true; description = "Enable Stylix theming for the Ojuny Pro session. When enabled, the Pro palette, wallpaper and polarity override host Stylix settings.";
-        ojuny.patch.ojuny-pro-desktop.stylix = true;
+        ojuny.patch.ojuny-pro-desktop.stylix = false;
 
         assertions = lib.optionals enabled [
           {
