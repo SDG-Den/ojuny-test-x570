@@ -45,7 +45,7 @@ in
       active = enabled && hasProDesktop;
     in
     {
-      
+      imports = [ proDesktopModule ];
 
       options = {
         ojuny.patch.ojuny-pro-desktop = {
@@ -83,9 +83,6 @@ in
       };
 
       config = {
-
-        imports = [ proDesktopModule ];
-        
         # @option widget = "dropdown"; label = "Layout preset"; group = "Desktop"; choices = [ "default" "windows-like" "macos-like" ]; visibleWhen.path = "ojuny.patch.ojuny-pro-desktop.enable"; visibleWhen.equals = true; description = "GNOME layout preset for the Ojuny Pro session.";
         ojuny.patch.ojuny-pro-desktop.preset = "default";
 
