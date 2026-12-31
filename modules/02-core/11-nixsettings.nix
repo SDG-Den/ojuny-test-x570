@@ -128,7 +128,7 @@
     # @option widget = "dropdown"; label = "Remote capture"; group = "Device management"; groupOrder = 37; order = 120; choices = [ "kms" "auto" "wlr" "portal" ]; advanced = true; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sunshine capture backend. KMS captures any active display or TTY.";
     services.nix-connect.remote.capture = "kms";
 
-    # @option widget = "text"; label = "Remote display output"; group = "Device management"; groupOrder = 37; order = 130; advanced = true; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sunshine output name. Empty uses Sunshine's automatic selection.";
+    # @option widget = "text"; label = "Remote display output"; group = "Device management"; groupOrder = 37; order = 130; advanced = true; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Optional Sunshine output name. Empty selects the only connected output automatically and opens wlr-chooser when multiple outputs are connected.";
     services.nix-connect.remote.output = "";
 
     # @option widget = "list"; label = "Substituters"; group = "Substituters"; groupOrder = 40; description = "Binary caches to pull prebuilt paths from. Hidden while the LAN cache is the only substituter."; order = 100; visibleWhen.path = "services.nix-cache-discovery.exclusive"; visibleWhen.equals = false;
