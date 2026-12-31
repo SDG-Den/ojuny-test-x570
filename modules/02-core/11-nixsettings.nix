@@ -114,7 +114,7 @@
     services.nix-connect.discovery.interval = 600;
 
     # @option widget = "switch"; label = "Remote sessions"; group = "Device management"; groupOrder = 37; order = 80; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Enable remote in and screen casting with Sunshine and Moonlight. Sunshine starts only during a session.";
-    services.nix-connect.remote.enable = false;
+    services.nix-connect.remote.enable = true;
 
     # @option widget = "switch"; label = "Remote clipboard"; group = "Device management"; groupOrder = 37; order = 90; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sync UTF-8 text between this device and the other end of a remote-in session.";
     services.nix-connect.remote.clipboard = true;
