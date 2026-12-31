@@ -113,6 +113,24 @@
     # @option widget = "spin"; label = "Discovery interval"; group = "Device management"; groupOrder = 37; order = 70; min = 10; max = 3600; unit = "s"; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Seconds between discovery scans.";
     services.nix-connect.discovery.interval = 600;
 
+    # @option widget = "switch"; label = "Remote sessions"; group = "Device management"; groupOrder = 37; order = 80; visibleWhen.path = "services.nix-connect.enable"; visibleWhen.equals = true; description = "Enable remote in and screen casting with Sunshine and Moonlight. Sunshine starts only during a session.";
+    services.nix-connect.remote.enable = false;
+
+    # @option widget = "switch"; label = "Remote clipboard"; group = "Device management"; groupOrder = 37; order = 90; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sync UTF-8 text between this device and the other end of a remote-in session.";
+    services.nix-connect.remote.clipboard = true;
+
+    # @option widget = "switch"; label = "Auto-accept casts"; group = "Device management"; groupOrder = 37; order = 100; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Start incoming Moonlight casts without a local approval prompt.";
+    services.nix-connect.remote.autoAcceptCast = false;
+
+    # @option widget = "spin"; label = "Remote idle timeout"; group = "Device management"; groupOrder = 37; order = 110; min = 10; max = 3600; unit = "s"; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Seconds without a connected client before a Sunshine session stops.";
+    services.nix-connect.remote.idleTimeout = 120;
+
+    # @option widget = "dropdown"; label = "Remote capture"; group = "Device management"; groupOrder = 37; order = 120; choices = [ "kms" "auto" "wlr" "portal" ]; advanced = true; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sunshine capture backend. KMS captures any active display or TTY.";
+    services.nix-connect.remote.capture = "kms";
+
+    # @option widget = "text"; label = "Remote display output"; group = "Device management"; groupOrder = 37; order = 130; advanced = true; visibleWhen.path = "services.nix-connect.remote.enable"; visibleWhen.equals = true; description = "Sunshine output name. Empty uses Sunshine's automatic selection.";
+    services.nix-connect.remote.output = "";
+
     # @option widget = "list"; label = "Substituters"; group = "Substituters"; groupOrder = 40; description = "Binary caches to pull prebuilt paths from. Hidden while the LAN cache is the only substituter."; order = 100; visibleWhen.path = "services.nix-cache-discovery.exclusive"; visibleWhen.equals = false;
     nix.settings.substituters = [
       "https://cache.nixos.org/"
