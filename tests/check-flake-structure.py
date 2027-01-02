@@ -50,12 +50,31 @@ def main():
             "hostname": "alpha",
             "state_version": "26.11",
             "timezone": "Europe/Amsterdam",
+            "upstream_url": "https://example.org/owner/template",
         },
         interactive=False,
     )
     configuration = (root / "modules/07-system/01-configuration.nix").read_text()
     assert 'networking.hostName = "alpha";' in configuration
     assert 'system.stateVersion = "26.11";' in configuration
+    assert 'ojuny.flakeUpstream = "https://example.org/owner/template";' in configuration
+
+    flake_structure.ensure_configuration(
+        root,
+        {
+            "hostname": "alpha",
+            "state_version": "26.11",
+            "timezone": "Europe/Amsterdam",
+        },
+        interactive=False,
+    )
+    configuration = (root / "modules/07-system/01-configuration.nix").read_text()
+    assert 'ojuny.flakeUpstream = "https://example.org/owner/template";' in configuration
+
+    template_config = (
+        Path(__file__).resolve().parent.parent / "modules/07-system/01-configuration.nix"
+    ).read_text()
+    assert "ojuny.flakeUpstream = \"https://" in template_config
 
     flake_structure.ensure_facter(root, "{}\n", interactive=False)
     assert (root / "modules/facter.json").is_file()
