@@ -40,6 +40,22 @@
         nixpkgs = inputs.nixpkgs;
       };
 
+      checks.flake-upstream =
+        let
+          fixtureCfg = localFixture.config;
+          emptyCfg = (localFixture.extendModules {
+            modules = [
+              { config.ojuny.flakeUpstream = pkgs.lib.mkForce ""; }
+            ];
+          }).config;
+          templateUpstream = "https://github.com/ojuny-project/ojuny-template";
+        in
+        assert fixtureCfg.ojuny.flakeUpstream == templateUpstream;
+        assert fixtureCfg.environment.etc ? "ojuny/flake-upstream";
+        assert fixtureCfg.environment.etc."ojuny/flake-upstream".text == templateUpstream + "\n";
+        assert !(emptyCfg.environment.etc ? "ojuny/flake-upstream");
+        pkgs.runCommand "check-flake-upstream" { } "touch $out";
+
       checks.minimal-graphics =
         pkgs.runCommand "check-minimal-graphics"
           {
